@@ -3322,7 +3322,7 @@ function renderVerlauf() {
   const info = e => {
     const u = UNITS.find(x => x.id === e.unit_id);
     if (u) return { fach: fachName(fachVon(u.r)), titel: (KUERZEL[u.id] ? KUERZEL[u.id] + " · " : "") + u.titel };
-    if (e.unit_id === "duell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `gegen ${a.gegnerName || "?"} · ${a.themaName || ""} · ${a.spieler === 1 ? "Einzelrunde" : a.spieler > 2 ? `Platz ${a.platz} von ${a.spieler}` : a.ergebnis === "sieg" ? "gewonnen" : a.ergebnis === "niederlage" ? "verloren" : "unentschieden"}${a.zeit ? ` · ${Math.round(a.zeit / 1000)} s` : ""}` }; }
+    if (e.unit_id === "duell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `gegen ${a.gegnerName || "?"} · ${a.themaName || ""}${a.stufe ? " " + "★".repeat(a.stufe) : ""} · ${a.spieler === 1 ? "Einzelrunde" : a.spieler > 2 ? `Platz ${a.platz} von ${a.spieler}` : a.ergebnis === "sieg" ? "gewonnen" : a.ergebnis === "niederlage" ? "verloren" : "unentschieden"}${a.zeit ? ` · ${Math.round(a.zeit / 1000)} s` : ""}` }; }
     if (e.unit_id === "klassenduell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `${a.themaName || ""} · Platz ${a.rang || "?"} von ${a.teilnehmende || "?"}` }; }
     const g = (typeof SPIELE !== "undefined" ? SPIELE : []).find(x => x.id === e.unit_id);
     if (g) return { fach: "Spiel", titel: g.name };

@@ -45,14 +45,17 @@
     UNITS.filter(u => u.typ === "sprache" && t.r.includes(u.r)).forEach(u => [1, 2, 3].forEach(st => {
       const L = st === 1 ? u : (window.STUFEN && window.STUFEN[u.id] || {})[st];
       if (!L || !L.aufg) return;
-      L.aufg.forEach(b => b.i.forEach(it => { const f = frageAus(b, it); if (f && f.k >= 0 && (f.q || f.bild)) out.push(f); }));
+      L.aufg.forEach(b => b.i.forEach(it => { const f = frageAus(b, it); if (f && f.k >= 0 && (f.q || f.bild)) { f.st = st; out.push(f); } }));
     }));
     return out;
   }
-  function ziehe(themaKey, n) {
-    return mische(pool(themaKey)).slice(0, n).map(f => {
+  // stufe: 0 = gemischt, 1–3 = Niveau; reicht ein Niveau nicht, wird mit dem nächstliegenden aufgefüllt
+  function ziehe(themaKey, n, stufe) {
+    const alle = mische(pool(themaKey));
+    const gewaehlt = !stufe ? alle : alle.slice().sort((a, b) => Math.abs(a.st - stufe) - Math.abs(b.st - stufe));
+    return gewaehlt.slice(0, n).map(f => {
       const idx = mische(f.o.map((_, i) => i));
-      return { a: f.a, q: f.q, o: idx.map(i => f.o[i]), k: idx.indexOf(f.k), bild: f.bild };
+      return { a: f.a, q: f.q, o: idx.map(i => f.o[i]), k: idx.indexOf(f.k), bild: f.bild, st: f.st };
     });
   }
   D.pool = pool; D.ziehe = ziehe; D.THEMEN = THEMEN;
@@ -86,6 +89,10 @@
 
   // ------------------------------------------------------------ KLASSENDUELL als Session (1 bis 22 Personen)
   const MAX = 22;
+  const ANZAHLEN = [5, 10, 15, 20];
+  const NIVEAUS = [[0, "Gemischt"], [1, "★ einfach"], [2, "★★ mittel"], [3, "★★★ anspruchsvoll"]];
+  const niveauName = st => (NIVEAUS.find(x => x[0] === +st) || NIVEAUS[0])[1];
+  const info = x => `${esc(themaVon(x.thema).name)} · ${x.anzahl || ANZAHL} Fragen · ${niveauName(x.stufe)}`;
   const istLobby = () => location.hash === "#duell" && !D.spiel;
   D.meine = null;   // Session, die ich eröffnet habe: { id, thema }
   D.dabei = null;   // Session, der ich beigetreten bin: { id, host, hostName, thema }
@@ -95,13 +102,13 @@
   function sessions() {
     const ps = personen();
     return ps.filter(p => p.status === "host" && p.session).map(h => ({
-      id: h.session, host: h.email, hostName: h.name, thema: h.thema,
+      id: h.session, host: h.email, hostName: h.name, thema: h.thema, anzahl: h.anzahl, stufe: h.stufe,
       leute: [h, ...ps.filter(p => p.status === "dabei" && p.session === h.session)]
     }));
   }
   function status() {
     if (!D.kanal || !D.ich) return;
-    const st = D.spiel ? { status: "spielt" } : D.meine ? { status: "host", session: D.meine.id, thema: D.meine.thema } : D.dabei ? { status: "dabei", session: D.dabei.id } : { status: "frei" };
+    const st = D.spiel ? { status: "spielt" } : D.meine ? { status: "host", session: D.meine.id, thema: D.meine.thema, anzahl: D.meine.anzahl, stufe: D.meine.stufe } : D.dabei ? { status: "dabei", session: D.dabei.id } : { status: "frei" };
     D.kanal.track({ name: D.ich.name, seit: Date.now(), ...st }).catch(() => {});
   }
   function aufDuell(p) {
@@ -109,9 +116,9 @@
     const me = D.ich.email;
     if (p.typ === "offen" && p.host !== me) {
       if (D.spiel || D.meine || D.dabei) return;
-      const el = toast(`<strong>⚔️ ${esc(p.hostName)}</strong> hat ein Klassenduell eröffnet.<br><span class="hint">${esc(themaVon(p.thema).name)} · ${ANZAHL} Fragen</span>
+      const el = toast(`<strong>⚔️ ${esc(p.hostName)}</strong> hat ein Klassenduell eröffnet.<br><span class="hint">${info(p)}</span>
         <div class="row"><button class="btn" data-ja>Beitreten</button><button class="btn ghost" data-nein>Nein danke</button></div>`, "offen-" + p.id);
-      el.querySelector("[data-ja]").onclick = () => { weg("offen-" + p.id); beitreten({ id: p.id, host: p.host, hostName: p.hostName, thema: p.thema }); };
+      el.querySelector("[data-ja]").onclick = () => { weg("offen-" + p.id); beitreten({ id: p.id, host: p.host, hostName: p.hostName, thema: p.thema, anzahl: p.anzahl, stufe: p.stufe }); };
       el.querySelector("[data-nein]").onclick = () => weg("offen-" + p.id);
       setTimeout(() => weg("offen-" + p.id), 60000);
       return;
@@ -119,7 +126,7 @@
     if (p.typ === "zu") { weg("offen-" + p.id); if (D.dabei && D.dabei.id === p.id) { D.dabei = null; status(); meldung("Die Session wurde geschlossen."); if (location.hash === "#duell") zeichne(); } return; }
     if (p.typ === "start") {
       weg("offen-" + p.id);
-      if (D.dabei && D.dabei.id === p.id && p.teilnehmer.some(t => t.email === me)) { D.dabei = null; starte(p.id, p.teilnehmer, p.thema, p.fragen, p.ende); }
+      if (D.dabei && D.dabei.id === p.id && p.teilnehmer.some(t => t.email === me)) { D.dabei = null; starte(p.id, p.teilnehmer, p.thema, p.fragen, p.ende, p.stufe || 0); }
       return;
     }
     const s = D.spiel;
@@ -129,10 +136,12 @@
     if (p.typ === "abbruch") { m.weg = true; m.fertig = true; zeichneStand(); if (s.fertig) ende(); }
   }
   function eroeffnen() {
-    const sel = document.getElementById("dthema"), thema = sel ? sel.value : "mix";
-    D.meine = { id: Math.random().toString(36).slice(2, 10), thema };
+    const wert = (id, def) => { const el = document.getElementById(id); return el ? el.value : def; };
+    const thema = wert("dthema", "mix"), anzahl = +wert("danzahl", ANZAHL), stufe = +wert("dstufe", 0);
+    S.dThema = thema; S.dAnzahl = anzahl; S.dStufe = stufe;
+    D.meine = { id: Math.random().toString(36).slice(2, 10), thema, anzahl, stufe };
     status();
-    senden("d", { typ: "offen", id: D.meine.id, host: D.ich.email, hostName: D.ich.name, thema });
+    senden("d", { typ: "offen", id: D.meine.id, host: D.ich.email, hostName: D.ich.name, thema, anzahl, stufe });
     zeichne();
   }
   function schliessen() { if (!D.meine) return; senden("d", { typ: "zu", id: D.meine.id }); D.meine = null; status(); zeichne(); }
@@ -147,17 +156,17 @@
     const se = sessions().find(x => x.id === m.id);
     const teilnehmer = (se ? se.leute : [{ email: D.ich.email, name: D.ich.name }]).slice(0, MAX).map(p => ({ email: p.email, name: p.name || p.email }));
     if (!teilnehmer.some(t => t.email === D.ich.email)) teilnehmer.unshift({ email: D.ich.email, name: D.ich.name });
-    const fragen = ziehe(m.thema, ANZAHL);
+    const fragen = ziehe(m.thema, m.anzahl || ANZAHL, m.stufe || 0);
     if (fragen.length < 5) return meldung("Zu diesem Thema gibt es zu wenig Fragen.");
     const ende = Date.now() + 4000 + fragen.length * (themaVon(m.thema).sek + 2) * 1000 + 8000;
-    senden("d", { typ: "start", id: m.id, teilnehmer, thema: m.thema, fragen, ende });
+    senden("d", { typ: "start", id: m.id, teilnehmer, thema: m.thema, stufe: m.stufe || 0, fragen, ende });
     D.meine = null;
-    starte(m.id, teilnehmer, m.thema, fragen, ende);
+    starte(m.id, teilnehmer, m.thema, fragen, ende, m.stufe || 0);
   }
-  function starte(id, teilnehmer, thema, fragen, schluss) {
+  function starte(id, teilnehmer, thema, fragen, schluss, stufe) {
     const mit = {};
     teilnehmer.filter(t => t.email !== D.ich.email).forEach(t => mit[t.email] = { email: t.email, name: t.name, nr: 0, richtig: 0, zeit: 0, antworten: [], fertig: false });
-    D.spiel = { id, mit, thema, fragen, nr: 0, richtig: 0, zeit: 0, antworten: [], fertig: false, schluss: schluss || Date.now() + 10 * 60000 };
+    D.spiel = { id, mit, thema, stufe: stufe || 0, fragen, nr: 0, richtig: 0, zeit: 0, antworten: [], fertig: false, schluss: schluss || Date.now() + 10 * 60000 };
     status();
     if (location.hash !== "#duell") location.hash = "duell"; else zeichne();
     let n = 3; const cd = () => { const el = document.getElementById("dmain"); if (el) el.innerHTML = `<div class="dcount">${n}</div><p class="hint" style="text-align:center">${Object.keys(mit).length ? `${Object.keys(mit).length + 1} Personen spielen mit.` : "Einzelrunde zum Üben."} Gleich geht es los …</p>`; if (n-- > 0) setTimeout(cd, 900); else frage(); };
@@ -191,6 +200,7 @@
       <div class="dopts">${f.o.map((o, i) => `<button class="dopt" data-i="${i}"><span class="dlet">${"ABCD"[i] || i + 1}</span>${esc(o)}</button>`).join("")}</div></div>`;
   }
   const zs = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+  const zs2 = (a, b) => { const d = zs(a) === zs(b) ? 2 : 1, f = ms => (ms / 1000).toFixed(d).replace(".", ",") + " s"; return `${f(a)} zu ${f(b)}`; };
   const sortiere = arr => arr.slice().sort((a, b) => (!!a.weg - !!b.weg) || (b.richtig - a.richtig) || (a.zeit - b.zeit));
   function alleSpieler(s) { return [{ email: D.ich.email, name: "Du", richtig: s.richtig, zeit: s.zeit, antworten: s.antworten, nr: s.nr, fertig: s.fertig, ich: true }, ...Object.values(s.mit)]; }
   function zeichneStand() {
@@ -215,7 +225,7 @@
     const [p1, p2] = rang;
     const grund = solo ? "" : p2.weg ? "Alle anderen haben das Duell verlassen."
       : p1.richtig !== p2.richtig ? `Entscheidend waren die richtigen Antworten: ${p1.richtig} zu ${p2.richtig}.`
-      : p1.zeit !== p2.zeit ? `Gleich viele richtige Antworten (${p1.richtig}). Entschieden hat die Zeit: ${zs(p1.zeit)} zu ${zs(p2.zeit)}.` : "Gleich viele richtige Antworten und genau gleich schnell.";
+      : p1.zeit !== p2.zeit ? `Gleich viele richtige Antworten (${p1.richtig}). Entschieden hat die Zeit: ${zs2(p1.zeit, p2.zeit)}.` : "Gleich viele richtige Antworten und genau gleich schnell.";
     const titel = solo ? "Einzelrunde beendet" : erg === "unentschieden" ? "Unentschieden um den ersten Platz!" : rang[0].ich ? "Du hast gewonnen!" : `${esc(rang[0].name)} hat gewonnen.`;
     const zelle = a => !a ? `<td class="hint">–</td>` : `<td class="${a.ok ? "dok" : "dno"}">${a.ok ? "✓" : "✗"} ${zs(a.ms)}</td>`;
     const breit = alle.length <= 4;
@@ -232,7 +242,7 @@
     document.getElementById("dnochmal").onclick = () => { D.spiel = null; status(); zeichne(); };
     const andere = Object.values(s.mit);
     const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: "duell", punkte: s.richtig, total: n,
-      antworten: { typ: "duell", thema: s.thema, themaName: themaVon(s.thema).name, gegnerName: andere.length <= 4 ? andere.map(m => m.name).join(", ") : andere.length + " Personen", zeit: s.zeit, platz, spieler: alle.length, ergebnis: erg } });
+      antworten: { typ: "duell", thema: s.thema, themaName: themaVon(s.thema).name, stufe: s.stufe || 0, gegnerName: andere.length <= 4 ? andere.map(m => m.name).join(", ") : andere.length + " Personen", zeit: s.zeit, platz, spieler: alle.length, ergebnis: erg } });
     (S.myResults = S.myResults || []).unshift({ unit_id: "duell", punkte: s.richtig, total: n, created_at: new Date().toISOString() });
     const sv = document.getElementById("dsave"); if (sv) sv.textContent = error ? "Das Ergebnis konnte nicht gespeichert werden." : "Ergebnis gespeichert. Deine Lehrperson sieht es im Verlauf.";
     D.spiel = null; status();
@@ -250,29 +260,31 @@
     let html;
     if (D.meine) {
       const leute = meine ? meine.leute : [{ name: D.ich.name, status: "host" }];
-      html = `<section class="block"><h2>Deine Session ist offen</h2><p class="lead">${esc(themaVon(D.meine.thema).name)} · ${ANZAHL} Fragen</p>
+      html = `<section class="block"><h2>Deine Session ist offen</h2><p class="lead">${info(D.meine)}</p>
         <p class="hint">Alle aus deiner Klasse sehen die Session und können beitreten (bis ${MAX} Personen). Starte, wenn alle da sind.</p>
         ${liste(leute)}<p><strong>${leute.length}</strong> ${leute.length === 1 ? "Person" : "Personen"} dabei${leute.length >= MAX ? " (voll)" : ""}</p>
         <div class="row"><button class="btn" id="dstart">${leute.length === 1 ? "Allein starten (Übungsrunde)" : `Starten mit ${Math.min(leute.length, MAX)} Personen`}</button><button class="btn ghost" id="dzu">Session schliessen</button></div></section>`;
     } else if (D.dabei) {
       const leute = dabei ? dabei.leute : [];
-      html = `<section class="block"><h2>Du bist dabei ✅</h2><p class="lead">Session von ${esc(D.dabei.hostName)} · ${esc(themaVon(D.dabei.thema).name)}</p>
+      html = `<section class="block"><h2>Du bist dabei ✅</h2><p class="lead">Session von ${esc(D.dabei.hostName)}</p><p>${info(D.dabei)}</p>
         ${liste(leute)}<p class="hint">${leute.length} ${leute.length === 1 ? "Person" : "Personen"} dabei. Warte, bis ${esc(D.dabei.hostName)} startet …</p>
         <div class="row"><button class="btn ghost" id="draus">Session verlassen</button></div></section>`;
     } else {
       html = `<section class="block"><h3>Offene Sessions</h3>
-          ${ses.length ? ses.map(x => `<div class="dperson"><span><strong>${esc(x.hostName)}</strong> · ${esc(themaVon(x.thema).name)}<br><span class="hint">${x.leute.length} ${x.leute.length === 1 ? "Person" : "Personen"} dabei</span></span>
+          ${ses.length ? ses.map(x => `<div class="dperson"><span><strong>${esc(x.hostName)}</strong><br>${info(x)}<br><span class="hint">${x.leute.length} ${x.leute.length === 1 ? "Person" : "Personen"} dabei</span></span>
             <button class="btn" data-bei="${esc(x.id)}" ${x.leute.length >= MAX ? "disabled" : ""}>${x.leute.length >= MAX ? "Voll" : "Beitreten"}</button></div>`).join("")
             : `<p class="note">Im Moment ist keine Session offen. Eröffne selbst eine!</p>`}</section>
         <section class="block"><h3>Neue Session eröffnen</h3>
-          <div class="toolbar"><label for="dthema">Thema</label><select id="dthema">${THEMEN.map(t => `<option value="${t.key}" ${S.dThema === t.key ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
+          <div class="toolbar dset"><label>Thema <select id="dthema">${THEMEN.map(t => `<option value="${t.key}" ${S.dThema === t.key ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
+            <label>Anzahl Fragen <select id="danzahl">${ANZAHLEN.map(n => `<option value="${n}" ${(S.dAnzahl || ANZAHL) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+            <label>Niveau <select id="dstufe">${NIVEAUS.map(([k, t]) => `<option value="${k}" ${(S.dStufe || 0) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
           <p class="hint">${frei ? `${frei} ${frei === 1 ? "Person aus deiner Klasse ist" : "Personen aus deiner Klasse sind"} gerade online und ${frei === 1 ? "bekommt" : "bekommen"} eine Einladung.` : "Gerade ist sonst niemand online. Du kannst trotzdem eröffnen oder allein üben."}</p>
           <div class="row"><button class="btn" id="dauf">Session eröffnen</button></div></section>`;
     }
     box.innerHTML = !D.kanal ? `<p class="hint">Verbindung wird aufgebaut …</p>` : html;
     const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
     on("dauf", eroeffnen); on("dstart", starten); on("dzu", schliessen); on("draus", verlassen);
-    const sel = document.getElementById("dthema"); if (sel) sel.onchange = () => { S.dThema = sel.value; };
+    [["dthema", v => S.dThema = v], ["danzahl", v => S.dAnzahl = +v], ["dstufe", v => S.dStufe = +v]].forEach(([id, fn]) => { const el = document.getElementById(id); if (el) el.onchange = () => fn(el.value); });
     box.querySelectorAll("[data-bei]").forEach(b => b.onclick = () => { const x = ses.find(y => y.id === b.dataset.bei); if (x) { D.dabeiSeit = Date.now(); beitreten({ id: x.id, host: x.host, hostName: x.hostName, thema: x.thema }); } });
   }
   function zeichne() {
@@ -281,7 +293,7 @@
     const meine = (S.myResults || []).filter(e => e.unit_id === "duell");
     app.innerHTML = topbar() + `<a class="back" href="#">← Fächer</a>
       <header class="top"><span class="eyebrow">Spiel · Echtzeit</span><h1>⚔️ Klassenduell</h1>
-        <p class="lead">Eröffne eine Session oder tritt einer offenen Session bei. 1 bis ${MAX} Personen beantworten gleichzeitig dieselben ${ANZAHL} Fragen. Gewonnen hat, wer mehr richtig hat. Bei Gleichstand gewinnt, wer schneller war.</p></header>
+        <p class="lead">Eröffne eine Session oder tritt einer offenen Session bei. 1 bis ${MAX} Personen beantworten gleichzeitig dieselben Fragen. Gewonnen hat, wer mehr richtig hat. Bei Gleichstand gewinnt, wer schneller war.</p></header>
       <p class="note" id="dmeld" hidden></p>
       ${s ? `<div id="dstand"></div><div id="dmain"></div>` : `<div id="dlobby"></div>${meine.length ? `<p class="hint">Du hast schon ${meine.length} ${meine.length === 1 ? "Klassenduell" : "Klassenduelle"} gespielt.</p>` : ""}`}`;
     bindTop();
@@ -306,6 +318,7 @@
   .dscore.n3, .dscore.n4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .dwahl { cursor: pointer; } .dwahl input { width: 20px; height: 20px; margin-right: 10px; vertical-align: middle; } .dwahl.an { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 10px; padding-left: 8px; }
   .dres tr.me td { font-weight: 700; }
+  .dset { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; } .dset label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
   .dlive { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
   .dlivekopf { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .dlrow { display: grid; grid-template-columns: 28px minmax(80px, 1fr) minmax(60px, 2fr) auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; font-size: .92rem; }
