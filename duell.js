@@ -1,6 +1,8 @@
 /* Klassenduell: Sessions mit 1 bis 22 Personen aus der Klasse · Echtzeit über Supabase Realtime (Broadcast + Presence) */
 (function () {
   const THEMEN = [
+    { key: "de-recht", name: "Deutsch: Rechtschreibung", r: ["rrecht"], sek: 15 },
+    { key: "de-gramm", name: "Deutsch: Grammatik", r: ["rgramm"], sek: 15 },
     { key: "de-sprache", name: "Deutsch: Rechtschreibung und Grammatik", r: ["rrecht", "rgramm"], sek: 15 },
     { key: "de-rw", name: "Deutsch: Redewendungen", r: ["rwort"], sek: 15 },
     { key: "ma-zv", name: "Mathe: Zahl und Variable", r: ["mzv"], sek: 25 },
@@ -29,6 +31,23 @@
       if (o.length > 4) o = [o[it.k], ...mische(o.filter(z => z.i !== it.k)).slice(0, 3)];
       return { a: aufgabe, q: text(it.s), o: o.map(z => z.x), k: o.findIndex(z => z.i === it.k), bild: null };
     }
+    if (b.t === "fehler" && it.s && it.f >= 0) {
+      const tok = String(it.s).split(/\s+/).filter(Boolean), sauber = w => w.replace(/[.,!?;:«»"()]/g, "");
+      const falsch = sauber(tok[it.f]); if (!falsch) return null;
+      const andere = mische([...new Set(tok.map(sauber).filter((w, j) => j !== it.f && w.length > 2 && w !== falsch))]).slice(0, 3);
+      if (andere.length < 2) return null;
+      return { a: "In diesem Satz ist ein Wort falsch. Welches?", q: it.s, o: [falsch, ...andere], k: 0, bild: null, x: it.r ? `Richtig: «${it.r}»` : "" };
+    }
+    if (b.t === "komma" && it.s && Array.isArray(it.k)) {
+      const tok = String(it.s).split(/\s+/).filter(Boolean), n = tok.length - 1;
+      const satz = ks => tok.map((w, j) => w + (ks.includes(j) ? "," : "")).join(" ");
+      const key = ks => ks.slice().sort((x, y) => x - y).join("-");
+      const richtig = it.k.slice(), var_ = new Map([[key(richtig), richtig]]);
+      const kand = [[], ...richtig.map(k => richtig.map(x => x === k ? Math.max(0, k - 1) : x)), ...richtig.map(k => richtig.map(x => x === k ? Math.min(n - 1, k + 1) : x)), richtig.slice(1), [Math.floor(n / 2)], richtig.concat(Math.max(0, Math.min(n - 1, (richtig[0] || 1) + 2)))];
+      mische(kand).forEach(ks => { if (var_.size < 4) { const u = [...new Set(ks)]; if (!var_.has(key(u))) var_.set(key(u), u); } });
+      if (var_.size < 3) return null;
+      return { a: "Wo stehen die Kommas richtig?", q: "", o: [...var_.values()].map(satz), k: 0, bild: null };
+    }
     if (b.t === "rechnen" && typeof it.k === "number" && isFinite(it.k)) {
       const k = it.k, dec = (String(k).split(".")[1] || "").length, e = it.e ? " " + it.e : "";
       const step = Math.abs(k) >= 20 ? Math.max(1, Math.round(Math.abs(k) * 0.1)) : dec ? 10 ** -dec * 5 : 1;
@@ -40,25 +59,168 @@
     }
     return null;
   }
+  // ------------------------------------------------------------ Zusätzliche Rechtschreibfragen (nur Klassenduell), Schweizer Schreibung ohne ß
+  // [Aufgabe, Satz/Frage, richtig, falsch1, falsch2, (falsch3), Niveau]
+  const RS = [
+    // seid / seit, wider / wieder, end- / ent-
+    ["seit oder seid?", "Ihr ___ heute aber früh da!", "seid", "seit", 1],
+    ["seit oder seid?", "Ich wohne ___ drei Jahren in Wetzikon.", "seit", "seid", 1],
+    ["seit oder seid?", "___ wann spielst du Fussball?", "Seit", "Seid", 1],
+    ["seit oder seid?", "___ bitte leise, das Baby schläft.", "Seid", "Seit", 2],
+    ["wider oder wieder?", "Wir sehen uns morgen ___.", "wieder", "wider", 1],
+    ["wider oder wieder?", "Das ist ein ___spruch: Zuerst sagst du Ja, dann Nein.", "Wider", "Wieder", 2],
+    ["wider oder wieder?", "Kannst du den Satz bitte ___holen?", "wieder", "wider", 1],
+    ["wider oder wieder?", "Sie hat sich lange ___setzt, aber am Ende nachgegeben.", "wider", "wieder", 3],
+    ["end oder ent?", "Am ___e des Films weinten alle.", "End", "Ent", 1],
+    ["end oder ent?", "Wir haben uns ___schieden, ans Meer zu fahren.", "ent", "end", 1],
+    ["end oder ent?", "Die Prüfung war ___lich vorbei.", "end", "ent", 2],
+    ["end oder ent?", "Das ist ein ___scheidender Moment.", "ent", "end", 2],
+    ["end oder ent?", "Er wartete ___los lange auf den Bus.", "end", "ent", 3],
+    // Welche Schreibung ist richtig? (häufige Fehlerwörter)
+    ["Welches Wort ist richtig geschrieben?", "", "vielleicht", "vieleicht", "fielleicht", "vielleich", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "eigentlich", "eigendlich", "eigentlig", "eigenlich", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "nämlich", "nähmlich", "nemlich", "nämmlich", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "endlich", "entlich", "endlig", "ehndlich", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "wahrscheinlich", "warscheinlich", "wahrscheinlig", "wahrschenlich", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Rhythmus", "Rythmus", "Rhytmus", "Rytmus", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Maschine", "Maschiene", "Machine", "Maschinne", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Mannschaft", "Manschaft", "Mannschafft", "Mannshaft", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Interesse", "Interresse", "Intresse", "Interese", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Standard", "Standart", "Stantard", "Standarte", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Reparatur", "Reperatur", "Raparatur", "Reparratur", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Ingenieur", "Ingeneur", "Inschenieur", "Ingenör", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Lehrling", "Lerling", "Lehrlink", "Leerling", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "spazieren", "spatzieren", "spaziren", "schpazieren", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Krankenwagen", "Krankenwaagen", "Kranckenwagen", "Krankenwahgen", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Bewerbung", "Bewärbung", "Beverbung", "Bewerpung", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Lebenslauf", "Lebenslaauf", "Lebenslauff", "Läbenslauf", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Termin", "Thermin", "Termien", "Terrmin", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Garage", "Garasche", "Garrage", "Garahge", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Portemonnaie", "Portemonaie", "Portmonnaie", "Portemonnai", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Physik", "Füsik", "Phüsik", "Fysik", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Theater", "Teater", "Theather", "Thehater", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Diskussion", "Diskusion", "Diskussjon", "Disskussion", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Kommission", "Komission", "Kommision", "Komision", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Entschuldigung", "Endschuldigung", "Entschuldiegung", "Entschultigung", 1],
+    // ä oder e, äu oder eu
+    ["Welches Wort ist richtig geschrieben?", "Abgeleitet von «Hand»:", "Hände", "Hende", 1],
+    ["Welches Wort ist richtig geschrieben?", "Abgeleitet von «kalt»:", "Kälte", "Kelte", 1],
+    ["Welches Wort ist richtig geschrieben?", "Abgeleitet von «Haus»:", "Häuser", "Heuser", 1],
+    ["Welches Wort ist richtig geschrieben?", "Verwandt mit «laut»:", "läuten", "leuten", 2],
+    ["Welches Wort ist richtig geschrieben?", "Viele ___ warten auf den Bus.", "Leute", "Läute", 2],
+    ["Welches Wort ist richtig geschrieben?", "Abgeleitet von «Wald»:", "Wälder", "Welder", 1],
+    ["Welches Wort ist richtig geschrieben?", "Verwandt mit «Land»:", "Gelände", "Gelende", "Geländä", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Geschäft", "Gescheft", "Geschäfft", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Ärger", "Erger", "Ärgär", 1],
+    // f, v, pf, ph
+    ["f oder v?", "Der ___ogel singt im Baum.", "V", "F", 1],
+    ["f oder v?", "Wir fahren in die ___erien.", "F", "V", 1],
+    ["f oder v?", "Ich habe den Schlüssel ___erloren.", "v", "f", 1],
+    ["f oder v?", "Das ist eine ___alsche Antwort.", "f", "v", 1],
+    ["f oder v?", "Mein Bruder ist ___ier Jahre alt.", "v", "f", 1],
+    ["f oder v?", "Der ___ulkan ist ausgebrochen.", "V", "F", 2],
+    ["f oder v?", "Er hat einen guten ___orschlag gemacht.", "V", "F", 2],
+    ["f oder pf?", "Die ___lanze braucht Wasser.", "Pf", "F", 1],
+    ["f oder pf?", "Ich trinke gern ___efferminztee.", "Pf", "F", 2],
+    ["f, v oder ph?", "Im Unterricht machen wir ein ___oto.", "F", "Ph", "V", 2],
+    ["f, v oder ph?", "Die ___ilosophie fragt nach dem Sinn des Lebens.", "Ph", "F", "V", 3],
+    // Doppelkonsonanten / einfache Konsonanten
+    ["Welches Wort ist richtig geschrieben?", "", "kommen", "komen", "kommmen", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Sonne", "Sone", "Sonnne", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Wasser", "Waser", "Wassser", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "rennen", "renen", "rännen", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Ergebnis", "Ergebniss", "Ergäbnis", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Zeugnis", "Zeugniss", "Zeügnis", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Kenntnis", "Kentnis", "Kenntniss", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Programm", "Program", "Progamm", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Kommentar", "Komentar", "Kommmentar", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Paket", "Packet", "Pakett", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Plakat", "Plackat", "Plakkat", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Tipp", "Tip", "Tiep", 2],
+    // Tageszeiten und Wochentage
+    ["Gross oder klein?", "Wir treffen uns am ___ um acht Uhr.", "Morgen", "morgen", 1],
+    ["Gross oder klein?", "Ich komme ___ früh vorbei. (= am nächsten Tag)", "morgen", "Morgen", 2],
+    ["Gross oder klein?", "Ich habe ___ Training.", "montags", "Montags", 2],
+    ["Gross oder klein?", "Am ___ gehen wir ins Kino.", "Freitagabend", "freitagabend", "Freitag Abend", 3],
+    ["Gross oder klein?", "Heute ___ schauen wir einen Film.", "Abend", "abend", 3],
+    ["Gross oder klein?", "Er arbeitet nur ___.", "nachmittags", "Nachmittags", 2],
+    // Anrede und Zahlen
+    ["Gross oder klein?", "Sehr geehrte Frau Keller, vielen Dank für ___ Antwort.", "Ihre", "ihre", 2],
+    ["Gross oder klein?", "Lisa und Tim haben ___ Hausaufgaben vergessen.", "ihre", "Ihre", 2],
+    ["Gross oder klein?", "Können ___ mir bitte helfen, Herr Meier?", "Sie", "sie", 1],
+    ["Gross oder klein?", "Sie hat in der Prüfung eine ___ geschrieben.", "Fünf", "fünf", 3],
+    ["Gross oder klein?", "Wir waren zu ___ im Kino.", "dritt", "Dritt", 3],
+    // Zusammen oder getrennt
+    ["Zusammen oder getrennt?", "Wir wollen heute ___.", "Rad fahren", "radfahren", "Radfahren", 2],
+    ["Zusammen oder getrennt?", "Sie kann sehr gut ___.", "Auto fahren", "autofahren", 2],
+    ["Zusammen oder getrennt?", "Ich muss noch ___.", "einkaufen", "ein kaufen", 1],
+    ["Zusammen oder getrennt?", "Wir sollten uns ___ treffen.", "irgendwann", "irgend wann", 2],
+    ["Zusammen oder getrennt?", "Das ___ ist gesund.", "Spazierengehen", "spazieren gehen", "Spazieren gehen", 3],
+    ["Zusammen oder getrennt?", "___ hat er recht.", "Zum Teil", "Zumteil", 3],
+    ["Zusammen oder getrennt?", "Er ist ___ zu spät gekommen.", "wieder einmal", "wiedereinmal", 2],
+    // Wörter mit ss (Schweiz)
+    ["Welches Wort ist in der Schweiz richtig geschrieben?", "", "Strasse", "Straße", "Strase", 1],
+    ["Welches Wort ist in der Schweiz richtig geschrieben?", "", "gross", "groß", "gros", 1],
+    ["Welches Wort ist in der Schweiz richtig geschrieben?", "", "heissen", "heißen", "heisen", 1],
+    ["Welches Wort ist in der Schweiz richtig geschrieben?", "", "draussen", "draußen", "drausen", 1],
+    // Fremdwörter / Lehnwörter
+    ["Welches Wort ist richtig geschrieben?", "", "Computer", "Kompjuter", "Computter", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Handy", "Händy", "Hendi", 1],
+    ["Welches Wort ist richtig geschrieben?", "", "Restaurant", "Restorant", "Restaurang", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Chauffeur", "Schaufeur", "Chaufeur", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Trainer", "Treiner", "Trener", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Clown", "Klaun", "Claun", 2],
+    ["Welches Wort ist richtig geschrieben?", "", "Bibliothek", "Biblothek", "Bibliotek", 3],
+    ["Welches Wort ist richtig geschrieben?", "", "Atmosphäre", "Atmosfäre", "Athmosphäre", 3],
+    // Satzzeichen
+    ["Welcher Satz ist richtig?", "", "Er fragte: «Kommst du mit?»", "Er fragte «Kommst du mit?»", "Er fragte: «kommst du mit?»", 2],
+    ["Welcher Satz ist richtig?", "", "«Ich bin müde», sagte Lea.", "«Ich bin müde» sagte Lea.", "«Ich bin müde.», sagte Lea.", 3],
+    ["Welches Satzzeichen fehlt am Ende?", "Wie spät ist es ___", "?", ".", "!", 1],
+    ["Welches Satzzeichen fehlt am Ende?", "Pass auf ___", "!", "?", ",", 1],
+    ["Welches Satzzeichen fehlt am Ende?", "Ich weiss nicht, wann der Zug fährt ___", ".", "?", "!", 3]
+  ];
+  function rsExtra() {
+    return RS.map(x => { const st = x[x.length - 1], o = x.slice(2, -1);
+      return { a: x[1] ? x[0] : "Rechtschreibung", q: x[1] || x[0], o, k: 0, bild: null, st, u: "rs|" + x[0], b: "rs|" + x[0] + "|" + st }; });
+  }
   function pool(themaKey) {
     const t = themaVon(themaKey), out = [];
     UNITS.filter(u => u.typ === "sprache" && t.r.includes(u.r)).forEach(u => [1, 2, 3].forEach(st => {
       const L = st === 1 ? u : (window.STUFEN && window.STUFEN[u.id] || {})[st];
       if (!L || !L.aufg) return;
-      L.aufg.forEach(b => b.i.forEach(it => { const f = frageAus(b, it); if (f && f.k >= 0 && (f.q || f.bild)) { f.st = st; out.push(f); } }));
+      L.aufg.forEach((b, bi) => b.i.forEach(it => { const f = frageAus(b, it); if (f && f.k >= 0 && (f.q || f.bild || f.a)) { f.st = st; f.u = u.id; f.b = u.id + "|" + (b.a || b.t + bi); out.push(f); } }));
     }));
-    return out;
+    if (t.r.includes("rrecht")) out.push(...rsExtra());
+    // doppelte Fragen (gleicher Satz, gleiche Lösung) nur einmal
+    const seen = new Set();
+    return out.filter(f => { f.id = (f.a || "") + "|" + (f.q || f.bild || "") + "|" + f.o[f.k]; if (seen.has(f.id)) return false; seen.add(f.id); return true; });
   }
   // stufe: 0 = gemischt, 1–3 = Niveau; reicht ein Niveau nicht, wird mit dem nächstliegenden aufgefüllt
+  // Abwechslung: möglichst jede Frage aus einer anderen Übung und einem anderen Aufgabentyp, kürzlich gespielte Fragen zuletzt
+  const ZKEY = "ue-duell-gespielt";
+  const gespielt = () => { try { return JSON.parse(localStorage.getItem(ZKEY) || "[]"); } catch (e) { return []; } };
+  function merke(fragen) { try { const alt = gespielt().filter(id => !fragen.some(f => f.id === id)); localStorage.setItem(ZKEY, JSON.stringify(fragen.map(f => f.id).concat(alt).slice(0, 400))); } catch (e) {} }
   function ziehe(themaKey, n, stufe) {
-    const alle = mische(pool(themaKey));
-    const gewaehlt = !stufe ? alle : alle.slice().sort((a, b) => Math.abs(a.st - stufe) - Math.abs(b.st - stufe));
-    return gewaehlt.slice(0, n).map(f => {
+    const zuletzt = new Map(gespielt().map((id, i) => [id, i]));
+    const bewertet = pool(themaKey).map(f => ({ f, w: Math.random() + (zuletzt.has(f.id) ? 20 - Math.min(19, zuletzt.get(f.id) / 20) : 0) + (stufe ? 6 * Math.abs(f.st - stufe) : 0) }))
+      .sort((a, b) => a.w - b.w).map(x => x.f);
+    const proBlock = {}, proUnit = {}, proTyp = {}, wahl = [];
+    const typ = f => f.a || "";
+    for (const grenze of [[1, 1, 1], [1, 2, 2], [2, 3, 3], [99, 99, 99]]) {
+      for (const f of bewertet) {
+        if (wahl.length >= n) break;
+        if (wahl.includes(f)) continue;
+        if ((proBlock[f.b] || 0) >= grenze[0] || (proUnit[f.u] || 0) >= grenze[1] || (proTyp[typ(f)] || 0) >= grenze[2]) continue;
+        wahl.push(f); proBlock[f.b] = (proBlock[f.b] || 0) + 1; proUnit[f.u] = (proUnit[f.u] || 0) + 1; proTyp[typ(f)] = (proTyp[typ(f)] || 0) + 1;
+      }
+      if (wahl.length >= n) break;
+    }
+    return mische(wahl).map(f => {
       const idx = mische(f.o.map((_, i) => i));
-      return { a: f.a, q: f.q, o: idx.map(i => f.o[i]), k: idx.indexOf(f.k), bild: f.bild, st: f.st };
+      return { a: f.a, q: f.q, o: idx.map(i => f.o[i]), k: idx.indexOf(f.k), bild: f.bild, st: f.st, id: f.id, x: f.x || "" };
     });
   }
-  D.pool = pool; D.ziehe = ziehe; D.THEMEN = THEMEN;
+  D.pool = pool; D.ziehe = ziehe; D.merke = merke; D.THEMEN = THEMEN;
 
   // ------------------------------------------------------------ Verbindung zur Klasse (Schüler/innen)
   function kanalName(gid) { return "ue-klasse-" + (gid || "ohne"); }
@@ -164,6 +326,7 @@
     starte(m.id, teilnehmer, m.thema, fragen, ende, m.stufe || 0);
   }
   function starte(id, teilnehmer, thema, fragen, schluss, stufe) {
+    merke(fragen);
     const mit = {};
     teilnehmer.filter(t => t.email !== D.ich.email).forEach(t => mit[t.email] = { email: t.email, name: t.name, nr: 0, richtig: 0, zeit: 0, antworten: [], fertig: false });
     D.spiel = { id, mit, thema, stufe: stufe || 0, fragen, nr: 0, richtig: 0, zeit: 0, antworten: [], fertig: false, schluss: schluss || Date.now() + 10 * 60000 };
@@ -184,7 +347,7 @@
       const ok = i === f.k, ms = Math.min(sek * 1000, Date.now() - t0);
       s.zeit += ms; if (ok) s.richtig++; s.antworten.push({ ok, ms, w: i }); s.nr++;
       el.querySelectorAll(".dopt").forEach((b, j) => { b.disabled = true; if (j === f.k) b.classList.add("ok"); else if (j === i) b.classList.add("no"); });
-      const fb = document.createElement("p"); fb.className = "dfb " + (ok ? "ok" : "no"); fb.textContent = (ok ? "Richtig!" : i < 0 ? "Zeit abgelaufen." : "Leider falsch.") + ` (${zs(ms)})`; el.appendChild(fb);
+      const fb = document.createElement("p"); fb.className = "dfb " + (ok ? "ok" : "no"); fb.textContent = (ok ? "Richtig!" : i < 0 ? "Zeit abgelaufen." : "Leider falsch.") + ` (${zs(ms)})` + (f.x ? " " + f.x : ""); el.appendChild(fb);
       zeichneStand();
       senden("d", { typ: "stand", id: s.id, von: D.ich.email, nr: s.nr, richtig: s.richtig, zeit: s.zeit, antworten: s.antworten, fertig: s.nr >= s.fragen.length });
       setTimeout(frage, ok ? 900 : 1700);
@@ -194,9 +357,9 @@
   }
   function frageHtml(f, nr, n) {
     return `<div class="dq"><span class="eyebrow">Frage ${nr} von ${n}</span>
-      ${f.a ? `<p class="hint">${esc(f.a)}</p>` : ""}
+      ${f.a && (f.q || f.bild) ? `<p class="hint">${esc(f.a)}</p>` : ""}
       ${f.bild ? `<img class="spbild" src="${esc(f.bild)}" alt="Bild zur Frage">` : ""}
-      ${f.q ? `<h2>${esc(f.q)}</h2>` : ""}
+      ${f.q ? `<h2>${esc(f.q)}</h2>` : !f.bild && f.a ? `<h2>${esc(f.a)}</h2>` : ""}
       <div class="dopts">${f.o.map((o, i) => `<button class="dopt" data-i="${i}"><span class="dlet">${"ABCD"[i] || i + 1}</span>${esc(o)}</button>`).join("")}</div></div>`;
   }
   const zs = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
@@ -230,7 +393,7 @@
     const zelle = a => !a ? `<td class="hint">–</td>` : `<td class="${a.ok ? "dok" : "dno"}">${a.ok ? "✓" : "✗"} ${zs(a.ms)}</td>`;
     const breit = alle.length <= 4;
     const quote = i => { const da = alle.filter(x => x.antworten[i]); return da.length ? Math.round(100 * da.filter(x => x.antworten[i].ok).length / da.length) + " %" : "–"; };
-    const zeilen = s.fragen.map((f, i) => `<tr><td>${i + 1}</td><td class="dfr">${esc(f.q || f.a || "Bildfrage")}<br><span class="hint">Richtig: ${esc(f.o[f.k])}</span></td>${breit ? alle.map(x => zelle(x.antworten[i])).join("") : zelle(s.antworten[i]) + `<td>${quote(i)}</td>`}</tr>`).join("");
+    const zeilen = s.fragen.map((f, i) => `<tr><td>${i + 1}</td><td class="dfr">${esc(f.q || f.a || "Bildfrage")}<br><span class="hint">${f.x ? `Falsch war «${esc(f.o[f.k])}» · ${esc(f.x)}` : `Lösung: ${esc(f.o[f.k])}`}</span></td>${breit ? alle.map(x => zelle(x.antworten[i])).join("") : zelle(s.antworten[i]) + `<td>${quote(i)}</td>`}</tr>`).join("");
     el.innerHTML = `<div class="dq dres ${erg}"><div class="dbig">${solo ? "🎯" : ["🥇", "🥈", "🥉"][platz - 1] || "🎖️"}</div>
       <h2>${titel}</h2>
       ${alle.length > 2 ? `<p class="lead">Du bist auf Platz <strong>${platz}</strong> von ${alle.length}.</p>` : ""}${grund ? `<p>${grund}</p>` : ""}
