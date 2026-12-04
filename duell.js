@@ -232,7 +232,7 @@
     if (D.kanal) { try { sb.removeChannel(D.kanal); } catch (e) {} D.online = {}; }
     D.ich = { email: S.email, name: S.isTeacher ? "Lehrperson" : S.member.name || S.email.split("@")[0] };
     const ch = sb.channel(key, { config: { presence: { key: S.email }, broadcast: { self: false } } });
-    ch.on("presence", { event: "sync" }, () => { D.online = ch.presenceState(); if (istLobby()) zeichneLobby(); if (D.spiel) presenzPruefen(); })
+    ch.on("presence", { event: "sync" }, () => { D.online = ch.presenceState(); if (istLobby()) zeichneLobby(); if (D.spiel) presenzPruefen(); zeichneOnline(); })
       .on("broadcast", { event: "d" }, ({ payload }) => aufDuell(payload))
       .subscribe(st => { if (st === "SUBSCRIBED") status(); });
     D.kanal = ch; D.kanalKey = key;
@@ -452,6 +452,15 @@
     [["dthema", v => S.dThema = v], ["danzahl", v => S.dAnzahl = +v], ["dstufe", v => S.dStufe = +v]].forEach(([id, fn]) => { const el = document.getElementById(id); if (el) el.onchange = () => fn(el.value); });
     box.querySelectorAll("[data-bei]").forEach(b => b.onclick = () => { const x = ses.find(y => y.id === b.dataset.bei); if (x) { D.dabeiSeit = Date.now(); beitreten({ id: x.id, host: x.host, hostName: x.hostName, thema: x.thema }); } });
   }
+  function zeichneOnline() {
+    const el = document.getElementById("donline"); if (!el) return;
+    const ses = sessions(), host = Object.fromEntries(ses.map(x => [x.id, x.hostName]));
+    const ps = personen().sort((a, b) => (a.email === S.email ? -1 : b.email === S.email ? 1 : String(a.name).localeCompare(String(b.name), "de")));
+    const st = p => p.status === "spielt" ? ["spielt", "spielt gerade"] : p.status === "host" ? ["offen", "hat eine Session eröffnet"] : p.status === "dabei" ? ["offen", `in der Session von ${host[p.session] || "…"}`] : ["frei", "frei"];
+    el.innerHTML = `<h3>Wer ist online? <span class="dzahl">${ps.length}</span></h3>
+      ${!D.kanal ? `<p class="hint">Verbindung wird aufgebaut …</p>` : ps.length ? `<ul>${ps.map(p => { const [k, t] = st(p); return `<li><span class="dot ${k}"></span><span><strong>${esc(p.name || p.email)}${p.email === S.email ? " (du)" : ""}</strong><br><span class="hint">${esc(t)}</span></span></li>`; }).join("")}</ul>` : `<p class="hint">Niemand online.</p>`}`;
+  }
+  setInterval(zeichneOnline, 5000);
   function zeichne() {
     document.title = "Klassenduell · Unterricht Egg";
     const s = D.spiel;
@@ -462,12 +471,13 @@
       ${S.isTeacher ? `<div class="toolbar dset"><label>Klasse <select id="dgruppe"><option value="">– Klasse wählen –</option>${(S.gruppen || []).map(g => `<option value="${esc(g.id)}" ${S.dGruppe === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="ohne" ${S.dGruppe === "ohne" ? "selected" : ""}>SuS ohne Gruppe</option></select></label></div>
         <p class="hint">Als Lehrperson sehen Sie die offenen Sessions der gewählten Klasse und können selbst mitspielen oder eine Session eröffnen (Ihre Ergebnisse werden nicht gespeichert). In der Klasse erscheinen Sie als «Lehrperson».</p>` : ""}
       <p class="note" id="dmeld" hidden></p>
-      ${S.isTeacher && !S.dGruppe ? "" : s ? `<div id="dstand"></div><div id="dmain"></div>` : `<div id="dlobby"></div>${meine.length ? `<p class="hint">Du hast schon ${meine.length} ${meine.length === 1 ? "Klassenduell" : "Klassenduelle"} gespielt.</p>` : ""}`}`;
+      ${S.isTeacher && !S.dGruppe ? "" : `<div class="dgrid"><div class="dhaupt">${s ? `<div id="dstand"></div><div id="dmain"></div>` : `<div id="dlobby"></div>${meine.length ? `<p class="hint">Du hast schon ${meine.length} ${meine.length === 1 ? "Klassenduell" : "Klassenduelle"} gespielt.</p>` : ""}`}</div><aside id="donline" class="donline"></aside></div>`}`;
     bindTop();
     const gs = document.getElementById("dgruppe");
     if (gs) gs.onchange = () => { if (D.spiel || D.meine || D.dabei) return; S.dGruppe = gs.value || null; if (D.kanal) { try { sb.removeChannel(D.kanal); } catch (e) {} D.kanal = null; D.kanalKey = null; D.online = {}; } verbinden(); zeichne(); };
     if (S.isTeacher && !S.dGruppe) return;
     if (s) zeichneStand(); else zeichneLobby();
+    zeichneOnline();
   }
   window.renderDuell = function () {
     if (S.isTeacher && !S.dGruppe && (S.gruppen || []).length === 1) S.dGruppe = S.gruppen[0].id;
@@ -488,6 +498,17 @@
   .dscore.n3, .dscore.n4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .dwahl { cursor: pointer; } .dwahl input { width: 20px; height: 20px; margin-right: 10px; vertical-align: middle; } .dwahl.an { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 10px; padding-left: 8px; }
   .dres tr.me td { font-weight: 700; }
+  .dgrid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+  .dhaupt { min-width: 0; }
+  .donline { position: sticky; top: 12px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; max-height: calc(100vh - 24px); overflow: auto; }
+  .donline h3 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .donline .dzahl { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: .85rem; }
+  .donline ul { list-style: none; margin: 0; padding: 0; }
+  .donline li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--line); font-size: .92rem; }
+  .donline li:first-child { border-top: 0; }
+  .donline .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; background: #1f9d55; }
+  .donline .dot.offen { background: #e8890c; } .donline .dot.spielt { background: #d64545; }
+  @media (max-width: 860px) { .dgrid { grid-template-columns: 1fr; } .donline { position: static; max-height: none; } }
   .dset { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; } .dset label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
   .dlive { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
   .dlivekopf { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
