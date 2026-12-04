@@ -225,11 +225,12 @@
   // ------------------------------------------------------------ Verbindung zur Klasse (Schüler/innen)
   function kanalName(gid) { return "ue-klasse-" + (gid || "ohne"); }
   function verbinden() {
-    if (typeof sb === "undefined" || !sb || !S.email || S.isTeacher || !S.member) return;
-    const key = kanalName(S.member.gruppe_id);
+    if (typeof sb === "undefined" || !sb || !S.email) return;
+    if (S.isTeacher ? !S.dGruppe : !S.member) return;
+    const key = kanalName(S.isTeacher ? (S.dGruppe === "ohne" ? null : S.dGruppe) : S.member.gruppe_id);
     if (D.kanal && D.kanalKey === key) return;
-    if (D.kanal) { try { sb.removeChannel(D.kanal); } catch (e) {} }
-    D.ich = { email: S.email, name: S.member.name || S.email.split("@")[0] };
+    if (D.kanal) { try { sb.removeChannel(D.kanal); } catch (e) {} D.online = {}; }
+    D.ich = { email: S.email, name: S.isTeacher ? "Lehrperson" : S.member.name || S.email.split("@")[0] };
     const ch = sb.channel(key, { config: { presence: { key: S.email }, broadcast: { self: false } } });
     ch.on("presence", { event: "sync" }, () => { D.online = ch.presenceState(); if (istLobby()) zeichneLobby(); if (D.spiel) presenzPruefen(); })
       .on("broadcast", { event: "d" }, ({ payload }) => aufDuell(payload))
@@ -363,7 +364,7 @@
       <div class="dopts">${f.o.map((o, i) => `<button class="dopt" data-i="${i}"><span class="dlet">${"ABCD"[i] || i + 1}</span>${esc(o)}</button>`).join("")}</div></div>`;
   }
   const zs = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
-  const zs2 = (a, b) => { const d = zs(a) === zs(b) ? 2 : 1, f = ms => (ms / 1000).toFixed(d).replace(".", ",") + " s"; return `${f(a)} zu ${f(b)}`; };
+  const zs2 = (a, b) => { let d = 1; while (d < 3 && (a / 1000).toFixed(d) === (b / 1000).toFixed(d)) d++; const f = ms => (ms / 1000).toFixed(d).replace(".", ",") + " s"; return `${f(a)} zu ${f(b)}`; };
   const sortiere = arr => arr.slice().sort((a, b) => (!!a.weg - !!b.weg) || (b.richtig - a.richtig) || (a.zeit - b.zeit));
   function alleSpieler(s) { return [{ email: D.ich.email, name: "Du", richtig: s.richtig, zeit: s.zeit, antworten: s.antworten, nr: s.nr, fertig: s.fertig, ich: true }, ...Object.values(s.mit)]; }
   function zeichneStand() {
@@ -404,6 +405,7 @@
       <section class="block"><h3>Auswertung Frage für Frage</h3><div class="hwrap"><table class="vtab dausw"><thead><tr><th>Nr.</th><th>Frage</th>${breit ? alle.map(x => `<th>${x.ich ? "Du" : esc(x.name)}</th>`).join("") : "<th>Du</th><th>Klasse richtig</th>"}</tr></thead><tbody>${zeilen}</tbody></table></div></section>`;
     document.getElementById("dnochmal").onclick = () => { D.spiel = null; status(); zeichne(); };
     const andere = Object.values(s.mit);
+    if (S.isTeacher) { const sv = document.getElementById("dsave"); if (sv) sv.textContent = "Testrunde der Lehrperson, wird nicht gespeichert."; D.spiel = null; status(); return; }
     const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: "duell", punkte: s.richtig, total: n,
       antworten: { typ: "duell", thema: s.thema, themaName: themaVon(s.thema).name, stufe: s.stufe || 0, gegnerName: andere.length <= 4 ? andere.map(m => m.name).join(", ") : andere.length + " Personen", zeit: s.zeit, platz, spieler: alle.length, ergebnis: erg } });
     (S.myResults = S.myResults || []).unshift({ unit_id: "duell", punkte: s.richtig, total: n, created_at: new Date().toISOString() });
@@ -457,13 +459,18 @@
     app.innerHTML = topbar() + `<a class="back" href="#">← Fächer</a>
       <header class="top"><span class="eyebrow">Spiel · Echtzeit</span><h1>⚔️ Klassenduell</h1>
         <p class="lead">Eröffne eine Session oder tritt einer offenen Session bei. 1 bis ${MAX} Personen beantworten gleichzeitig dieselben Fragen. Gewonnen hat, wer mehr richtig hat. Bei Gleichstand gewinnt, wer schneller war.</p></header>
+      ${S.isTeacher ? `<div class="toolbar dset"><label>Klasse <select id="dgruppe"><option value="">– Klasse wählen –</option>${(S.gruppen || []).map(g => `<option value="${esc(g.id)}" ${S.dGruppe === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="ohne" ${S.dGruppe === "ohne" ? "selected" : ""}>SuS ohne Gruppe</option></select></label></div>
+        <p class="hint">Als Lehrperson sehen Sie die offenen Sessions der gewählten Klasse und können selbst mitspielen oder eine Session eröffnen (Ihre Ergebnisse werden nicht gespeichert). In der Klasse erscheinen Sie als «Lehrperson».</p>` : ""}
       <p class="note" id="dmeld" hidden></p>
-      ${s ? `<div id="dstand"></div><div id="dmain"></div>` : `<div id="dlobby"></div>${meine.length ? `<p class="hint">Du hast schon ${meine.length} ${meine.length === 1 ? "Klassenduell" : "Klassenduelle"} gespielt.</p>` : ""}`}`;
+      ${S.isTeacher && !S.dGruppe ? "" : s ? `<div id="dstand"></div><div id="dmain"></div>` : `<div id="dlobby"></div>${meine.length ? `<p class="hint">Du hast schon ${meine.length} ${meine.length === 1 ? "Klassenduell" : "Klassenduelle"} gespielt.</p>` : ""}`}`;
     bindTop();
+    const gs = document.getElementById("dgruppe");
+    if (gs) gs.onchange = () => { if (D.spiel || D.meine || D.dabei) return; S.dGruppe = gs.value || null; if (D.kanal) { try { sb.removeChannel(D.kanal); } catch (e) {} D.kanal = null; D.kanalKey = null; D.online = {}; } verbinden(); zeichne(); };
+    if (S.isTeacher && !S.dGruppe) return;
     if (s) zeichneStand(); else zeichneLobby();
   }
   window.renderDuell = function () {
-    if (S.isTeacher) { location.hash = "lehrperson"; return; }
+    if (S.isTeacher && !S.dGruppe && (S.gruppen || []).length === 1) S.dGruppe = S.gruppen[0].id;
     verbinden(); zeichne();
   };
   window.addEventListener("beforeunload", () => { if (D.spiel && !D.spiel.fertig) senden("d", { typ: "abbruch", id: D.spiel.id, von: D.ich.email }); });

@@ -2384,7 +2384,7 @@ function topbar() {
   if (!S.email) return "";
   const wer = S.isTeacher ? "Lehrperson" : esc(S.member?.name || S.email);
   const links = S.isTeacher
-    ? `<a href="#lehrperson">Lehrpersonen-Ansicht</a><a href="#faecher">Fächer</a>`
+    ? `<a href="#lehrperson">Lehrpersonen-Ansicht</a><a href="#faecher">Fächer</a><a href="#duell">⚔️ Klassenduell</a>`
     : `<a href="#">Fächer</a><a href="#duell">⚔️ Klassenduell</a>`;
   return `<nav class="topbar"><span class="brand">Unterricht Egg</span><span class="links">${links}</span>
     <span class="who">${wer}</span><button class="linkbtn" id="logout">Abmelden</button></nav>`;
@@ -3678,6 +3678,7 @@ function route() {
     const u = UNITS.find(x => x.id === id);
     if (u) return renderUnit(u);
     if (id === "faecher" || id === "stationen") return renderFaecher();
+    if (id === "duell" && window.renderDuell) return renderDuell();
     if (id.startsWith("fach-")) return renderFach(...id.slice(5).split("-"));
     if (id.startsWith("karten-")) return renderKarten(id.slice(7));
     if (id.startsWith("seekarte-")) return renderSeekarte(decodeURIComponent(id.slice(9)));
