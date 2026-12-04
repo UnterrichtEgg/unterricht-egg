@@ -1548,6 +1548,117 @@
     }
   });
 
+  U("sp-praet7", "rgramm", "Präteritum 7: Lückentexte", "Profi-Aufgabe: In den Geschichten fehlen Verben. Finde aus dem Zusammenhang heraus, welches Verb passt, und schreibe es im Präteritum.", {
+    1: {
+      regel: "Lies zuerst die ganze Geschichte. Überlege dann bei jeder Lücke: Was passiert hier? Welches Verb aus dem Wortkasten passt?\n\nSchreibe das Verb im Präteritum und achte auf die Person: ich ging, er ging, wir gingen.\n\nJedes Verb aus dem Wortkasten brauchst du genau einmal.",
+      bsp: [["Wortkasten: fallen", "Das Glas fiel auf den Boden."], ["Wortkasten: kommen", "Die Gäste kamen um 7 Uhr."]],
+      aufg: [
+        { t: "luecke", a: "Der verlorene Schlüssel. Wortkasten: stehen · greifen · anrufen · kommen · gehen · sehen · liegen · finden", i: [
+          ["Am Freitagabend {} Jonas vor seiner Haustür.", "stand"],
+          ["Er {} in alle Taschen, aber der Schlüssel war weg.", "griff"],
+          ["Also {} er seine Mutter an.", "rief"],
+          ["Zwanzig Minuten später {} sie mit dem Auto.", "kam"],
+          ["Gemeinsam {} sie zurück zur Bushaltestelle.", "gingen"],
+          ["Dort {} Jonas etwas Glänzendes im Gras.", "sah"],
+          ["Der Schlüssel {} direkt neben der Bank.", "lag"],
+          ["Überglücklich {} Jonas seinen Schlüssel.", "fand"]
+        ] },
+        { t: "luecke", a: "Ein Tag am See. Wortkasten: scheinen · fahren · springen · schwimmen · essen · trinken · einschlafen · werden", i: [
+          ["Am Sonntag {} die Sonne schon früh am Morgen.", "schien"],
+          ["Wir {} mit dem Velo an den Pfäffikersee.", "fuhren"],
+          ["Mein Bruder {} sofort vom Steg ins Wasser.", "sprang"],
+          ["Ich {} bis zur Boje und wieder zurück.", "schwamm"],
+          ["Am Mittag {} wir Sandwiches.", "assen"],
+          ["Dazu {} wir kalten Eistee.", "tranken"],
+          ["Nach dem Essen {} Papa auf dem Badetuch ein.", "schlief"],
+          ["Am Abend {} es kühl, und wir fuhren nach Hause.", "wurde"]
+        ] },
+        { t: "luecke", a: "Die Schnupperlehre. Wortkasten: beginnen · geben · tragen · helfen · sprechen · schreiben · mitnehmen · bekommen", i: [
+          ["Meine Schnupperlehre als Schreiner {} am Montag um 7 Uhr.", "begann"],
+          ["Der Lehrmeister {} mir eine Schutzbrille und einen Gehörschutz.", "gab"],
+          ["Den ganzen Morgen {} ich Holzbretter in die Werkstatt.", "trug"],
+          ["Am Nachmittag {} ich einem Lernenden beim Schleifen.", "half"],
+          ["In der Pause {} wir über die Berufsschule.", "sprachen"],
+          ["Ich {} mir ein paar Notizen in mein Heft.", "schrieb"],
+          ["Am Ende des Tages {} ich einen kleinen Holzwürfel mit nach Hause.", "nahm"],
+          ["Am Freitag {} ich eine sehr gute Rückmeldung.", "bekam"]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Jetzt gibt es keinen Wortkasten mehr. In der Klammer steht nur der erste Buchstabe des Verbs.\n\nSo gehst du vor:\n1. Lies den Satz und den Satz davor und danach.\n2. Überlege, was passiert.\n3. Suche ein Verb mit dem richtigen Anfangsbuchstaben.\n4. Schreibe es im Präteritum.",
+      bsp: [["Im Zug {} Lea ein Buch. (l)", "Im Zug las Lea ein Buch."], ["Er {} vom Velo. (f)", "Er fiel vom Velo."]],
+      aufg: [
+        { t: "luecke", a: "Die Klassenreise. Der Buchstabe in der Klammer ist der Anfang des Verbs.", i: [
+          ["Am Montagmorgen {} unsere Klasse mit dem Zug nach Luzern. (f)", "fuhr"],
+          ["Im Zug {} Lea die ganze Zeit in ihrem Buch. (l)", "las"],
+          ["In Luzern {} wir zuerst über die Kapellbrücke. (g)", "gingen"],
+          ["Unser Lehrer {} sehr viel über die Geschichte der Stadt. (w)", "wusste"],
+          ["Am Mittag {} wir am See unser Picknick. (a)", "assen"],
+          ["Plötzlich {} eine Möwe Elias das Sandwich aus der Hand. (r)", "riss"],
+          ["Elias {} der Möwe wütend hinterher. (s)", ["sah", "schaute"]],
+          ["Um 17 Uhr {} wir müde, aber glücklich in Wetzikon an. (k)", "kamen"]
+        ] },
+        { t: "luecke", a: "Unfall auf dem Pausenplatz. Der Buchstabe in der Klammer ist der Anfang des Verbs.", i: [
+          ["In der grossen Pause {} Noah mit dem Fussball über den Pausenplatz. (r)", "rannte"],
+          ["Er {} nicht auf den Boden und stolperte über eine Tasche. (s)", ["sah", "schaute"]],
+          ["Noah {} hin und schlug mit dem Knie auf. (f)", "fiel"],
+          ["Vor Schmerz {} er laut. (s)", "schrie"],
+          ["Eine Lehrerin {} sofort zu ihm. (k)", "kam"],
+          ["Sie {} ihm ein Pflaster für das Knie. (g)", "gab"],
+          ["Den Rest der Pause {} Noah auf der Bank. (s)", "sass"],
+          ["Nach ein paar Tagen {} das Knie wieder gut. (w)", ["wurde", "war"]]
+        ] },
+        { t: "luecke", a: "Das Vorstellungsgespräch. Der Buchstabe in der Klammer ist der Anfang des Verbs.", i: [
+          ["Am Dienstag {} Selin um 13.45 Uhr vor dem Gebäude der Firma. (s)", "stand"],
+          ["Sie {} ihre beste Hose und eine schöne Bluse. (t)", "trug"],
+          ["Eine Frau vom Personaldienst {} sie ins Büro. (b)", ["brachte", "begleitete"]],
+          ["Selin {} gegenüber vom Chef Platz. (n)", "nahm"],
+          ["Der Chef {} sie, sich kurz vorzustellen. (b)", "bat"],
+          ["Selin {} ruhig und deutlich. (s)", "sprach"],
+          ["Nach einer halben Stunde {} das Gespräch zu Ende. (g)", "ging"],
+          ["Eine Woche später {} Selin die Zusage für die Lehrstelle. (b)", "bekam"]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Die schwierigste Stufe: Es gibt keine Hilfe mehr. Du musst selbst herausfinden, welches Verb passt.\n\nOft passen mehrere Verben. Wichtig ist: Das Verb passt zum Inhalt, steht im Präteritum und hat die richtige Form für die Person.\n\nTipp: Lies die Geschichte zuerst einmal ganz durch. Achte auf Wörter wie «an», «auf», «ein» oder «zu» am Satzende. Sie gehören oft zum Verb (rief … an).",
+      bsp: [["Er {} die Tür hinter sich zu.", "machte, schloss, zog, knallte"], ["Das Kind {} laut.", "schrie, rief, lachte, weinte"]],
+      aufg: [
+        { t: "luecke", a: "Ein seltsamer Morgen. Setze ein passendes Verb im Präteritum ein. Mehrere Lösungen sind möglich.", i: [
+          ["Als ich am Samstag aufwachte, {} es draussen noch ganz dunkel.", ["war", "blieb"]],
+          ["Ich {} aus dem Bett und ging ans Fenster.", ["stieg", "sprang", "kroch", "kam", "rollte", "kletterte", "hüpfte"]],
+          ["Auf der Strasse {} ein grosser Lastwagen mit blinkenden Lichtern.", ["stand", "hielt", "parkte", "war", "wartete"]],
+          ["Zwei Männer {} schwere Kisten aus dem Laderaum.", ["trugen", "holten", "luden", "hoben", "zogen", "nahmen", "schleppten", "wuchteten"]],
+          ["Plötzlich {} eine der Kisten auf den Boden und zerbrach.", ["fiel", "krachte", "stürzte", "knallte", "rutschte", "plumpste", "kippte"]],
+          ["Aus der kaputten Kiste {} ein kleiner Hund.", ["sprang", "kam", "lief", "kroch", "rannte", "hüpfte", "schlüpfte", "flitzte"]],
+          ["Er {} schnell davon, und die Männer rannten ihm hinterher.", ["lief", "rannte", "raste", "flitzte", "sprang", "jagte", "sauste", "eilte"]],
+          ["Ich {} mich lachend wieder ins Bett.", ["legte", "warf", "kuschelte"]]
+        ] },
+        { t: "luecke", a: "Der Stromausfall. Setze ein passendes Verb im Präteritum ein. Mehrere Lösungen sind möglich.", i: [
+          ["Mitten im Film {} plötzlich das Licht aus.", "ging"],
+          ["Die ganze Wohnung {} dunkel.", ["war", "wurde", "lag", "blieb"]],
+          ["Meine kleine Schwester {} vor Schreck laut.", ["schrie", "rief", "kreischte", "weinte", "heulte", "quietschte"]],
+          ["Mama {} eine Taschenlampe in der Küchenschublade.", ["fand", "suchte", "holte", "hatte", "nahm", "fischte"]],
+          ["Zusammen {} wir zum Sicherungskasten im Keller.", ["gingen", "liefen", "stiegen", "schlichen", "tasteten", "tappten", "rannten", "eilten"]],
+          ["Papa {} den Schalter wieder nach oben.", ["drückte", "schob", "zog", "stellte", "kippte", "klappte", "legte"]],
+          ["Sofort {} alle Lampen wieder.", ["brannten", "leuchteten", "funktionierten", "strahlten"]],
+          ["Wir {} den Film weiter, als wäre nichts gewesen.", ["schauten", "sahen", "guckten"]]
+        ] },
+        { t: "luecke", a: "Die verpasste S-Bahn. Setze ein passendes Verb im Präteritum ein. Mehrere Lösungen sind möglich.", i: [
+          ["Am Morgen {} mein Wecker nicht.", ["klingelte", "läutete", "ging", "piepste", "funktionierte"]],
+          ["Ich {} eine halbe Stunde zu lang.", ["schlief", "döste", "lag"]],
+          ["Ohne Frühstück {} ich aus dem Haus.", ["rannte", "lief", "stürmte", "eilte", "ging", "raste", "hetzte", "stürzte", "sprang", "flitzte"]],
+          ["Am Bahnhof {} die S-Bahn gerade ab.", "fuhr"],
+          ["Ich {} zwanzig Minuten auf die nächste Bahn.", ["wartete"]],
+          ["Als ich ins Schulzimmer {}, schauten mich alle an.", ["kam", "trat", "ging", "rannte", "stürmte", "lief", "schlich", "platzte"]],
+          ["Die Lehrerin {} nur: «Guten Morgen, schön, dass du auch da bist.»", ["sagte", "meinte", "rief", "sprach", "lachte", "lächelte", "grinste", "bemerkte"]],
+          ["Ich {} rot und setzte mich schnell an meinen Platz.", ["wurde", "lief"]]
+        ] }
+      ]
+    }
+  });
+
   // ======================================================= WORTSCHATZ: REDEWENDUNGEN
   const RW_INFO = "Eine Redewendung ist eine feste Wortgruppe mit einer übertragenen (bildlichen) Bedeutung. Man darf sie nicht wörtlich verstehen: Wer «Tomaten auf den Augen hat», hat keine Tomaten im Gesicht, sondern sieht etwas Offensichtliches nicht.\n\nDie Wörter einer Redewendung kann man nicht einfach austauschen. Es heisst «die Daumen drücken», nicht «die Finger drücken».";
 
