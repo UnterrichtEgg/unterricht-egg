@@ -10,6 +10,7 @@
     if (b.t === "paare") return { s: x[0], k: x[1], x: x[2] };
     if (b.t === "offen") return { s: x[0], h: x[1], x: x[2], l: x[3], bild: x[4] };
     if (b.t === "mehrfach") return { s: x[0], o: x[1], k: x[2], x: x[3] };
+    if (b.t === "reihe") { const n = x[1].length; return { s: x[0], o: x[1], x: x[2], m: x[1].map((_, j) => (j + Math.ceil(n / 2)) % n) }; }
     if (b.t === "markieren") { const seg = []; let last = 0, m; const re = /\[([+-])([^\]]+)\]/g;
       while ((m = re.exec(x[1]))) { if (m.index > last) seg.push({ t: x[1].slice(last, m.index), m: null }); seg.push({ t: m[2], m: m[1] === "+" }); last = re.lastIndex; }
       if (last < x[1].length) seg.push({ t: x[1].slice(last), m: null });
@@ -1183,6 +1184,365 @@
         ] },
         { t: "markieren", a: "Tippe alle Verben im Präteritum an.", i: [
           ["Mein erster Schnuppertag", "Ich [+war] sehr nervös. Ich [+wusste] nicht, was mich erwartet. Mein Betreuer [+hatte] viel Geduld. Ich [+durfte] Pakete scannen und [+brachte] sie ins Regal. Ich [-würde] gern wieder kommen."]
+        ] }
+      ]
+    }
+  });
+
+  // ------------------------------------------------------- PRÄTERITUM 4–6: mehr unregelmässige Verben
+  const VG1 = ["ei → ie (bleiben → blieb)", "ei → i (reiten → ritt)", "ie → o (fliegen → flog)"];
+  const VG2 = ["i → a (singen → sang)", "e → a (sprechen → sprach)", "a → u (fahren → fuhr)", "→ ie / i (fallen → fiel)"];
+  U("sp-praet4", "rgramm", "Präteritum 4: Verbgruppen", "bleiben → blieb, fliegen → flog, singen → sang: Viele unregelmässige Verben ändern den Vokal nach dem gleichen Muster. Wer die Gruppen kennt, lernt schneller.", {
+    1: {
+      regel: "Viele unregelmässige Verben bilden Gruppen mit dem gleichen Muster.\n\nGruppe ei → ie: bleiben → blieb, schreiben → schrieb, steigen → stieg, schweigen → schwieg, scheinen → schien, leihen → lieh.\n\nGruppe ei → i: reiten → ritt, beissen → biss, greifen → griff, schneiden → schnitt, streiten → stritt, pfeifen → pfiff.\n\nGruppe ie → o: fliegen → flog, ziehen → zog, frieren → fror, verlieren → verlor, schieben → schob, bieten → bot, riechen → roch, schliessen → schloss.",
+      bsp: [["ei → ie", "schreiben → schrieb"], ["ei → i", "schneiden → schnitt"], ["ie → o", "fliegen → flog"]],
+      aufg: [
+        { t: "paare", a: "Wähle zu jedem Verb die Präteritumform (ich / er).", o: ["blieb", "stieg", "schien", "ritt", "biss", "flog", "zog", "verlor"], i: [
+          ["bleiben", 0], ["steigen", 1], ["scheinen", 2], ["reiten", 3], ["beissen", 4], ["fliegen", 5], ["ziehen", 6], ["verlieren", 7]
+        ] },
+        { t: "zuordnen", a: "Zu welcher Gruppe gehört das Verb?", o: VG1, i: [
+          ["*schreiben* → schrieb", 0], ["*greifen* → griff", 1], ["*frieren* → fror", 2], ["*schweigen* → schwieg", 0],
+          ["*schneiden* → schnitt", 1], ["*schieben* → schob", 2], ["*leihen* → lieh", 0], ["*pfeifen* → pfiff", 1]
+        ] },
+        { t: "wahl", a: "Welche Präteritumform ist richtig?", i: [
+          ["Die Sonne {} den ganzen Tag. (scheinen)", ["scheinte", "schien", "schon"], 1],
+          ["Der Vogel {} über das Dach. (fliegen)", ["fliegte", "flug", "flog"], 2],
+          ["Ich {} auf den Turm. (steigen)", ["stieg", "steigte", "stog"], 0],
+          ["Der Hund {} mich ins Bein. (beissen)", ["beisste", "biss", "bass"], 1],
+          ["Sie {} die Tür hinter sich. (schliessen)", ["schloss", "schliesste", "schliss"], 0],
+          ["Er {} das Brot in Scheiben. (schneiden)", ["schneidete", "schnied", "schnitt"], 2],
+          ["Ich {} meine Mütze im Bus. (verlieren)", ["verlierte", "verlor", "verlar"], 1],
+          ["Wir {} lange im Schnee. (frieren)", ["froren", "frierten", "frieren"], 0]
+        ] },
+        { t: "luecke", a: "Setze das Verb im Präteritum ein (ich / er / sie).", i: [
+          ["Leon {} eine Nachricht an seine Mutter. (schreiben)", "schrieb"],
+          ["Ich {} am Wochenende zu Hause. (bleiben)", "blieb"],
+          ["Die Lehrerin {} laut. (pfeifen)", "pfiff"],
+          ["Mein Bruder {} mir sein Velo. (leihen)", "lieh"],
+          ["Die Suppe {} sehr gut. (riechen)", "roch"],
+          ["Er {} den Wagen in die Garage. (schieben)", "schob"],
+          ["Die Firma {} mir eine Lehrstelle an. (bieten)", "bot"],
+          ["Sie {} nach dem Seil. (greifen)", "griff"]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Zwei weitere grosse Gruppen:\n\nGruppe i → a: singen → sang, trinken → trank, finden → fand, springen → sprang, beginnen → begann, schwimmen → schwamm, gewinnen → gewann, sinken → sank, klingen → klang, stinken → stank, sitzen → sass, bitten → bat.\n\nGruppe e → a: sprechen → sprach, helfen → half, nehmen → nahm, treffen → traf, werfen → warf, geben → gab, lesen → las, sehen → sah, essen → ass, vergessen → vergass, stehlen → stahl, brechen → brach.\n\nAchtung: schwimmen → schwamm (nicht «schwomm»).",
+      bsp: [["i → a", "gewinnen → gewann"], ["e → a", "werfen → warf"], ["Schweiz", "essen → ass, sitzen → sass"]],
+      aufg: [
+        { t: "paare", a: "Wähle zu jedem Verb die Präteritumform (ich / er).", o: ["sprang", "schwamm", "gewann", "sank", "warf", "half", "stahl", "brach"], i: [
+          ["springen", 0], ["schwimmen", 1], ["gewinnen", 2], ["sinken", 3], ["werfen", 4], ["helfen", 5], ["stehlen", 6], ["brechen", 7]
+        ] },
+        { t: "zuordnen", a: "Zu welcher Gruppe gehört das Verb?", o: VG2.slice(0, 2), i: [
+          ["*trinken* → trank", 0], ["*treffen* → traf", 1], ["*klingen* → klang", 0], ["*nehmen* → nahm", 1],
+          ["*beginnen* → begann", 0], ["*geben* → gab", 1], ["*finden* → fand", 0], ["*vergessen* → vergass", 1]
+        ] },
+        { t: "wahl", a: "Welche Präteritumform ist richtig?", i: [
+          ["Mia {} 50 Meter in zwei Minuten. (schwimmen)", ["schwomm", "schwamm", "schwimmte"], 1],
+          ["Unsere Mannschaft {} das Spiel. (gewinnen)", ["gewann", "gewinnte", "gewonn"], 0],
+          ["Der Abfall {} fürchterlich. (stinken)", ["stinkte", "stunk", "stank"], 2],
+          ["Er {} den Ball über den Zaun. (werfen)", ["warf", "werfte", "wurf"], 0],
+          ["Jemand {} mein Handy. (stehlen)", ["stehlte", "stahl", "stohl"], 1],
+          ["Ich {} meinen Freund um Hilfe. (bitten)", ["bittete", "bot", "bat"], 2],
+          ["Das Schiff {} langsam. (sinken)", ["sank", "sinkte", "sunk"], 0],
+          ["Der Ast {} unter dem Schnee. (brechen)", ["brechte", "brach", "brich"], 1]
+        ] },
+        { t: "luecke", a: "Setze die richtige Präteritumform ein.", i: [
+          ["Wir {} im Chor. (singen)", "sangen"],
+          ["Die Kinder {} ins Wasser. (springen)", "sprangen"],
+          ["Ich {} meinen Schlüssel unter dem Sofa. (finden)", "fand"],
+          ["Der Unterricht {} um 7.30 Uhr. (beginnen)", "begann"],
+          ["Meine Eltern {} mit der Lehrerin. (sprechen)", "sprachen"],
+          ["Sie {} mir beim Umzug. (helfen)", "half"],
+          ["Er {} seine Hausaufgaben. (vergessen)", "vergass"],
+          ["Wir {} uns vor dem Kino. (treffen)", "trafen"]
+        ] },
+        { t: "fehler", a: "In jedem Satz ist eine Präteritumform falsch. Tippe sie an.", i: [
+          ["Lina *schwomm* bis zur Insel.", "schwamm"],
+          ["Er *nehmte* den letzten Bus.", "nahm"],
+          ["Wir *trinkten* kalten Tee.", "tranken"],
+          ["Der Dieb *stehlte* ein Velo.", "stahl"],
+          ["Ich *sitzte* ganz hinten im Bus.", "sass"],
+          ["Sie *gebte* mir ihre Nummer.", "gab"]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Gruppe a → u: fahren → fuhr, tragen → trug, schlagen → schlug, waschen → wusch, wachsen → wuchs, laden → lud.\n\nGruppe → ie / i: fallen → fiel, halten → hielt, lassen → liess, schlafen → schlief, raten → riet, laufen → lief, rufen → rief, heissen → hiess, stossen → stiess, fangen → fing, hängen → hing.\n\nNicht jedes Verb passt in eine Gruppe. Einige musst du einzeln lernen: gehen → ging, stehen → stand, tun → tat, sein → war, werden → wurde, kommen → kam.",
+      bsp: [["a → u", "tragen → trug"], ["→ ie", "halten → hielt"], ["einzeln", "gehen → ging, tun → tat"]],
+      aufg: [
+        { t: "zuordnen", a: "Zu welcher Gruppe gehört das Verb?", o: VG2, i: [
+          ["*waschen* → wusch", 2], ["*halten* → hielt", 3], ["*werfen* → warf", 1], ["*sinken* → sank", 0],
+          ["*wachsen* → wuchs", 2], ["*rufen* → rief", 3], ["*laden* → lud", 2], ["*lassen* → liess", 3],
+          ["*stehlen* → stahl", 1], ["*stinken* → stank", 0]
+        ] },
+        { t: "wahl", a: "Welche Präteritumform ist richtig?", i: [
+          ["Der Baum {} sehr schnell. (wachsen)", ["wachste", "wuchs", "wichs"], 1],
+          ["Er {} die schwere Kiste in den Keller. (tragen)", ["trug", "tragte", "trag"], 0],
+          ["Ich {} mir die Hände. (waschen)", ["waschte", "wisch", "wusch"], 2],
+          ["Wie {} deine erste Lehrerin? (heissen)", ["hiess", "heisste", "huss"], 0],
+          ["Sie {} das Fenster offen. (lassen)", ["lasste", "liess", "lass"], 1],
+          ["Der Torhüter {} jeden Ball. (fangen)", ["fangte", "fung", "fing"], 2],
+          ["Das Bild {} schief an der Wand. (hängen)", ["hing", "hang", "hängte"], 0],
+          ["Mein Herz {} schnell. (schlagen)", ["schlagte", "schlug", "schlog"], 1]
+        ] },
+        { t: "luecke", a: "Setze die richtige Präteritumform ein.", i: [
+          ["Wir {} alle Kisten in den Lastwagen. (laden)", "luden"],
+          ["Das Kind {} vom Stuhl. (fallen)", "fiel"],
+          ["Der Bus {} direkt vor der Schule. (halten)", "hielt"],
+          ["Ich {} bis 10 Uhr. (schlafen)", "schlief"],
+          ["Die Zuschauer {} laut «Tor!». (rufen)", "riefen"],
+          ["Er {} mit dem Kopf an die Tür. (stossen)", "stiess"],
+          ["Sie {} die richtige Antwort. (raten)", "riet"],
+          ["Ihr {} viel zu schnell. (fahren)", "fuhrt"]
+        ] },
+        { t: "umformen", a: "Schreibe den Satz im Präteritum.", i: [
+          ["Der Mechaniker wäscht das Auto.", "Präteritum", "Der Mechaniker wusch das Auto."],
+          ["Ich trage einen neuen Pullover.", "Präteritum", "Ich trug einen neuen Pullover."],
+          ["Die Kinder laufen in den Wald.", "Präteritum", "Die Kinder liefen in den Wald."],
+          ["Er lässt seinen Hund frei.", "Präteritum", "Er liess seinen Hund frei."],
+          ["Wir halten an der Ampel.", "Präteritum", "Wir hielten an der Ampel."],
+          ["Sie fängt den Ball.", "Präteritum", "Sie fing den Ball."]
+        ] },
+        { t: "mehrfach", a: "Welche Formen sind richtig? (mehrere Antworten)", i: [
+          ["Präteritum von «fahren»", ["ich fuhr", "wir fuhren", "er fahrte", "ihr fuhrt"], [0, 1, 3]],
+          ["Präteritum von «halten»", ["sie hielt", "wir hielten", "er haltete", "ich hielt"], [0, 1, 3]],
+          ["Präteritum von «schwimmen»", ["ich schwamm", "er schwomm", "wir schwammen", "sie schwammen"], [0, 2, 3]],
+          ["Präteritum von «tragen»", ["er tragte", "ich trug", "wir trugen", "sie trug"], [1, 2, 3]]
+        ] }
+      ]
+    }
+  });
+
+  U("sp-praet5", "rgramm", "Präteritum 5: du, wir, ihr", "du gingst, wir gingen, ihr gingt: Auch bei den unregelmässigen Verben brauchen du, wir, ihr und sie (Plural) eine Endung.", {
+    1: {
+      regel: "Bei «ich» und «er/sie/es» hat das unregelmässige Präteritum keine Endung: ich kam, er kam.\n\nBei «wir» und «sie» (Plural) kommt -en dazu: wir kamen, sie kamen.\n\nBeispiel gehen: ich ging, er ging, wir gingen, sie gingen.",
+      bsp: [["ich / er", "ich fand, er fand"], ["wir / sie", "wir fanden, sie fanden"]],
+      aufg: [
+        { t: "wahl", a: "Welche Form passt?", i: [
+          ["Wir {} gestern ins Kino. (gehen)", ["ging", "gingen", "gingt"], 1],
+          ["Meine Freunde {} zu spät. (kommen)", ["kamen", "kam", "kamt"], 0],
+          ["Ich {} das Buch in zwei Tagen. (lesen)", ["lasen", "las", "laste"], 1],
+          ["Die Schüler {} einen Aufsatz. (schreiben)", ["schrieb", "schrieben", "schreibten"], 1],
+          ["Er {} um 6 Uhr auf. (stehen)", ["standen", "stand", "stehte"], 1],
+          ["Wir {} Pizza. (essen)", ["assen", "ass", "essten"], 0],
+          ["Sie (Plural) {} ein Tor. (schiessen)", ["schoss", "schossen", "schiessten"], 1],
+          ["Ich {} meinen Grosseltern. (helfen)", ["half", "halfen", "helfte"], 0]
+        ] },
+        { t: "luecke", a: "Setze die Form mit «wir» oder «sie» (Plural) ein.", i: [
+          ["Wir {} mit dem Zug nach Bern. (fahren)", "fuhren"],
+          ["Die Kinder {} im Garten. (spielen – Achtung, regelmässig!)", "spielten"],
+          ["Wir {} sehr gut. (schlafen)", "schliefen"],
+          ["Die Gäste {} Kaffee. (trinken)", "tranken"],
+          ["Wir {} lange vor der Tür. (stehen)", "standen"],
+          ["Meine Eltern {} mir ein Velo. (geben)", "gaben"],
+          ["Wir {} den Weg nicht. (finden)", "fanden"],
+          ["Die Vögel {} nach Süden. (fliegen)", "flogen"]
+        ] },
+        { t: "paare", a: "Welche Form gehört zu «wir»?", o: ["wir sahen", "wir nahmen", "wir liefen", "wir riefen", "wir sangen", "wir blieben", "wir zogen", "wir trugen"], i: [
+          ["sehen", 0], ["nehmen", 1], ["laufen", 2], ["rufen", 3], ["singen", 4], ["bleiben", 5], ["ziehen", 6], ["tragen", 7]
+        ] },
+        { t: "fehler", a: "In jedem Satz ist eine Form falsch. Tippe sie an.", i: [
+          ["Wir *ging* zusammen nach Hause.", "gingen"],
+          ["Die Spieler *kam* aus der Garderobe.", "kamen"],
+          ["Meine Schwestern *sah* einen Film.", "sahen"],
+          ["Wir *fand* den Ausgang nicht.", "fanden"],
+          ["Die Lernenden *schrieb* einen Test.", "schrieben"],
+          ["Wir *trank* viel Wasser.", "tranken"]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Bei «du» kommt -st dazu, bei «ihr» -t:\n\ngehen: du gingst, ihr gingt\nkommen: du kamst, ihr kamt\nfinden: du fandest, ihr fandet (nach d oder t ein e einschieben)\n\nÜberblick: ich ging, du gingst, er/sie/es ging, wir gingen, ihr gingt, sie gingen.",
+      bsp: [["du", "du kamst, du fuhrst"], ["ihr", "ihr kamt, ihr fuhrt"], ["mit e", "du fandest, ihr standet"]],
+      aufg: [
+        { t: "wahl", a: "Welche Form passt?", i: [
+          ["Du {} gestern nicht im Training. (sein)", ["warst", "wart", "waren"], 0],
+          ["Ihr {} viel zu spät. (kommen)", ["kamst", "kamt", "kamen"], 1],
+          ["{} du die Nachricht? (lesen)", ["Las", "Lasest", "Lasen"], 1],
+          ["Ihr {} mit dem Bus. (fahren)", ["fuhrt", "fuhrst", "fuhren"], 0],
+          ["Du {} das Spiel. (gewinnen)", ["gewannt", "gewannst", "gewann"], 1],
+          ["Ihr {} laut. (singen)", ["sangt", "sangst", "singtet"], 0],
+          ["Du {} lange am Telefon. (sprechen)", ["sprachst", "spracht", "sprechtest"], 0],
+          ["Ihr {} eure Jacken. (vergessen)", ["vergasst", "vergasset", "vergesstet"], 0]
+        ] },
+        { t: "luecke", a: "Setze die Form mit «du» ein.", i: [
+          ["Du {} sehr schnell. (laufen)", "liefst"],
+          ["Du {} den ganzen Nachmittag. (schlafen)", "schliefst"],
+          ["Du {} mir einen Brief. (schreiben)", "schriebst"],
+          ["Du {} den Ball ins Tor. (werfen)", "warfst"],
+          ["Du {} deinen Freund im Park. (sehen)", "sahst"],
+          ["Du {} die schwere Tasche. (tragen)", "trugst"],
+          ["Du {} uns zum Essen ein. (laden)", "ludst", "ludest"],
+          ["Du {} deinen Schlüssel. (finden)", "fandest", "fandst"]
+        ].map(x => x.length > 2 ? [x[0], x.slice(1)] : x) },
+        { t: "luecke", a: "Setze die Form mit «ihr» ein.", i: [
+          ["Ihr {} lange im Wasser. (bleiben)", "bliebt"],
+          ["Ihr {} viel Saft. (trinken)", "trankt"],
+          ["Ihr {} ins Kino. (gehen)", "gingt"],
+          ["Ihr {} eurer Mutter. (helfen)", "halft"],
+          ["Ihr {} Fussball. (spielen – regelmässig!)", "spieltet"],
+          ["Ihr {} nach Italien. (fliegen)", "flogt"],
+          ["Ihr {} zu früh. (kommen)", "kamt"],
+          ["Ihr {} die Tür. (schliessen)", "schlosst"]
+        ] },
+        { t: "zuordnen", a: "Welche Person passt zur Form?", o: ["du", "ihr", "wir / sie (Plural)"], i: [
+          ["*gingst*", 0], ["*fuhrt*", 1], ["*sahen*", 2], ["*nahmst*", 0],
+          ["*sprangt*", 1], ["*riefen*", 2], ["*bliebst*", 0], ["*trugt*", 1]
+        ] },
+        { t: "fehler", a: "In jedem Satz ist eine Form falsch. Tippe sie an.", i: [
+          ["Du *kamt* gestern sehr spät nach Hause.", "kamst"],
+          ["Ihr *fuhrst* mit dem Velo zum See.", "fuhrt"],
+          ["Du *gingtest* allein in die Stadt.", "gingst"],
+          ["Ihr *nahmen* den falschen Weg.", "nahmt"],
+          ["Du *sah* den Unfall genau.", "sahst"],
+          ["Ihr *schriebtet* sehr schön.", "schriebt"]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Alle Personen bei schwierigen Verben:\n\nwerden: ich wurde, du wurdest, er wurde, wir wurden, ihr wurdet, sie wurden\ntun: ich tat, du tatest, er tat, wir taten, ihr tatet, sie taten\nstehen: ich stand, du standest, er stand, wir standen, ihr standet, sie standen\nbitten: ich bat, du batest, er bat, wir baten, ihr batet, sie baten\n\nNach d oder t steht bei du und ihr ein e: du fandest, ihr fandet, du batest, ihr batet.",
+      bsp: [["werden", "du wurdest, ihr wurdet"], ["tun", "du tatest, ihr tatet"], ["bitten", "du batest, ihr batet"]],
+      aufg: [
+        { t: "luecke", a: "Setze die richtige Form ein.", i: [
+          ["Du {} immer müder. (werden)", "wurdest"],
+          ["Ihr {} mir sehr leid. (tun)", "tatet"],
+          ["Wir {} den Lehrer um Hilfe. (bitten)", "baten"],
+          ["Du {} ganz vorne in der Reihe. (stehen)", ["standest", "standst"]],
+          ["Ihr {} euer Handy wieder. (finden)", "fandet"],
+          ["Ihr {} krank. (werden)", "wurdet"],
+          ["Du {} so, als ob nichts wäre. (tun)", ["tatest", "tatst"]],
+          ["Ihr {} vor dem Eingang. (stehen)", "standet"]
+        ] },
+        { t: "umformen", a: "Schreibe den Satz im Präteritum.", i: [
+          ["Du fährst mit dem Zug.", "Präteritum", "Du fuhrst mit dem Zug."],
+          ["Ihr esst im Restaurant.", "Präteritum", "Ihr asst im Restaurant."],
+          ["Wir lesen die Zeitung.", "Präteritum", "Wir lasen die Zeitung."],
+          ["Du stehst früh auf.", "Präteritum", "Du standest früh auf."],
+          ["Ihr kommt mit.", "Präteritum", "Ihr kamt mit."],
+          ["Du nimmst den Bus.", "Präteritum", "Du nahmst den Bus."]
+        ] },
+        { t: "mehrfach", a: "Welche Formen sind richtig? (mehrere Antworten)", i: [
+          ["Präteritum von «gehen»", ["du gingst", "ihr gingt", "du gingest", "wir gingen"], [0, 1, 3]],
+          ["Präteritum von «finden»", ["du fandest", "ihr fandet", "du fundest", "sie fanden"], [0, 1, 3]],
+          ["Präteritum von «werden»", ["du wurdest", "ihr wurdet", "du wurst", "wir wurden"], [0, 1, 3]],
+          ["Präteritum von «kommen»", ["ihr kamt", "du kamst", "ihr kamet", "sie kamen"], [0, 1, 3]]
+        ] },
+        { t: "wahl", a: "Welche Form passt?", i: [
+          ["Warum {} ihr mich nicht an? (anrufen)", ["rieft", "riefen", "ruftet"], 0],
+          ["Wann {} ihr in Bern an? (ankommen)", ["kamt", "kamen", "kamst"], 0],
+          ["Du {} das Licht aus. (ausmachen – regelmässig!)", ["machtest", "machst", "mochtest"], 0],
+          ["Ihr {} den Film zusammen an. (ansehen)", ["saht", "sahet", "seht"], 0],
+          ["Du {} deine Jacke an. (anziehen)", ["zogst", "ziehtest", "zogt"], 0],
+          ["Ihr {} um 6 Uhr auf. (aufstehen)", ["standet", "standen", "stehtet"], 0]
+        ] }
+      ]
+    }
+  });
+
+  U("sp-praet6", "rgramm", "Präteritum 6: Erzählen", "Geschichten, Berichte und Unfallprotokolle stehen meistens im Präteritum. Hier übst du die unregelmässigen Formen in ganzen Texten.", {
+    1: {
+      regel: "Wenn wir schriftlich erzählen oder berichten, verwenden wir meistens das Präteritum: Gestern ging ich ins Training. Dort traf ich Lara.\n\nAchte auf die unregelmässigen Verben. Lies die Sätze laut: Was klingt richtig?",
+      bsp: [["Geschichte", "Es war einmal ein König. Er hatte drei Töchter."], ["Bericht", "Um 8 Uhr kam der Bus."]],
+      aufg: [
+        { t: "markieren", a: "Tippe alle unregelmässigen Verben im Präteritum an.", i: [
+          ["Der erste Arbeitstag", "Am Montag [+begann] meine Schnupperlehre. Ich [+stand] um 5.30 Uhr auf und [+fuhr] mit dem Bus zur Firma. Der Chef [-begrüsste] mich freundlich. Dann [+zog] ich die Arbeitskleider an."],
+          ["Das Fussballspiel", "Unser Team [+lief] auf den Platz. Nach zehn Minuten [+schoss] Elias ein Tor. Alle [-jubelten]. Am Ende [+gewannen] wir 3:1."],
+          ["Im Zoo", "Wir [+sahen] einen Elefanten. Er [+trank] Wasser und [+warf] Sand auf seinen Rücken. Die Kinder [-lachten] laut."]
+        ] },
+        { t: "wahl", a: "Welche Form passt in die Geschichte?", i: [
+          ["Es {} einmal ein armer Müller. (sein)", ["war", "wart", "ist"], 0],
+          ["Eines Tages {} er in den Wald. (gehen)", ["gehte", "ging", "gang"], 1],
+          ["Dort {} er einen kleinen Mann. (treffen)", ["traf", "treffte", "trof"], 0],
+          ["Der Mann {} ihm einen goldenen Schlüssel. (geben)", ["gebte", "gab", "geb"], 1],
+          ["Der Müller {} den Schlüssel in die Tasche. (stecken – regelmässig!)", ["stak", "steckte", "stuck"], 1],
+          ["Dann {} er schnell nach Hause. (laufen)", ["laufte", "lief", "lauf"], 1],
+          ["Zu Hause {} er eine Kiste. (finden)", ["fand", "findete", "fund"], 0],
+          ["In der Kiste {} viel Gold. (liegen)", ["liegte", "lag", "log"], 1]
+        ] },
+        { t: "luecke", a: "Setze das Verb im Präteritum ein.", i: [
+          ["Am Samstag {} wir an den See. (fahren)", "fuhren"],
+          ["Das Wasser {} sehr kalt. (sein)", "war"],
+          ["Trotzdem {} ich ins Wasser. (springen)", "sprang"],
+          ["Mein Bruder {} lieber am Ufer. (bleiben)", "blieb"],
+          ["Er {} ein Buch. (lesen)", "las"],
+          ["Am Mittag {} wir Sandwiches. (essen)", "assen"],
+          ["Plötzlich {} es zu regnen an. (fangen)", "fing"],
+          ["Wir {} schnell nach Hause. (gehen)", "gingen"]
+        ] }
+      ]
+    },
+    2: {
+      regel: "In einem Bericht stehen die Verben im Präteritum. Bei trennbaren Verben steht der zweite Teil am Satzende: Der Zug fuhr um 7 Uhr ab. Ich stand früh auf.\n\nMöglichst genau erzählen: Wer? Was? Wann? Wo? Wie?",
+      bsp: [["abfahren", "Der Zug fuhr ab."], ["einsteigen", "Wir stiegen ein."], ["aussteigen", "Sie stieg aus."]],
+      aufg: [
+        { t: "luecke", a: "Ein Unfallbericht: Setze das Verb im Präteritum ein.", i: [
+          ["Um 16.20 Uhr {} ein Velofahrer die Strasse. (überqueren – regelmässig!)", "überquerte"],
+          ["Ein Auto {} zu schnell um die Kurve. (fahren)", "fuhr"],
+          ["Der Velofahrer {} auf den Boden. (fallen)", "fiel"],
+          ["Eine Frau {} die Polizei an. (anrufen)", "rief"],
+          ["Der Krankenwagen {} nach fünf Minuten. (kommen)", "kam"],
+          ["Die Sanitäter {} den Mann ins Spital. (bringen)", "brachten"],
+          ["Er {} zum Glück nur leicht verletzt. (sein)", "war"],
+          ["Die Polizei {} mit allen Zeugen. (sprechen)", "sprach"]
+        ] },
+        { t: "umformen", a: "Schreibe den Satz im Präteritum (trennbare Verben).", i: [
+          ["Der Zug fährt um 7 Uhr ab.", "Präteritum", "Der Zug fuhr um 7 Uhr ab."],
+          ["Wir steigen in Zürich aus.", "Präteritum", "Wir stiegen in Zürich aus."],
+          ["Ich rufe meine Oma an.", "Präteritum", "Ich rief meine Oma an."],
+          ["Das Konzert fängt spät an.", "Präteritum", "Das Konzert fing spät an."],
+          ["Sie sieht sehr müde aus.", "Präteritum", "Sie sah sehr müde aus."],
+          ["Er nimmt an einem Kurs teil.", "Präteritum", "Er nahm an einem Kurs teil."]
+        ] },
+        { t: "fehler", a: "In jedem Satz ist eine Präteritumform falsch. Tippe sie an.", i: [
+          ["Nach der Schule *gehten* wir in die Stadt.", "gingen"],
+          ["Dort *trefften* wir unsere Kollegen.", "trafen"],
+          ["Leon *esste* einen Döner.", "ass"],
+          ["Dann *fangte* es an zu regnen.", "fing"],
+          ["Wir *laufen* schnell zum Bus.", "liefen"],
+          ["Ich *komme* um 19 Uhr nach Hause.", "kam"]
+        ] },
+        { t: "reihe", a: "Bringe die Sätze in die richtige Reihenfolge.", i: [
+          ["Mein Morgen", ["Um 6.30 Uhr klingelte mein Wecker.", "Ich stand sofort auf.", "Dann ass ich ein Brot.", "Um 7.10 Uhr ging ich zum Bus.", "Der Bus kam pünktlich."]],
+          ["Das Tor", ["Nico bekam den Ball.", "Er lief allein auf das Tor zu.", "Er schoss mit voller Kraft.", "Der Ball flog ins Netz.", "Alle jubelten."]]
+        ] }
+      ]
+    },
+    3: {
+      regel: "In Texten kommen viele verschiedene unregelmässige Verben vor. Beim Überarbeiten hilft: Jedes Verb einzeln anschauen und fragen: Steht es im Präteritum? Ist die Form richtig?\n\nAchtung, diese Formen werden oft verwechselt: er schlug (nicht schlagte), sie wusch (nicht waschte), er hing (nicht hängte, wenn etwas irgendwo hängt), sie schwamm (nicht schwomm), es roch (nicht riechte).",
+      bsp: [["oft falsch", "schwomm → schwamm"], ["oft falsch", "riechte → roch"], ["oft falsch", "schlagte → schlug"]],
+      aufg: [
+        { t: "fehler", a: "Überarbeite den Text: In jedem Satz ist eine Form falsch. Tippe sie an.", i: [
+          ["In der Küche *riechte* es nach Kuchen.", "roch"],
+          ["Meine Schwester *waschte* das Geschirr.", "wusch"],
+          ["Die Uhr *schlagte* zwölf Mal.", "schlug"],
+          ["Ein Bild *hängte* schief an der Wand.", "hing"],
+          ["Der Hund *bisste* in den Schuh.", "biss"],
+          ["Das Kind *wachste* sehr schnell.", "wuchs"],
+          ["Wir *frierten* an der Bushaltestelle.", "froren"],
+          ["Der Lehrer *schweigte* einen Moment.", "schwieg"]
+        ] },
+        { t: "markieren", a: "Tippe alle Verben im Präteritum an, die unregelmässig sind.", i: [
+          ["Die Wanderung", "Früh am Morgen [+brachen] wir auf. Der Weg [+stieg] steil an. Bald [+schien] die Sonne und wir [-schwitzten]. Oben [+genossen] wir die Aussicht und [+assen] unser Picknick. Auf dem Rückweg [+verloren] wir fast den Weg."],
+          ["Die Prüfung", "Der Lehrer [+gab] jedem ein Blatt. Alle [+schwiegen]. Ich [+las] die erste Aufgabe und [-überlegte] lange. Dann [+schrieb] ich schnell. Nach einer Stunde [-läutete] die Glocke."]
+        ] },
+        { t: "umformen", a: "Schreibe den Satz im Präteritum.", i: [
+          ["Der Wind bläst stark.", "Präteritum", "Der Wind blies stark."],
+          ["Die Katze schleicht ums Haus.", "Präteritum", "Die Katze schlich ums Haus."],
+          ["Er gräbt ein Loch.", "Präteritum", "Er grub ein Loch."],
+          ["Sie giesst die Blumen.", "Präteritum", "Sie goss die Blumen."],
+          ["Der Schnee schmilzt.", "Präteritum", "Der Schnee schmolz."],
+          ["Wir geniessen die Ferien.", "Präteritum", "Wir genossen die Ferien."]
+        ] },
+        { t: "wahl", a: "Welche Form ist richtig?", i: [
+          ["Der Wind {} mir ins Gesicht. (blasen)", ["blaste", "blies", "blus"], 1],
+          ["Der Gärtner {} ein tiefes Loch. (graben)", ["grub", "grabte", "grieb"], 0],
+          ["Die Butter {} in der Sonne. (schmelzen)", ["schmelzte", "schmalz", "schmolz"], 2],
+          ["Der Dieb {} leise ins Haus. (schleichen)", ["schlich", "schleichte", "schlech"], 0],
+          ["Sie {} ein schönes Kleid. (tragen)", ["tragte", "trug", "trieg"], 1],
+          ["Wir {} die Ferien am Meer. (geniessen)", ["genossen", "geniessten", "genassen"], 0],
+          ["Das Telefon {} lange. (klingeln – regelmässig!)", ["klang", "klingelte", "klung"], 1],
+          ["Er {} den Rasen. (giessen)", ["giesste", "goss", "gass"], 1]
         ] }
       ]
     }
