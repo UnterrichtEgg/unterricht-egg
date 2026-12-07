@@ -4,6 +4,7 @@
     { key: "de-recht", name: "Deutsch: Rechtschreibung", r: ["rrecht"], sek: 15 },
     { key: "de-gramm", name: "Deutsch: Grammatik", r: ["rgramm"], sek: 15 },
     { key: "de-sprache", name: "Deutsch: Rechtschreibung und Grammatik", r: ["rrecht", "rgramm"], sek: 15 },
+    { key: "pb", name: "Politische Bildung: So regiert sich die Schweiz", r: ["polit"], sek: 20 },
     { key: "de-rw", name: "Deutsch: Redewendungen", r: ["rwort"], sek: 15 },
     { key: "ma-zv", name: "Mathe: Zahl und Variable", r: ["mzv"], sek: 25 },
     { key: "ma-fr", name: "Mathe: Form und Raum", r: ["mfr"], sek: 25 },

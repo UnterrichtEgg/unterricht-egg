@@ -19,7 +19,7 @@
   }) }));
   function U(id, r, titel, kurz, L) {
     const lv = n => { const aufg = prep(L[n].aufg); return { regel: L[n].regel, bsp: L[n].bsp || [], aufg, mc: [], rf: [], offen: [], dauer: aufg.reduce((s, b) => s + b.i.length, 0) + " Aufgaben" }; };
-    units.push(Object.assign({ id, r, typ: "sprache", titel, kurz, kanal: r === "rrecht" ? "Rechtschreibung" : r === "rwort" ? "Wortschatz" : "Grammatik" }, lv(1)));
+    units.push(Object.assign({ id, r, typ: "sprache", titel, kurz, kanal: r === "rrecht" ? "Rechtschreibung" : r === "rwort" ? "Wortschatz" : r === "polit" ? "Politische Bildung" : "Grammatik" }, lv(1)));
     window.STUFEN = window.STUFEN || {};
     window.STUFEN[id] = { 2: lv(2), 3: lv(3) };
   }
@@ -1654,6 +1654,795 @@
           ["Als ich ins Schulzimmer {}, schauten mich alle an.", ["kam", "trat", "ging", "rannte", "stürmte", "lief", "schlich", "platzte"]],
           ["Die Lehrerin {} nur: «Guten Morgen, schön, dass du auch da bist.»", ["sagte", "meinte", "rief", "sprach", "lachte", "lächelte", "grinste", "bemerkte"]],
           ["Ich {} rot und setzte mich schnell an meinen Platz.", ["wurde", "lief"]]
+        ] }
+      ]
+    }
+  });
+
+  // Präteritum 8: grosses Training (aus Verbtabelle erzeugt)
+  // [Infinitiv, Präteritum (ich/er), falsch1, falsch2, Satz für Lücke (er/sie/es oder Plural mit Form), Satz für Auswahl]
+  const PV = {
+    1: [
+      ["gehen", "ging", "gehte", "gang", ["Am Morgen {} Lea zu Fuss zur Schule.", "ging"], "Gestern {} ich früh ins Bett."],
+      ["kommen", "kam", "kommte", "kom", ["Der Zug {} zehn Minuten zu spät.", "kam"], "Mein Onkel {} am Sonntag zu Besuch."],
+      ["sehen", "sah", "sehte", "soh", ["Wir {} im Zoo einen Tiger.", "sahen"], "Ich {} den Unfall vom Fenster aus."],
+      ["essen", "ass", "esste", "iss", ["Zum Znüni {} Ben einen Apfel.", "ass"], "Sie {} am Abend eine Pizza."],
+      ["trinken", "trank", "trinkte", "trunk", ["Nach dem Training {} ich zwei Gläser Wasser.", "trank"], "Er {} seinen Kaffee ohne Zucker."],
+      ["schreiben", "schrieb", "schreibte", "schrob", ["Die Klasse {} einen Test in Mathe.", "schrieb"], "Ich {} meiner Freundin eine Nachricht."],
+      ["lesen", "las", "leste", "lies", ["Im Bus {} Mia ein spannendes Buch.", "las"], "Er {} die Zeitung am Frühstückstisch."],
+      ["fahren", "fuhr", "fahrte", "fahr", ["Wir {} mit dem Zug nach Bern.", "fuhren"], "Mein Vater {} jeden Tag mit dem Auto zur Arbeit."],
+      ["laufen", "lief", "laufte", "luf", ["Der Hund {} über die Wiese.", "lief"], "Sie {} den Marathon in vier Stunden."],
+      ["schlafen", "schlief", "schlafte", "schluf", ["Am Wochenende {} ich bis zehn Uhr.", "schlief"], "Das Baby {} die ganze Nacht durch."],
+      ["finden", "fand", "findete", "fund", ["Ich {} meinen Schlüssel unter dem Sofa.", "fand"], "Sie {} den Film sehr spannend."],
+      ["geben", "gab", "gebte", "gib", ["Die Lehrerin {} uns viele Hausaufgaben.", "gab"], "Er {} mir seine Telefonnummer."],
+      ["nehmen", "nahm", "nehmte", "nohm", ["Ich {} den Bus um halb acht.", "nahm"], "Sie {} sich ein Stück Kuchen."],
+      ["sprechen", "sprach", "sprechte", "sproch", ["Der Chef {} mit allen Lernenden.", "sprach"], "Sie {} lange mit ihrer Freundin."],
+      ["helfen", "half", "helfte", "hulf", ["Mein Bruder {} mir beim Umzug.", "half"], "Sie {} ihrer Grossmutter im Garten."],
+      ["bleiben", "blieb", "bleibte", "blub", ["Wegen des Regens {} wir zu Hause.", "blieben"], "Er {} nach dem Unterricht noch im Schulzimmer."],
+      ["stehen", "stand", "stehte", "stund", ["Vor dem Kino {} eine lange Schlange.", "stand"], "Ich {} eine Stunde an der Bushaltestelle."],
+      ["sitzen", "sass", "sitzte", "satz", ["Im Kino {} ich in der ersten Reihe.", "sass"], "Die Katze {} auf dem Fenstersims."],
+      ["liegen", "lag", "liegte", "log", ["Das Handy {} auf dem Tisch.", "lag"], "Am Strand {} wir den ganzen Tag in der Sonne."],
+      ["rufen", "rief", "rufte", "ruf", ["Der Trainer {} die Spieler zusammen.", "rief"], "Sie {} laut um Hilfe."]
+    ],
+    2: [
+      ["fliegen", "flog", "fliegte", "flug", ["Im Sommer {} wir nach Spanien.", "flogen"], "Der Ball {} über den Zaun."],
+      ["schwimmen", "schwamm", "schwimmte", "schwomm", ["Lina {} bis zur Insel.", "schwamm"], "Er {} jeden Morgen im See."],
+      ["springen", "sprang", "springte", "sprung", ["Die Katze {} auf den Schrank.", "sprang"], "Er {} vom Dreimeterbrett."],
+      ["singen", "sang", "singte", "sung", ["Der Chor {} ein Weihnachtslied.", "sang"], "Sie {} unter der Dusche."],
+      ["beginnen", "begann", "beginnte", "begonn", ["Die Schnupperlehre {} am Montag.", "begann"], "Das Konzert {} um acht Uhr."],
+      ["gewinnen", "gewann", "gewinnte", "gewonn", ["Unser Team {} das Turnier.", "gewann"], "Sie {} beim Lotto 50 Franken."],
+      ["treffen", "traf", "treffte", "trof", ["Ich {} meine Kollegen am Bahnhof.", "traf"], "Der Stürmer {} nur den Pfosten."],
+      ["werfen", "warf", "werfte", "wurf", ["Er {} den Abfall in den Kübel.", "warf"], "Sie {} den Ball über das ganze Feld."],
+      ["vergessen", "vergass", "vergesste", "vergiss", ["Ich {} mein Turnzeug zu Hause.", "vergass"], "Er {} den Geburtstag seiner Schwester."],
+      ["tragen", "trug", "tragte", "trag", ["Der Lernende {} die schweren Kisten ins Lager.", "trug"], "Sie {} an der Party ein rotes Kleid."],
+      ["waschen", "wusch", "waschte", "wisch", ["Nach dem Fussball {} ich meine Schuhe.", "wusch"], "Er {} das Auto vor der Garage."],
+      ["fallen", "fiel", "fallte", "full", ["Das Glas {} auf den Boden.", "fiel"], "Im Winter {} viel Schnee."],
+      ["halten", "hielt", "haltete", "hult", ["Der Bus {} direkt vor dem Schulhaus.", "hielt"], "Sie {} eine Rede vor der Klasse."],
+      ["lassen", "liess", "lasste", "luss", ["Er {} sein Velo vor dem Laden stehen.", "liess"], "Die Lehrerin {} uns früher gehen."],
+      ["ziehen", "zog", "ziehte", "zug", ["Meine Familie {} nach Wetzikon.", "zog"], "Er {} die Jacke aus."],
+      ["verlieren", "verlor", "verlierte", "verlar", ["Wir {} das Spiel knapp.", "verloren"], "Sie {} ihr Portemonnaie im Zug."],
+      ["schliessen", "schloss", "schliesste", "schluss", ["Der Laden {} um 18 Uhr.", "schloss"], "Er {} leise die Tür."],
+      ["bringen", "brachte", "bringte", "brang", ["Der Pöstler {} ein Paket.", "brachte"], "Sie {} mir ein Glas Wasser."],
+      ["denken", "dachte", "denkte", "dank", ["Ich {} den ganzen Tag an die Prüfung.", "dachte"], "Er {}, dass heute Samstag ist."],
+      ["wissen", "wusste", "wisste", "wass", ["Niemand {} die richtige Antwort.", "wusste"], "Sie {} nicht, wo der Bahnhof ist."]
+    ],
+    3: [
+      ["schneiden", "schnitt", "schneidete", "schnied", ["Der Coiffeur {} mir die Haare.", "schnitt"], "Sie {} das Brot in Scheiben."],
+      ["streiten", "stritt", "streitete", "stried", ["Die Geschwister {} um die Fernbedienung.", "stritten"], "Sie {} sich mit ihrem Bruder."],
+      ["greifen", "griff", "greifte", "graf", ["Der Torhüter {} nach dem Ball.", "griff"], "Er {} in seine Tasche."],
+      ["schweigen", "schwieg", "schweigte", "schwug", ["Nach der Frage {} die ganze Klasse.", "schwieg"], "Er {} und sagte kein Wort."],
+      ["steigen", "stieg", "steigte", "stog", ["Wir {} auf den Uetliberg.", "stiegen"], "Die Temperatur {} auf 35 Grad."],
+      ["frieren", "fror", "frierte", "frar", ["An der Bushaltestelle {} ich fürchterlich.", "fror"], "Im Winter {} der See zu."],
+      ["riechen", "roch", "riechte", "ruch", ["In der Küche {} es nach frischem Brot.", "roch"], "Der Hund {} an meiner Tasche."],
+      ["schieben", "schob", "schiebte", "schub", ["Er {} das kaputte Velo nach Hause.", "schob"], "Sie {} den Tisch an die Wand."],
+      ["bieten", "bot", "bietete", "bat", ["Die Firma {} mir eine Lehrstelle an.", "bot"], "Er {} der alten Frau seinen Sitzplatz an."],
+      ["giessen", "goss", "giesste", "gass", ["Meine Mutter {} die Blumen.", "goss"], "Es {} den ganzen Tag wie aus Kübeln."],
+      ["stehlen", "stahl", "stehlte", "stohl", ["Ein Dieb {} mein Velo.", "stahl"], "Jemand {} ihr Handy aus der Tasche."],
+      ["brechen", "brach", "brechte", "broch", ["Beim Skifahren {} er sich das Bein.", "brach"], "Der Ast {} unter dem Schnee."],
+      ["schlagen", "schlug", "schlagte", "schlog", ["Die Kirchenglocke {} zwölf Mal.", "schlug"], "Mein Herz {} vor Aufregung schnell."],
+      ["wachsen", "wuchs", "wachste", "wichs", ["Die Tomaten {} im Sommer sehr schnell.", "wuchsen"], "Der Junge {} zehn Zentimeter in einem Jahr."],
+      ["graben", "grub", "grabte", "grieb", ["Der Hund {} ein Loch im Garten.", "grub"], "Der Bauarbeiter {} einen Graben für die Leitung."],
+      ["schmelzen", "schmolz", "schmelzte", "schmalz", ["Die Glace {} in der Sonne.", "schmolz"], "Der Schnee {} im Frühling."],
+      ["blasen", "blies", "blaste", "blus", ["Der Wind {} die Blätter von den Bäumen.", "blies"], "Er {} die Kerzen auf dem Kuchen aus."],
+      ["schleichen", "schlich", "schleichte", "schlach", ["Die Katze {} leise durch das Gras.", "schlich"], "Er {} spät in der Nacht ins Haus."],
+      ["leiden", "litt", "leidete", "lied", ["Der Spieler {} nach dem Foul unter Schmerzen.", "litt"], "Sie {} lange an einer Grippe."],
+      ["gelingen", "gelang", "gelingte", "gelung", ["Der Kuchen {} mir sehr gut.", "gelang"], "Dem Team {} ein toller Sieg."]
+    ]
+  };
+  const pv8 = st => {
+    const v = PV[st];
+    const paare = [0, 1].map(t => { const g = v.slice(t * 10, t * 10 + 10).slice(0, 8); return { t: "paare", a: "Wähle zu jedem Verb die Präteritumform (ich / er).", o: g.map(x => x[1]), i: g.map((x, j) => [x[0], j]) }; });
+    return [
+      { t: "luecke", a: "Setze das Verb in Klammern im Präteritum ein. Achte auf die Person.", i: v.map(x => [x[4][0].replace("{}", "{}") + " (" + x[0] + ")", x[4][1]]) },
+      { t: "wahl", a: "Welche Präteritumform ist richtig?", i: v.map((x, j) => { const o = [x[1], x[2], x[3]]; const r = j % 3; const oo = [o[(3 - r) % 3], o[(4 - r) % 3], o[(5 - r) % 3]]; return [x[5] + " (" + x[0] + ")", oo, oo.indexOf(x[1])]; }) },
+      ...paare,
+      { t: "fehler", a: "In jedem Satz ist die Präteritumform falsch. Tippe sie an.", i: v.filter((_, j) => j % 2 === 0).map(x => [x[5].replace("{}", "*" + x[2] + "*"), x[1]]) }
+    ];
+  };
+  U("sp-praet8", "rgramm", "Präteritum 8: Training unregelmässige Verben", "Viele Aufgaben zum Üben: 60 wichtige unregelmässige Verben in Lückensätzen, Auswahlaufgaben, Zuordnungen und Fehlersätzen.", {
+    1: { regel: "Diese 20 Verben brauchst du jeden Tag: gehen → ging, kommen → kam, sehen → sah, essen → ass, trinken → trank, schreiben → schrieb, lesen → las, fahren → fuhr, laufen → lief, schlafen → schlief, finden → fand, geben → gab, nehmen → nahm, sprechen → sprach, helfen → half, bleiben → blieb, stehen → stand, sitzen → sass, liegen → lag, rufen → rief.\n\nBei wir und sie (Plural) kommt -en dazu: wir gingen, sie kamen.", bsp: [["gehen", "ging, wir gingen"], ["essen", "ass, wir assen"], ["stehen", "stand, wir standen"]], aufg: pv8(1) },
+    2: { regel: "Weitere wichtige Verben: fliegen → flog, schwimmen → schwamm, springen → sprang, singen → sang, beginnen → begann, gewinnen → gewann, treffen → traf, werfen → warf, vergessen → vergass, tragen → trug, waschen → wusch, fallen → fiel, halten → hielt, lassen → liess, ziehen → zog, verlieren → verlor, schliessen → schloss.\n\nMischverben haben -te, ändern aber den Vokal: bringen → brachte, denken → dachte, wissen → wusste.", bsp: [["schwimmen", "schwamm (nicht schwomm)"], ["bringen", "brachte"], ["wissen", "wusste"]], aufg: pv8(2) },
+    3: { regel: "Seltenere, aber wichtige Verben: schneiden → schnitt, streiten → stritt, greifen → griff, schweigen → schwieg, steigen → stieg, frieren → fror, riechen → roch, schieben → schob, bieten → bot, giessen → goss, stehlen → stahl, brechen → brach, schlagen → schlug, wachsen → wuchs, graben → grub, schmelzen → schmolz, blasen → blies, schleichen → schlich, leiden → litt, gelingen → gelang.", bsp: [["leiden", "litt"], ["schmelzen", "schmolz"], ["gelingen", "gelang"]], aufg: pv8(3) }
+  });
+
+  // ======================================================= POLITISCHE BILDUNG: So regiert sich die Schweiz (10 Kapitel)
+  const GEW = ["Legislative", "Exekutive", "Judikative"];
+  const EBENE = ["Gemeinde", "Kanton", "Bund"];
+  U("pb-zahlen", "polit", "1 Die Schweiz in Zahlen", "Kantone, Sprachen, Bevölkerung und die Gründung des Bundesstaats 1848.", {
+    1: {
+      regel: "Die Schweiz hat 26 Kantone und gut 9 Millionen Einwohnerinnen und Einwohner. Etwa ein Viertel davon sind Ausländerinnen und Ausländer.\n\nEs gibt vier Amtssprachen: Deutsch, Französisch, Italienisch und Rätoromanisch. Die Sprachgrenze zwischen Deutsch- und Westschweiz nennt man «Röstigraben».\n\nDie moderne Schweiz ist seit 1848 ein Bundesstaat. Die Bundesverfassung regelt das Zusammenleben.",
+      bsp: [["26", "Kantone"], ["4", "Amtssprachen"], ["1848", "Gründung des Bundesstaats"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wie viele Kantone hat die Schweiz?", ["23", "26", "28"], 1],
+          ["Wie viele Menschen leben ungefähr in der Schweiz?", ["gut 5 Millionen", "gut 9 Millionen", "gut 20 Millionen"], 1],
+          ["Wie viele Amtssprachen hat die Schweiz?", ["drei", "vier", "fünf"], 1],
+          ["Welche Sprache sprechen in der Schweiz am meisten Menschen?", ["Französisch", "Italienisch", "Deutsch"], 2],
+          ["Seit wann ist die Schweiz ein Bundesstaat?", ["1291", "1848", "1971"], 1],
+          ["Wie nennt man die Sprachgrenze zwischen Deutsch- und Westschweiz?", ["Röstigraben", "Käsegraben", "Alpengrenze"], 0],
+          ["Wo spricht man vor allem Rätoromanisch?", ["im Tessin", "in Graubünden", "im Wallis"], 1],
+          ["Wie viele Menschen in der Schweiz sind etwa Ausländerinnen und Ausländer?", ["ein Zehntel", "ein Viertel", "die Hälfte"], 1]
+        ] },
+        { t: "luecke", a: "Setze die richtige Zahl oder das richtige Wort ein.", i: [
+          ["Die Schweiz hat {} Kantone.", "26"],
+          ["Die Schweiz ist seit dem Jahr {} ein Bundesstaat.", "1848"],
+          ["Die {} regelt das Zusammenleben der Menschen in der Schweiz.", ["Bundesverfassung", "Verfassung"]],
+          ["Die vierte Amtssprache neben Deutsch, Französisch und Italienisch heisst {}.", "Rätoromanisch"]
+        ] },
+        { t: "zuordnen", a: "In welcher Sprachregion liegt die Stadt?", o: ["Deutsch", "Französisch", "Italienisch"], i: [
+          ["*Zürich*", 0], ["*Genf*", 1], ["*Lugano*", 2], ["*Basel*", 0], ["*Lausanne*", 1], ["*Bellinzona*", 2], ["*Luzern*", 0], ["*Neuenburg*", 1]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Anteile der Sprachen (Hauptsprache): Deutsch gut 60 %, Französisch gut 20 %, Italienisch etwa 8 %, Rätoromanisch unter 1 %.\n\nEinige Kantone sind zweisprachig (Bern, Freiburg, Wallis), Graubünden ist sogar dreisprachig.\n\nDem Bundesstaat von 1848 ging der Sonderbundskrieg (1847) voraus. Die Schweizer Grenzen sind seit 1815 (Wiener Kongress) international anerkannt.\n\nWichtige Wirtschaftszentren: Zürich und Genf (Finanzplätze), Basel (Chemie und Pharma), Lausanne (Sitze von Firmen und Sportverbänden).",
+      bsp: [["Sonderbundskrieg", "1847, kurzer Bürgerkrieg"], ["zweisprachig", "Bern, Freiburg, Wallis"], ["dreisprachig", "Graubünden"]],
+      aufg: [
+        { t: "paare", a: "Ordne jeder Sprache den ungefähren Anteil zu.", o: ["gut 60 %", "gut 20 %", "etwa 8 %", "unter 1 %"], i: [
+          ["Deutsch", 0], ["Französisch", 1], ["Italienisch", 2], ["Rätoromanisch", 3]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Welcher Krieg ging der Gründung des Bundesstaats voraus?", ["der Sonderbundskrieg", "der Erste Weltkrieg", "der Schwabenkrieg"], 0],
+          ["Seit wann sind die Schweizer Grenzen international anerkannt?", ["1291", "1815", "1914"], 1],
+          ["Welcher Kanton ist dreisprachig?", ["Bern", "Graubünden", "Tessin"], 1],
+          ["Welche Stadt ist für Chemie und Pharma bekannt?", ["Basel", "Luzern", "Chur"], 0],
+          ["Welche Städte sind die grossen Finanzplätze?", ["Bern und Luzern", "Zürich und Genf", "Basel und Lugano"], 1],
+          ["Wie heisst der offizielle Sitz von Bundesrat und Parlament?", ["Bundesstadt Bern", "Hauptstadt Zürich", "Bundesstadt Genf"], 0],
+          ["Welcher Kanton hat am meisten Einwohnerinnen und Einwohner?", ["Bern", "Waadt", "Zürich"], 2]
+        ] },
+        { t: "mehrfach", a: "Welche Kantone sind zweisprachig (Deutsch und Französisch)? (mehrere Antworten)", i: [
+          ["Zweisprachige Kantone", ["Bern", "Freiburg", "Wallis", "Zürich", "Tessin"], [0, 1, 2]]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Die Sprachgrenzen schaffen oft mehr Identität als die Kantonsgrenzen.", 0],
+          ["Rätoromanisch spricht man vor allem im Tessin.", 1],
+          ["In einigen Kantonen werden zwei Amtssprachen gesprochen.", 0],
+          ["Die Lebenserwartung in der Schweiz liegt unter dem Durchschnitt der OECD-Länder.", 1],
+          ["Gesetze des Bundes werden in mehreren Amtssprachen veröffentlicht.", 0]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Von den 26 Kantonen waren sechs früher «Halbkantone»: Obwalden und Nidwalden, Basel-Stadt und Basel-Landschaft, Appenzell Ausserrhoden und Appenzell Innerrhoden. Sie haben im Ständerat nur einen Sitz.\n\nDie Bundesverfassung von 1848 wurde 1874 und 1999 ganz überarbeitet (Totalrevision). Die heutige Verfassung gilt seit dem 1. Januar 2000.\n\nDer Nationalfeiertag ist der 1. August; er erinnert an den Bundesbrief von 1291.",
+      bsp: [["Halbkantone", "OW/NW, BS/BL, AR/AI"], ["Verfassung", "1848, 1874, 1999"], ["1. August", "Nationalfeiertag"]],
+      aufg: [
+        { t: "paare", a: "Welche Kantone gehören als frühere Halbkantone zusammen?", o: ["Nidwalden", "Basel-Landschaft", "Appenzell Innerrhoden"], i: [
+          ["Obwalden", 0], ["Basel-Stadt", 1], ["Appenzell Ausserrhoden", 2]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Seit wann gilt die heutige Bundesverfassung?", ["1848", "1874", "2000"], 2],
+          ["Woran erinnert der 1. August?", ["an den Bundesbrief von 1291", "an die Gründung des Bundesstaats", "an das Frauenstimmrecht"], 0],
+          ["Wie viele Sitze haben die früheren Halbkantone im Ständerat?", ["keinen", "einen", "zwei"], 1],
+          ["Warum gilt Bern als «Bundesstadt» und nicht als «Hauptstadt»?", ["Die Verfassung nennt keine Hauptstadt.", "Bern ist zu klein.", "Die Hauptstadt ist Zürich."], 0],
+          ["Welche internationale Organisation hat einen Sitz in Genf?", ["die UNO", "die EU-Kommission", "die NATO"], 0],
+          ["Was bedeutet «Totalrevision» der Verfassung?", ["Die ganze Verfassung wird neu geschrieben.", "Ein Artikel wird gestrichen.", "Die Verfassung wird abgeschafft."], 0]
+        ] },
+        { t: "reihe", a: "Bringe die Ereignisse in die richtige zeitliche Reihenfolge.", i: [
+          ["Von alt nach neu", ["Bundesbrief (1291)", "Grenzen international anerkannt (1815)", "Sonderbundskrieg (1847)", "Gründung des Bundesstaats (1848)", "Frauenstimmrecht auf Bundesebene (1971)", "heutige Bundesverfassung in Kraft (2000)"]]
+        ] },
+        { t: "luecke", a: "Setze die richtige Zahl ein.", i: [
+          ["Die heutige Bundesverfassung wurde im Jahr {} vom Volk angenommen.", "1999"],
+          ["Sechs Kantone waren früher Halbkantone. Es gibt also {} Kantone mit zwei Sitzen im Ständerat.", "20"],
+          ["Der Bundesbrief stammt aus dem Jahr {}.", "1291"]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-demokratie", "polit", "2 Die Demokratie", "Was eine Demokratie ausmacht, wie sich die direkte Demokratie der Schweiz unterscheidet und was eine Diktatur ist.", {
+    1: {
+      regel: "«Demokratie» heisst auf Altgriechisch «Volksherrschaft»: Die Bewohnerinnen und Bewohner eines Landes bestimmen mit.\n\nMerkmale einer Demokratie: freie Wahlen, Rede- und Meinungsfreiheit, mehrere Parteien (Pluralismus), eine Verfassung und Gewaltenteilung.\n\nIn einer Diktatur herrscht eine Person oder eine kleine Gruppe mit Gewalt. Es gibt keine freien Wahlen und kaum Meinungsfreiheit.",
+      bsp: [["Demokratie", "Volksherrschaft"], ["Diktatur", "Herrschaft mit Gewalt"], ["Pluralismus", "viele Parteien"]],
+      aufg: [
+        { t: "zuordnen", a: "Passt das zur Demokratie oder zur Diktatur?", o: ["Demokratie", "Diktatur"], i: [
+          ["Es gibt freie Wahlen.", 0], ["Eine Person bestimmt alle Regeln.", 1], ["Man darf seine Meinung frei sagen.", 0], ["Politiker kommen mit Gewalt an die Macht.", 1],
+          ["Es gibt mehrere Parteien.", 0], ["Zeitungen dürfen nichts gegen die Regierung schreiben.", 1], ["Man kann sich frei informieren.", 0], ["Demonstrationen sind verboten.", 1]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was bedeutet «Demokratie»?", ["Volksherrschaft", "Königsherrschaft", "Herrschaft der Reichen"], 0],
+          ["Was ist besonders an der Schweizer Demokratie?", ["Das Volk stimmt auch direkt über Sachfragen ab.", "Der Bundesrat entscheidet alles allein.", "Nur die Kantone dürfen abstimmen."], 0],
+          ["Was ist eine Partei?", ["ein politischer Verein von Menschen mit ähnlichen Meinungen", "ein Gericht", "eine Zeitung"], 0],
+          ["Was ist ein Parlament?", ["eine Versammlung gewählter Politikerinnen und Politiker", "eine Polizeistation", "ein Gericht"], 0],
+          ["Was heisst «Pluralismus»?", ["Es gibt viele Parteien und Interessengruppen.", "Es gibt nur eine Partei.", "Es gibt keine Wahlen."], 0]
+        ] },
+        { t: "luecke", a: "Setze das richtige Wort ein.", i: [
+          ["In einer {} bestimmen die Bewohnerinnen und Bewohner mit.", "Demokratie"],
+          ["In einer {} herrscht eine Person oder Gruppe mit Gewalt.", "Diktatur"],
+          ["Die Schweiz ist eine {} Demokratie, weil das Volk auch über Sachfragen abstimmt.", "direkte"]
+        ] }
+      ]
+    },
+    2: {
+      regel: "In einer direkten Demokratie wählt das Volk nicht nur das Parlament, sondern stimmt auch über Sachfragen ab. Darum haben Politikerinnen und Politiker in der Schweiz weniger Macht als in vielen anderen Ländern.\n\nIn einer parlamentarischen (repräsentativen) Demokratie wählt das Volk vor allem das Parlament. Dieses entscheidet dann stellvertretend, zum Beispiel in Deutschland.\n\nAn einer Landsgemeinde wird unter freiem Himmel abgestimmt, durch Handerheben. Heute gibt es sie noch in Glarus und Appenzell Innerrhoden.\n\nNachteile von Demokratien: Oft dürfen Ausländerinnen und Ausländer nicht mitbestimmen, und Fake News können Menschen beeinflussen.",
+      bsp: [["direkt", "Volk stimmt über Sachfragen ab"], ["parlamentarisch", "Parlament entscheidet stellvertretend"], ["Landsgemeinde", "Glarus, Appenzell Innerrhoden"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was unterscheidet die direkte von der parlamentarischen Demokratie?", ["In der direkten Demokratie stimmt das Volk auch über Sachfragen ab.", "In der direkten Demokratie gibt es kein Parlament.", "In der direkten Demokratie wählt man nie."], 0],
+          ["Wie wird an einer Landsgemeinde abgestimmt?", ["unter freiem Himmel mit Handerheben", "nur per Post", "online"], 0],
+          ["In welchen Kantonen gibt es heute noch eine Landsgemeinde?", ["Glarus und Appenzell Innerrhoden", "Zürich und Bern", "Genf und Tessin"], 0],
+          ["Welcher Nachteil von Demokratien wird oft genannt?", ["Fake News können Menschen beeinflussen.", "Es gibt zu viel Gewaltenteilung.", "Alle müssen der gleichen Partei angehören."], 0],
+          ["Warum haben Politiker in der Schweiz weniger Macht als in vielen anderen Ländern?", ["Weil das Volk viele Entscheide selbst fällt.", "Weil es keine Gesetze gibt.", "Weil sie nicht gewählt werden."], 0],
+          ["Welches Land ist eine parlamentarische Demokratie?", ["Deutschland", "Nordkorea", "die Schweiz als reine direkte Demokratie"], 0]
+        ] },
+        { t: "mehrfach", a: "Was sind Merkmale einer Demokratie? (mehrere Antworten)", i: [
+          ["Merkmale einer Demokratie", ["freie Wahlen", "Meinungsfreiheit", "nur eine erlaubte Partei", "Gewaltenteilung", "eine Verfassung"], [0, 1, 3, 4]],
+          ["Woran erkennt man eine Diktatur?", ["keine freien Wahlen", "Zensur der Medien", "unabhängige Gerichte", "Verhaftung von Kritikern"], [0, 1, 3]]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["In einer Demokratie darf man demonstrieren.", 0],
+          ["In einer Demokratie darf ein Politiker Gesetze machen und gleichzeitig als Richter urteilen.", 1],
+          ["Einige Länder nennen sich Demokratie, schränken die Mitsprache aber stark ein.", 0],
+          ["In der Schweiz dürfen alle Ausländerinnen und Ausländer auf Bundesebene abstimmen.", 1],
+          ["Gewaltenteilung verteilt die Macht auf mehrere Stellen.", 0]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Eine Demokratie braucht einen Rechtsstaat: Auch die Regierung muss sich an Gesetze halten, und unabhängige Gerichte schützen die Grundrechte.\n\nWichtige Grundrechte in der Bundesverfassung: Meinungs- und Informationsfreiheit, Medienfreiheit, Versammlungsfreiheit, Glaubens- und Gewissensfreiheit, Rechtsgleichheit (alle sind vor dem Gesetz gleich).\n\nDie Idee der Gewaltenteilung stammt vom französischen Philosophen Montesquieu (18. Jahrhundert).",
+      bsp: [["Rechtsstaat", "auch der Staat hält sich an Gesetze"], ["Grundrechte", "Meinungsfreiheit, Rechtsgleichheit …"], ["Montesquieu", "Idee der Gewaltenteilung"]],
+      aufg: [
+        { t: "paare", a: "Welches Grundrecht passt zur Situation?", o: ["Meinungsfreiheit", "Medienfreiheit", "Versammlungsfreiheit", "Glaubensfreiheit", "Rechtsgleichheit"], i: [
+          ["Lea schreibt auf Social Media, dass sie ein neues Gesetz schlecht findet.", 0],
+          ["Eine Zeitung kritisiert den Bundesrat.", 1],
+          ["Schülerinnen und Schüler demonstrieren für mehr Klimaschutz.", 2],
+          ["Amir besucht die Moschee, Tim die Kirche.", 3],
+          ["Ein Gericht urteilt über einen reichen und einen armen Menschen nach denselben Regeln.", 4]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist ein Rechtsstaat?", ["Ein Staat, in dem sich auch Regierung und Behörden an die Gesetze halten müssen.", "Ein Staat ohne Gesetze.", "Ein Staat, in dem nur Richter regieren."], 0],
+          ["Von wem stammt die Idee der Gewaltenteilung?", ["Montesquieu", "Wilhelm Tell", "Napoleon"], 0],
+          ["Was bedeutet Rechtsgleichheit?", ["Alle Menschen sind vor dem Gesetz gleich.", "Alle verdienen gleich viel.", "Alle haben die gleiche Meinung."], 0],
+          ["Wo sind die Grundrechte in der Schweiz festgehalten?", ["in der Bundesverfassung", "im Strassenverkehrsgesetz", "in der Schulordnung"], 0],
+          ["Warum ist Meinungsfreiheit für eine Demokratie wichtig?", ["Nur wer frei diskutieren kann, kann gut entscheiden.", "Damit alle gleich denken.", "Damit die Regierung nicht kritisiert wird."], 0]
+        ] },
+        { t: "mehrfach", a: "Mehrere Antworten sind richtig.", i: [
+          ["Was gefährdet eine Demokratie?", ["Fake News", "Wahlbetrug", "unabhängige Medien", "Einschüchterung von Journalisten", "freie Wahlen"], [0, 1, 3]],
+          ["Welche Rechte stehen als Grundrechte in der Bundesverfassung?", ["Meinungsfreiheit", "Recht auf ein Auto", "Versammlungsfreiheit", "Medienfreiheit", "Recht auf gute Noten"], [0, 2, 3]]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-volksrechte", "polit", "3 Wählen und abstimmen", "Wer darf mitbestimmen? Wahlen, Volksinitiative, Referendum, Volks- und Ständemehr.", {
+    1: {
+      regel: "Wählen und abstimmen darf, wer 18 Jahre alt ist und den Schweizer Pass hat.\n\nWählen heisst: Man bestimmt Personen, zum Beispiel für das Parlament. Abstimmen heisst: Man entscheidet über eine Sachfrage, Ja oder Nein.\n\nDas Parlament wird alle vier Jahre gewählt. Frauen dürfen auf Bundesebene erst seit 1971 wählen und abstimmen.",
+      bsp: [["wählen", "Personen bestimmen"], ["abstimmen", "Ja oder Nein zu einer Sachfrage"], ["18", "Stimmrechtsalter"]],
+      aufg: [
+        { t: "zuordnen", a: "Ist das eine Wahl oder eine Abstimmung?", o: ["Wahl", "Abstimmung"], i: [
+          ["Wer soll für den Kanton Zürich im Nationalrat sitzen?", 0], ["Soll die Gemeinde ein neues Schwimmbad bauen?", 1], ["Wer wird neue Gemeindepräsidentin?", 0],
+          ["Soll das Rentenalter erhöht werden?", 1], ["Welche Personen kommen in den Kantonsrat?", 0], ["Soll es mehr Velowege geben?", 1]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Ab welchem Alter darf man in der Schweiz auf Bundesebene abstimmen?", ["16", "18", "20"], 1],
+          ["Was braucht man ausser dem Alter, um abzustimmen?", ["den Schweizer Pass", "einen Führerschein", "eine Lehrstelle"], 0],
+          ["Wie oft wird das eidgenössische Parlament gewählt?", ["jedes Jahr", "alle vier Jahre", "alle zehn Jahre"], 1],
+          ["Seit wann dürfen Frauen auf Bundesebene wählen und abstimmen?", ["1848", "1971", "2000"], 1],
+          ["Was macht man bei einer Abstimmung?", ["Man sagt Ja oder Nein zu einer Sachfrage.", "Man wählt Personen.", "Man bezahlt Steuern."], 0]
+        ] },
+        { t: "luecke", a: "Setze die richtige Zahl ein.", i: [
+          ["Für eine Volksinitiative braucht es {} Unterschriften.", ["100 000", "100000", "100'000"]],
+          ["Für ein fakultatives Referendum braucht es {} Unterschriften.", ["50 000", "50000", "50'000"]],
+          ["Frauen dürfen auf Bundesebene seit {} abstimmen.", "1971"]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Volksinitiative: Mit 100 000 Unterschriften in 18 Monaten kann man eine Änderung der Bundesverfassung verlangen. Danach stimmt das Volk ab. Es braucht das Volksmehr (Mehrheit der Stimmenden) und das Ständemehr (Mehrheit der Kantone).\n\nReferendum: Das Volk stimmt über einen Beschluss des Parlaments ab. Fakultatives Referendum: 50 000 Unterschriften in 100 Tagen; es braucht nur das Volksmehr. Obligatorisches Referendum: Bei jeder Änderung der Verfassung wird immer abgestimmt; es braucht Volks- und Ständemehr.\n\nEine Initiative darf nur eine Sachfrage enthalten und nicht gegen zwingendes Völkerrecht verstossen (z. B. Todesstrafe, Sklaverei).",
+      bsp: [["Initiative", "100 000 Unterschriften, 18 Monate"], ["fakultatives Referendum", "50 000 Unterschriften, 100 Tage"], ["obligatorisch", "bei Verfassungsänderungen immer"]],
+      aufg: [
+        { t: "paare", a: "Ordne zu.", o: ["Volksinitiative", "fakultatives Referendum", "obligatorisches Referendum", "Ständemehr", "Volksmehr"], i: [
+          ["Das Volk verlangt eine Änderung der Bundesverfassung.", 0],
+          ["Das Volk will über ein neues Gesetz des Parlaments abstimmen und sammelt dafür Unterschriften.", 1],
+          ["Über eine Verfassungsänderung des Parlaments wird immer abgestimmt.", 2],
+          ["Die Mehrheit der Kantone hat Ja gesagt.", 3],
+          ["Die Mehrheit aller Stimmenden hat Ja gesagt.", 4]
+        ] },
+        { t: "luecke", a: "Setze die richtige Zahl ein.", i: [
+          ["Für eine Volksinitiative hat man {} Monate Zeit, um die Unterschriften zu sammeln.", "18"],
+          ["Für ein fakultatives Referendum hat man {} Tage Zeit.", "100"],
+          ["Für ein fakultatives Referendum braucht es {} Unterschriften.", ["50 000", "50000", "50'000"]]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was braucht eine Volksinitiative, damit sie angenommen wird?", ["Volksmehr und Ständemehr", "nur das Volksmehr", "nur die Zustimmung des Bundesrats"], 0],
+          ["Was braucht ein Gesetz beim fakultativen Referendum?", ["nur das Volksmehr", "Volks- und Ständemehr", "die Zustimmung aller Kantone"], 0],
+          ["Welche Initiative wäre ungültig?", ["eine Initiative für die Einführung der Todesstrafe", "eine Initiative für mehr Ferien", "eine Initiative für tiefere Steuern"], 0],
+          ["Was bedeutet «Einheit der Materie»?", ["Eine Initiative darf nur eine Sachfrage enthalten.", "Alle Kantone müssen zustimmen.", "Es braucht 100 000 Unterschriften."], 0],
+          ["Wie kam das Frauenstimmrecht 1971 zustande?", ["Die Männer stimmten in einer Volksabstimmung zu.", "Der Bundesrat entschied es allein.", "Die EU verlangte es."], 0]
+        ] },
+        { t: "reihe", a: "Bringe die Schritte einer Volksinitiative in die richtige Reihenfolge.", i: [
+          ["Weg einer Volksinitiative", ["Ein Komitee schreibt den Initiativtext.", "Es sammelt in 18 Monaten 100 000 Unterschriften.", "Bundesrat und Parlament geben eine Empfehlung ab.", "Volk und Kantone stimmen ab.", "Bei Volks- und Ständemehr wird die Verfassung geändert."]]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Das Ständemehr: Jeder Kanton hat eine Standesstimme, die sechs früheren Halbkantone je eine halbe. Zusammen sind es 23 Standesstimmen. Für das Ständemehr braucht es mindestens 12.\n\nEin fakultatives Referendum kann auch von acht Kantonen verlangt werden (Kantonsreferendum).\n\nAbgestimmt wird auf Bundesebene meist viermal im Jahr. Die meisten stimmen brieflich ab. Die Stimmbeteiligung liegt oft bei etwa 45 %.\n\nDas Frauenstimmrecht wurde in allen Kantonen erst 1990 eingeführt: Appenzell Innerrhoden musste vom Bundesgericht dazu gezwungen werden. Im Kanton Glarus darf man schon ab 16 auf Kantons- und Gemeindeebene abstimmen.",
+      bsp: [["23", "Standesstimmen"], ["12", "nötig für das Ständemehr"], ["8 Kantone", "können ein Referendum verlangen"]],
+      aufg: [
+        { t: "luecke", a: "Setze die richtige Zahl ein.", i: [
+          ["Insgesamt gibt es {} Standesstimmen.", "23"],
+          ["Für das Ständemehr braucht es mindestens {} Standesstimmen.", "12"],
+          ["Auch {} Kantone zusammen können ein Referendum verlangen.", ["8", "acht"]],
+          ["Als letzter Kanton führte Appenzell Innerrhoden das Frauenstimmrecht im Jahr {} ein.", "1990"],
+          ["Im Kanton Glarus darf man auf Kantonsebene schon ab {} Jahren abstimmen.", "16"]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Eine Initiative erhält 52 % Ja-Stimmen, aber nur 10 Standesstimmen. Was gilt?", ["Sie ist abgelehnt.", "Sie ist angenommen.", "Es wird nochmals abgestimmt."], 0],
+          ["Ein Gesetz (fakultatives Referendum) erhält 51 % Ja-Stimmen, aber nur 9 Kantone stimmen zu. Was gilt?", ["Es ist angenommen, weil nur das Volksmehr zählt.", "Es ist abgelehnt.", "Der Bundesrat entscheidet."], 0],
+          ["Wie stimmen die meisten Stimmberechtigten heute ab?", ["brieflich", "an der Landsgemeinde", "per SMS"], 0],
+          ["Wie oft finden auf Bundesebene meist Abstimmungen statt?", ["einmal im Jahr", "viermal im Jahr", "jeden Monat"], 1],
+          ["Was kann der Bundesrat einer Volksinitiative gegenüberstellen?", ["einen Gegenvorschlag", "ein Verbot", "eine zweite Initiative"], 0],
+          ["Warum gibt es das Ständemehr?", ["Damit kleine Kantone nicht einfach von den grossen überstimmt werden.", "Damit die Abstimmung schneller geht.", "Damit nur Kantone abstimmen."], 0]
+        ] },
+        { t: "zuordnen", a: "Braucht es nur das Volksmehr oder Volks- und Ständemehr?", o: ["nur Volksmehr", "Volks- und Ständemehr"], i: [
+          ["Volksinitiative", 1], ["fakultatives Referendum gegen ein Bundesgesetz", 0], ["Änderung der Bundesverfassung durch das Parlament", 1], ["Beitritt zu einer Gemeinschaft wie der EU", 1], ["Referendum gegen einen Staatsvertrag", 0]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-foederalismus", "polit", "4 Föderalismus", "Gemeinde, Kanton und Bund: wer wofür zuständig ist.", {
+    1: {
+      regel: "Die Schweiz ist in drei Stufen organisiert: Gemeinde (tiefste Stufe), Kanton und Bund (höchste Stufe). Das nennt man Föderalismus.\n\nGemeinden entscheiden über Dinge im Dorf oder in der Stadt, z. B. Schulhaus, Schwimmbad, Feuerwehr, Wasserversorgung.\n\nKantone sind z. B. für Polizei, Spitäler und die Volksschule zuständig. Der Bund regelt, was für die ganze Schweiz gleich sein muss: Währung (Franken), Armee, Aussenpolitik.",
+      bsp: [["Gemeinde", "Schulhaus, Feuerwehr"], ["Kanton", "Polizei, Spitäler"], ["Bund", "Armee, Franken"]],
+      aufg: [
+        { t: "zuordnen", a: "Wer ist zuständig?", o: EBENE, i: [
+          ["Bau eines neuen Schulhauses", 0], ["Armee", 2], ["Kantonspolizei", 1], ["Wasserversorgung im Dorf", 0], ["Schweizer Franken", 2], ["Kantonsspital", 1],
+          ["Beziehungen zu anderen Ländern", 2], ["Feuerwehr", 0], ["Lehrplan der Volksschule", 1], ["Schwimmbad im Dorf", 0]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist die tiefste politische Stufe der Schweiz?", ["die Gemeinde", "der Kanton", "der Bund"], 0],
+          ["Was ist die höchste politische Stufe?", ["die Gemeinde", "der Kanton", "der Bund"], 2],
+          ["Wie nennt man die Verteilung der Macht auf Gemeinde, Kanton und Bund?", ["Föderalismus", "Diktatur", "Pluralismus"], 0],
+          ["Wie viele Kantone gibt es?", ["20", "26", "30"], 1]
+        ] },
+        { t: "reihe", a: "Ordne von der tiefsten zur höchsten Stufe.", i: [
+          ["Die drei Stufen", ["Gemeinde", "Kanton", "Bund"]]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Vorteil des Föderalismus: Entscheidungen werden dort getroffen, wo die Menschen betroffen sind. Es gibt 26 Kantone und über 2000 Gemeinden.\n\nJeder Kanton hat eine eigene Verfassung, ein eigenes Parlament, eine Regierung und Gerichte. Auf allen drei Stufen bezahlt man Steuern.\n\nGemeinden und Kantone dürfen keine Gesetze ändern, die in die Verantwortung des Bundes gehören. Bundesrecht geht vor kantonalem Recht.",
+      bsp: [["über 2000", "Gemeinden"], ["Steuern", "an Gemeinde, Kanton und Bund"], ["Bundesrecht", "geht vor"]],
+      aufg: [
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Eine Gemeinde darf Gesetze ändern, für die der Bund verantwortlich ist.", 1],
+          ["Jeder Kanton hat ein eigenes Parlament.", 0],
+          ["Man bezahlt Steuern an Gemeinde, Kanton und Bund.", 0],
+          ["Als Schweizerin oder Schweizer kann man auf allen drei Stufen mitentscheiden.", 0],
+          ["Alle Kantone haben die gleichen Schulgesetze.", 1],
+          ["Bundesrecht geht vor kantonalem Recht.", 0]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist ein Vorteil des Föderalismus?", ["Man entscheidet dort, wo die Menschen betroffen sind.", "Alles wird zentral in Bern entschieden.", "Es gibt nur ein Gesetz für alles."], 0],
+          ["Was ist ein Nachteil des Föderalismus?", ["Es gibt 26 verschiedene Regeln, z. B. bei den Schulen.", "Die Kantone haben keine Macht.", "Die Gemeinden dürfen nichts entscheiden."], 0],
+          ["Wie viele Gemeinden gibt es ungefähr in der Schweiz?", ["etwa 200", "über 2000", "über 20 000"], 1],
+          ["Was hat jeder Kanton?", ["eine eigene Verfassung", "eine eigene Armee", "eine eigene Währung"], 0],
+          ["Was ist ein Budget?", ["eine Aufstellung der geplanten Einnahmen und Ausgaben", "ein Gesetz über die Polizei", "eine Abstimmung"], 0]
+        ] },
+        { t: "zuordnen", a: "Wer ist zuständig?", o: EBENE, i: [
+          ["Autobahnen (Nationalstrassen)", 2], ["Abfallentsorgung", 0], ["Universitäten", 1], ["AHV (Altersrente)", 2], ["Ortsplanung: Wo darf gebaut werden?", 0], ["Strafverfolgung durch die Staatsanwaltschaft", 1], ["Zoll an der Grenze", 2], ["Gemeindestrassen", 0]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Subsidiarität: Was die tiefere Stufe selbst lösen kann, soll sie selbst lösen. Erst wenn sie es nicht kann, übernimmt die höhere Stufe.\n\nDie Bundesverfassung zählt auf, welche Aufgaben der Bund hat. Alle anderen Aufgaben gehören den Kantonen.\n\nIn kleinen Gemeinden entscheidet die Gemeindeversammlung (alle Stimmberechtigten treffen sich). Grössere Gemeinden und Städte haben ein Gemeindeparlament.\n\nDer Finanzausgleich: Reiche Kantone geben Geld an ärmere Kantone, damit alle ihre Aufgaben erfüllen können.",
+      bsp: [["Subsidiarität", "zuerst die tiefere Stufe"], ["Gemeindeversammlung", "alle Stimmberechtigten"], ["Finanzausgleich", "Geld von reichen zu ärmeren Kantonen"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was bedeutet Subsidiarität?", ["Die tiefere Stufe löst, was sie selbst lösen kann.", "Der Bund entscheidet immer zuerst.", "Alle Stufen entscheiden gemeinsam."], 0],
+          ["Wem gehören Aufgaben, die die Bundesverfassung dem Bund nicht zuteilt?", ["den Kantonen", "dem Bund", "der EU"], 0],
+          ["Was ist der Finanzausgleich?", ["Reichere Kantone unterstützen ärmere Kantone.", "Alle bezahlen gleich viele Steuern.", "Die Gemeinden bezahlen den Bund."], 0],
+          ["Wer entscheidet in einer kleinen Gemeinde über das Budget?", ["die Gemeindeversammlung", "der Bundesrat", "das Bundesgericht"], 0],
+          ["Warum gibt es in grossen Städten ein Gemeindeparlament statt einer Gemeindeversammlung?", ["Weil sich nicht Tausende Menschen in einem Saal treffen können.", "Weil Städte keine Demokratie sind.", "Weil der Kanton es befiehlt."], 0]
+        ] },
+        { t: "paare", a: "Welche Behörde gehört zu welcher Stufe? (Beispiel Kanton Zürich)", o: ["Gemeinderat / Stadtrat", "Regierungsrat", "Bundesrat", "Gemeindeversammlung oder Gemeindeparlament", "Kantonsrat", "Bundesversammlung"], i: [
+          ["Regierung der Gemeinde", 0], ["Regierung des Kantons", 1], ["Regierung der Schweiz", 2], ["Parlament der Gemeinde", 3], ["Parlament des Kantons", 4], ["Parlament der Schweiz", 5]
+        ] },
+        { t: "mehrfach", a: "Mehrere Antworten sind richtig.", i: [
+          ["Was hat jeder Kanton?", ["eine Verfassung", "ein Parlament", "eine Regierung", "eine eigene Armee", "Gerichte"], [0, 1, 2, 4]],
+          ["Wofür sind die Kantone zuständig?", ["Polizei", "Volksschule", "Armee", "Spitäler", "Währung"], [0, 1, 3]]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-gewalten", "polit", "5 Die Gewaltenteilung", "Legislative, Exekutive und Judikative: wer Gesetze macht, wer sie umsetzt und wer urteilt.", {
+    1: {
+      regel: "In einer Demokratie ist die Macht auf drei Gewalten verteilt. Sie kontrollieren sich gegenseitig.\n\nLegislative (gesetzgebende Gewalt): macht und ändert Gesetze, z. B. das Parlament.\nExekutive (ausführende Gewalt): setzt die Gesetze um, z. B. die Regierung und die Polizei.\nJudikative (richterliche Gewalt): urteilt bei Streitfällen, z. B. die Gerichte.\n\nNiemand darf zwei Gewalten gleichzeitig angehören.",
+      bsp: [["Legislative", "macht Gesetze"], ["Exekutive", "setzt Gesetze um"], ["Judikative", "urteilt"]],
+      aufg: [
+        { t: "zuordnen", a: "Zu welcher Gewalt gehört das?", o: GEW, i: [
+          ["Das Parlament beschliesst ein neues Gesetz.", 0], ["Die Polizei kontrolliert die Geschwindigkeit.", 1], ["Ein Gericht verurteilt einen Dieb.", 2], ["Der Bundesrat setzt ein Gesetz um.", 1],
+          ["Der Nationalrat diskutiert über ein Gesetz.", 0], ["Das Bundesgericht fällt ein Urteil.", 2], ["Der Gemeinderat organisiert die Abfallentsorgung.", 1], ["Der Kantonsrat ändert das Schulgesetz.", 0]
+        ] },
+        { t: "paare", a: "Ordne zu.", o: ["gesetzgebende Gewalt", "ausführende Gewalt", "richterliche Gewalt"], i: [
+          ["Legislative", 0], ["Exekutive", 1], ["Judikative", 2]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Warum gibt es die Gewaltenteilung?", ["Damit niemand zu viel Macht hat.", "Damit Gesetze schneller entstehen.", "Damit es weniger Politiker gibt."], 0],
+          ["Darf jemand gleichzeitig im Parlament und im Bundesgericht sein?", ["ja", "nein", "nur am Wochenende"], 1],
+          ["Wer war früher oft Legislative, Exekutive und Judikative gleichzeitig?", ["ein König", "ein Bauer", "eine Zeitung"], 0]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Die Gewaltenteilung gibt es auf allen drei Stufen:\n\nBund: Legislative = Bundesversammlung (Nationalrat und Ständerat), Exekutive = Bundesrat, Judikative = Bundesgericht.\nKanton Zürich: Legislative = Kantonsrat, Exekutive = Regierungsrat, Judikative = Obergericht und Bezirksgerichte.\nGemeinde: Legislative = Gemeindeversammlung oder Gemeindeparlament, Exekutive = Gemeinderat oder Stadtrat.\n\nDie Medien nennt man die «vierte Gewalt». Sie sind kein offizieller Teil, kontrollieren die anderen Gewalten aber durch ihre Berichte.",
+      bsp: [["Bund", "Bundesversammlung · Bundesrat · Bundesgericht"], ["Kanton ZH", "Kantonsrat · Regierungsrat · Obergericht"], ["vierte Gewalt", "die Medien"]],
+      aufg: [
+        { t: "zuordnen", a: "Zu welcher Gewalt gehört die Behörde?", o: GEW, i: [
+          ["Bundesrat", 1], ["Ständerat", 0], ["Obergericht", 2], ["Regierungsrat", 1], ["Kantonsrat", 0], ["Bezirksgericht", 2], ["Gemeindeversammlung", 0], ["Stadtrat", 1], ["Bundesversammlung", 0], ["Verwaltung", 1]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wer ist die Exekutive des Kantons Zürich?", ["der Regierungsrat", "der Kantonsrat", "das Obergericht"], 0],
+          ["Wer ist die Legislative des Bundes?", ["die Bundesversammlung", "der Bundesrat", "das Bundesgericht"], 0],
+          ["Warum nennt man die Medien die «vierte Gewalt»?", ["Sie kontrollieren die anderen Gewalten durch ihre Berichte.", "Sie machen Gesetze.", "Sie fällen Urteile."], 0],
+          ["Was haben Medien schon oft aufgedeckt?", ["Skandale um bestechliche Politiker", "neue Gesetze des Parlaments", "die Zauberformel"], 0],
+          ["Gehört die Polizei zur Exekutive?", ["Ja, sie setzt Gesetze durch.", "Nein, sie gehört zur Judikative.", "Nein, sie gehört zur Legislative."], 0]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Ein Politiker darf gleichzeitig zur Legislative und zur Judikative gehören.", 1],
+          ["Die Medien sind ein offizieller Teil der Gewaltenteilung.", 1],
+          ["Die Gewalten kontrollieren sich gegenseitig.", 0],
+          ["Die Exekutive macht neue Gesetze.", 1],
+          ["Auch auf Kantonsebene gibt es Legislative, Exekutive und Judikative.", 0]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Die Gewalten kontrollieren sich gegenseitig, zum Beispiel:\n• Das Parlament wählt den Bundesrat und die Bundesrichter und kontrolliert die Arbeit der Regierung (Oberaufsicht).\n• Der Bundesrat schreibt Gesetzesentwürfe und setzt die Gesetze um.\n• Die Gerichte prüfen, ob Behörden die Gesetze richtig anwenden.\n• Das Volk kontrolliert mit Wahlen, Initiativen und Referenden.\n\nPersonelle Gewaltenteilung: Ein Mitglied des Bundesrats darf nicht gleichzeitig im Parlament oder im Bundesgericht sein.",
+      bsp: [["Oberaufsicht", "Parlament kontrolliert die Regierung"], ["Wahl", "Parlament wählt Bundesrat und Bundesrichter"], ["Volk", "kontrolliert mit Wahlen und Abstimmungen"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wer wählt die Mitglieder des Bundesrats?", ["das Volk", "die Bundesversammlung", "das Bundesgericht"], 1],
+          ["Wer wählt die Bundesrichterinnen und Bundesrichter?", ["die Bundesversammlung", "der Bundesrat", "das Volk"], 0],
+          ["Wie kontrolliert das Parlament die Regierung?", ["mit der Oberaufsicht, z. B. Fragen und Untersuchungen", "mit Gerichtsurteilen", "mit Polizeikontrollen"], 0],
+          ["Eine Nationalrätin wird in den Bundesrat gewählt. Was passiert?", ["Sie muss aus dem Nationalrat austreten.", "Sie darf in beiden bleiben.", "Sie wird Bundesrichterin."], 0],
+          ["Wie kontrolliert das Volk die Behörden?", ["mit Wahlen, Initiativen und Referenden", "mit Gerichtsurteilen", "gar nicht"], 0]
+        ] },
+        { t: "paare", a: "Wer kontrolliert wen wie?", o: ["Parlament → Bundesrat", "Gerichte → Behörden", "Volk → Parlament", "Medien → alle Gewalten"], i: [
+          ["wählt und beaufsichtigt die Regierung", 0], ["prüft, ob Gesetze richtig angewendet werden", 1], ["wählt es alle vier Jahre neu oder ergreift das Referendum", 2], ["berichten über Fehler und Skandale", 3]
+        ] },
+        { t: "zuordnen", a: "Welche Gewalt auf welcher Stufe? Ordne die Behörde der Stufe zu.", o: EBENE, i: [
+          ["Regierungsrat", 1], ["Bundesgericht", 2], ["Gemeinderat", 0], ["Obergericht", 1], ["Ständerat", 2], ["Gemeindeversammlung", 0], ["Kantonsrat", 1], ["Bundesrat", 2]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-legislative", "polit", "6 Die Legislative", "Wie ein Gesetz entsteht: vom Entwurf über die Vernehmlassung bis zur Abstimmung.", {
+    1: {
+      regel: "Die Legislative macht neue Gesetze oder ändert bestehende. Gesetze regeln das Zusammenleben.\n\nGemeinde: Gemeindeversammlung oder Gemeindeparlament. Kanton: Kantonsrat oder Grosser Rat. Bund: Nationalrat und Ständerat.\n\nEin Gesetz, das noch nicht fertig ist, heisst Gesetzesentwurf.",
+      bsp: [["Gemeinde", "Gemeindeversammlung"], ["Kanton", "Kantonsrat"], ["Bund", "Nationalrat und Ständerat"]],
+      aufg: [
+        { t: "paare", a: "Wer ist die Legislative auf dieser Stufe?", o: ["Gemeindeversammlung oder Gemeindeparlament", "Kantonsrat oder Grosser Rat", "Nationalrat und Ständerat"], i: [
+          ["Gemeinde", 0], ["Kanton", 1], ["Bund", 2]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was macht die Legislative?", ["Sie macht und ändert Gesetze.", "Sie urteilt bei Streit.", "Sie verhaftet Verbrecher."], 0],
+          ["Wie nennt man ein Gesetz, das noch nicht fertig ist?", ["Gesetzesentwurf", "Urteil", "Budget"], 0],
+          ["Wozu braucht es Gesetze?", ["Sie regeln das Zusammenleben.", "Sie machen Politiker reich.", "Sie ersetzen die Schule."], 0],
+          ["Wie heisst das Parlament im Kanton Zürich?", ["Kantonsrat", "Ständerat", "Regierungsrat"], 0]
+        ] },
+        { t: "reihe", a: "Bringe die Schritte in die richtige Reihenfolge.", i: [
+          ["Weg eines Gesetzes (einfach)", ["Gesetzesentwurf", "Vernehmlassung", "Debatte im Parlament", "Abstimmung im Parlament"]]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Weg eines Bundesgesetzes: Gesetzesentwurf → Vernehmlassung → Debatte im Parlament → Abstimmung im Parlament → manchmal Volksabstimmung.\n\nVernehmlassung: Kantone, Parteien, Verbände und andere Organisationen werden zum Entwurf befragt.\n\nEin Gesetzesentwurf kann vom Parlament, von der Regierung oder aus einer Volksinitiative kommen. Ein neues Bundesgesetz braucht die Zustimmung beider Räte.",
+      bsp: [["Vernehmlassung", "Organisationen werden befragt"], ["beide Räte", "müssen zustimmen"], ["Referendum", "danach evtl. Volksabstimmung"]],
+      aufg: [
+        { t: "reihe", a: "Bringe die Schritte eines Bundesgesetzes in die richtige Reihenfolge.", i: [
+          ["Weg eines Bundesgesetzes", ["Gesetzesentwurf", "Vernehmlassung", "Debatte im Parlament", "Abstimmung im Parlament", "Volksabstimmung (falls Referendum)"]]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist eine Vernehmlassung?", ["Organisationen und Interessengruppen werden zum Entwurf befragt.", "Das Volk stimmt ab.", "Das Gericht prüft das Gesetz."], 0],
+          ["Woher kann ein Gesetzesentwurf kommen?", ["vom Parlament, von der Regierung oder aus einer Volksinitiative", "nur vom Bundesgericht", "nur von der Polizei"], 0],
+          ["Was braucht ein neues Bundesgesetz?", ["die Zustimmung von Nationalrat und Ständerat", "nur die Zustimmung des Nationalrats", "nur die Zustimmung des Bundesrats"], 0],
+          ["Wer wird in der Vernehmlassung zum Beispiel befragt?", ["Kantone, Parteien und Verbände", "nur der Bundesrat", "nur die Schulen"], 0],
+          ["Wann gibt es nach einem neuen Gesetz eine Volksabstimmung?", ["wenn ein Referendum zustande kommt", "nie", "immer"], 0]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Der Kantonsrat darf Gesetze ändern, die in die Verantwortung des Bundes gehören.", 1],
+          ["Bei einigen Gesetzen braucht es auch die Zustimmung von Volk und Kantonen.", 0],
+          ["Ein Gesetzesentwurf ist schon gültig.", 1],
+          ["Nationalrat und Ständerat wählen auch den Bundesrat.", 0]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Genauer Weg eines Bundesgesetzes:\n1. Der Bundesrat erarbeitet einen Entwurf und schickt ihn in die Vernehmlassung.\n2. Er überarbeitet ihn und schickt ihn mit einer Botschaft ans Parlament.\n3. Eine Kommission des ersten Rats berät den Entwurf vor, dann diskutiert der erste Rat.\n4. Danach berät der zweite Rat. Gibt es Unterschiede, gehen sie hin und her (Differenzbereinigung), wenn nötig in eine Einigungskonferenz.\n5. Schlussabstimmung in beiden Räten.\n6. Referendumsfrist von 100 Tagen; danach tritt das Gesetz in Kraft.\n\nDas Parlament trifft sich viermal im Jahr für je drei Wochen (Sessionen). Die Mitglieder arbeiten meist nebenbei noch in einem Beruf (Milizparlament).",
+      bsp: [["Botschaft", "Erklärung des Bundesrats zum Entwurf"], ["Differenzbereinigung", "die Räte gleichen Unterschiede aus"], ["Session", "4-mal pro Jahr, je 3 Wochen"]],
+      aufg: [
+        { t: "reihe", a: "Bringe die Schritte in die richtige Reihenfolge.", i: [
+          ["Ein Bundesgesetz entsteht", ["Der Bundesrat erarbeitet einen Entwurf.", "Vernehmlassung", "Botschaft an das Parlament", "Kommission und erster Rat beraten.", "Der zweite Rat berät.", "Differenzbereinigung", "Schlussabstimmung in beiden Räten", "Referendumsfrist von 100 Tagen"]]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist eine Session?", ["eine Sitzungsperiode des Parlaments", "eine Volksabstimmung", "ein Gerichtsurteil"], 0],
+          ["Wie oft trifft sich das eidgenössische Parlament zu einer ordentlichen Session?", ["viermal im Jahr", "jede Woche", "einmal in vier Jahren"], 0],
+          ["Was bedeutet «Milizparlament»?", ["Die Parlamentsmitglieder haben meist noch einen anderen Beruf.", "Im Parlament sitzen nur Soldaten.", "Das Parlament wird nicht gewählt."], 0],
+          ["Was passiert, wenn Nationalrat und Ständerat ein Gesetz unterschiedlich beschliessen?", ["Differenzbereinigung, wenn nötig Einigungskonferenz", "Das Bundesgericht entscheidet.", "Der Bundesrat entscheidet allein."], 0],
+          ["Wer berät ein Gesetz im Parlament zuerst im Detail vor?", ["eine Kommission", "das Bundesgericht", "die Medien"], 0],
+          ["Wie lange dauert die Referendumsfrist?", ["30 Tage", "100 Tage", "18 Monate"], 1]
+        ] },
+        { t: "paare", a: "Mit welchem Instrument können Parlamentsmitglieder etwas erreichen?", o: ["Motion", "Postulat", "Interpellation", "Parlamentarische Initiative"], i: [
+          ["verpflichtet den Bundesrat, ein Gesetz vorzulegen", 0], ["beauftragt den Bundesrat, etwas zu prüfen und einen Bericht zu schreiben", 1], ["eine Frage an den Bundesrat, die er beantworten muss", 2], ["ein Parlamentsmitglied schlägt selbst ein Gesetz vor", 3]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-parlament", "polit", "7 Parteien und Parlament", "Nationalrat, Ständerat, Zweikammersystem und die wichtigsten Parteien.", {
+    1: {
+      regel: "Das Parlament der Schweiz hat zwei Kammern: Der Nationalrat hat 200 Sitze, der Ständerat 46 Sitze. Zusammen bilden sie die Vereinigte Bundesversammlung.\n\nIm Nationalrat haben grosse Kantone mehr Sitze, Zürich zum Beispiel 36. Im Ständerat hat jeder Kanton zwei Sitze, die früheren Halbkantone je einen.\n\nBeide Räte werden alle vier Jahre gewählt. Das Parlament tagt im Bundeshaus in Bern.",
+      bsp: [["Nationalrat", "200 Sitze"], ["Ständerat", "46 Sitze"], ["Bundeshaus", "in Bern"]],
+      aufg: [
+        { t: "luecke", a: "Setze die richtige Zahl ein.", i: [
+          ["Der Nationalrat hat {} Sitze.", "200"],
+          ["Der Ständerat hat {} Sitze.", "46"],
+          ["Im Ständerat hat ein Kanton normalerweise {} Sitze.", ["2", "zwei"]],
+          ["Der Kanton Zürich hat {} Sitze im Nationalrat.", "36"],
+          ["Das Parlament wird alle {} Jahre gewählt.", ["4", "vier"]]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wie nennt man National- und Ständerat zusammen?", ["Vereinigte Bundesversammlung", "Bundesrat", "Bundesgericht"], 0],
+          ["Wo tagt das Parlament?", ["im Bundeshaus in Bern", "im Rathaus Zürich", "in Lausanne"], 0],
+          ["In welchem Rat haben grosse Kantone mehr Sitze?", ["im Nationalrat", "im Ständerat", "im Bundesrat"], 0],
+          ["Was ist die grösste Partei der Schweiz?", ["SVP", "Grüne", "GLP"], 0],
+          ["Wie heisst ein Parlament mit zwei Räten?", ["Zweikammersystem", "Einparteiensystem", "Zauberformel"], 0]
+        ] },
+        { t: "zuordnen", a: "Nationalrat oder Ständerat?", o: ["Nationalrat", "Ständerat"], i: [
+          ["200 Sitze", 0], ["46 Sitze", 1], ["Grosse Kantone haben mehr Sitze.", 0], ["Jeder Kanton hat fast gleich viele Sitze.", 1], ["auch «grosse Kammer» genannt", 0], ["auch «kleine Kammer» genannt", 1]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Die meisten Politikerinnen und Politiker gehören einer Partei an. Wichtige Parteien:\n• SVP: grösste Partei, Unabhängigkeit der Schweiz, strenge Ausländerpolitik\n• SP: soziale Gerechtigkeit, Gleichstellung\n• FDP: Wirtschaft, Freiheit, wenig Staat\n• Die Mitte (früher CVP): Familien, Zusammenhalt\n• Grüne: Umwelt- und Klimaschutz\n• GLP (Grünliberale): Umwelt und Wirtschaft\n\nParteien beeinflussen mit Werbekampagnen Wahlen und Abstimmungen. Das Zweikammersystem schützt die Mitsprache der kleinen Kantone.",
+      bsp: [["SVP", "Unabhängigkeit"], ["SP", "soziale Gerechtigkeit"], ["Grüne", "Umwelt"]],
+      aufg: [
+        { t: "paare", a: "Welche Partei passt zum Schwerpunkt?", o: ["SVP", "SP", "FDP", "Die Mitte", "Grüne", "GLP"], i: [
+          ["Unabhängigkeit der Schweiz, strenge Ausländerpolitik", 0], ["soziale Gerechtigkeit und Gleichstellung", 1], ["Wirtschaft und Freiheit, wenig Staat", 2],
+          ["Familien und Zusammenhalt, früher CVP", 3], ["Umwelt- und Klimaschutz", 4], ["Umwelt und Wirtschaft verbinden", 5]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Warum gibt es den Ständerat?", ["Damit auch kleine Kantone gleich viel Mitsprache haben.", "Damit Zürich mehr Macht hat.", "Damit der Bundesrat kontrolliert wird."], 0],
+          ["Wie hiess Die Mitte früher?", ["CVP", "SP", "FDP"], 0],
+          ["Wie beeinflussen Parteien Abstimmungen?", ["mit Werbekampagnen", "mit Gerichtsurteilen", "mit Polizeieinsätzen"], 0],
+          ["Wie viele Nationalratssitze hat ein sehr kleiner Kanton wie Uri mindestens?", ["keinen", "einen", "zwei"], 1],
+          ["Wer wählt die Mitglieder des Nationalrats?", ["das Volk des jeweiligen Kantons", "der Bundesrat", "der Ständerat"], 0]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Kantone mit vielen Einwohnern haben im Nationalrat mehr Sitze.", 0],
+          ["Ein neues Bundesgesetz braucht nur die Zustimmung des Nationalrats.", 1],
+          ["Im Ständerat sind alle Kantone fast gleich stark.", 0],
+          ["Jeder Kanton hat mindestens einen Sitz im Nationalrat.", 0],
+          ["Die Grünen sind die grösste Partei der Schweiz.", 1]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Der Nationalrat wird im Proporzwahlverfahren gewählt: Die Sitze werden nach dem Stimmenanteil der Parteien verteilt. Auf dem Wahlzettel kann man kumulieren (einen Namen zweimal schreiben) und panaschieren (Namen von anderen Listen aufschreiben).\n\nDer Ständerat wird in den meisten Kantonen im Majorzverfahren gewählt: Gewählt ist, wer am meisten Stimmen hat.\n\nParlamentsmitglieder gleicher Parteien bilden eine Fraktion (mindestens fünf Mitglieder). Der Nationalrat und der Ständerat haben jedes Jahr eine neue Präsidentin oder einen neuen Präsidenten.",
+      bsp: [["Proporz", "Sitze nach Stimmenanteil"], ["Majorz", "die meisten Stimmen gewinnen"], ["kumulieren / panaschieren", "Namen doppelt / von anderen Listen"]],
+      aufg: [
+        { t: "paare", a: "Ordne den Begriff der Erklärung zu.", o: ["Proporzwahl", "Majorzwahl", "kumulieren", "panaschieren", "Fraktion"], i: [
+          ["Die Sitze werden nach dem Stimmenanteil der Parteien verteilt.", 0], ["Gewählt ist, wer am meisten Stimmen hat.", 1], ["Einen Namen zweimal auf den Wahlzettel schreiben.", 2],
+          ["Namen von verschiedenen Parteilisten auf den Wahlzettel schreiben.", 3], ["Parlamentsmitglieder mit ähnlicher Meinung schliessen sich zusammen.", 4]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wie wird der Nationalrat gewählt?", ["im Proporzverfahren", "im Majorzverfahren", "vom Bundesrat"], 0],
+          ["Wie wird der Ständerat in den meisten Kantonen gewählt?", ["im Majorzverfahren", "im Proporzverfahren", "vom Nationalrat"], 0],
+          ["Wie viele Mitglieder braucht eine Fraktion mindestens?", ["zwei", "fünf", "zwanzig"], 1],
+          ["Wie lange ist jemand Präsidentin oder Präsident des Nationalrats?", ["ein Jahr", "vier Jahre", "auf Lebenszeit"], 0],
+          ["Welches Wahlverfahren nützt auch kleineren Parteien?", ["Proporz", "Majorz", "beide gleich"], 0]
+        ] },
+        { t: "luecke", a: "Rechne.", i: [
+          ["National- und Ständerat zusammen haben {} Sitze.", "246"],
+          ["20 Kantone mit 2 Sitzen und 6 Kantone mit 1 Sitz ergeben {} Ständeratssitze.", "46"],
+          ["Für eine Mehrheit im Nationalrat braucht es mindestens {} Stimmen.", "101"]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-bundesrat", "polit", "8 Der Bundesrat", "Die Regierung der Schweiz: sieben Mitglieder, Departemente, Zauberformel und Kollegialitätsprinzip.", {
+    1: {
+      regel: "Der Bundesrat ist die Regierung der Schweiz (Exekutive auf Bundesebene). Er hat sieben Mitglieder mit gleich viel Macht.\n\nEr wird alle vier Jahre von der Vereinigten Bundesversammlung gewählt, nicht vom Volk.\n\nJedes Mitglied leitet ein Departement (in anderen Ländern: Ministerium). Die Exekutive macht keine neuen Gesetze, sondern setzt sie um.",
+      bsp: [["7", "Mitglieder"], ["4 Jahre", "Amtsdauer"], ["Departement", "Aufgabenbereich eines Mitglieds"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wie viele Mitglieder hat der Bundesrat?", ["fünf", "sieben", "neun"], 1],
+          ["Wer wählt den Bundesrat?", ["das Volk", "die Vereinigte Bundesversammlung", "die Kantone"], 1],
+          ["Für wie lange wird der Bundesrat gewählt?", ["ein Jahr", "vier Jahre", "auf Lebenszeit"], 1],
+          ["Zu welcher Gewalt gehört der Bundesrat?", ["Legislative", "Exekutive", "Judikative"], 1],
+          ["Wie heisst der Aufgabenbereich eines Bundesratsmitglieds?", ["Departement", "Kanton", "Fraktion"], 0],
+          ["Macht der Bundesrat neue Gesetze?", ["Nein, er setzt sie um und schreibt Entwürfe.", "Ja, ganz allein.", "Ja, zusammen mit dem Bundesgericht."], 0]
+        ] },
+        { t: "luecke", a: "Setze das richtige Wort oder die richtige Zahl ein.", i: [
+          ["Der Bundesrat hat {} Mitglieder.", ["7", "sieben"]],
+          ["Jedes Mitglied des Bundesrats leitet ein {}.", "Departement"],
+          ["Der Bundesrat ist die {} der Schweiz.", "Regierung"]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Im Bundesrat gibt es einen Präsidenten, der viel mehr Macht hat als die anderen.", 1],
+          ["Alle sieben Mitglieder haben gleich viel Macht.", 0],
+          ["Das Volk wählt den Bundesrat direkt.", 1],
+          ["Der Bundesrat arbeitet im Bundeshaus in Bern.", 0]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Die sieben Departemente:\n• EDA: Aussenpolitik\n• EDI: Gesundheit, Altersvorsorge, Kultur\n• EJPD: Justiz, Polizei, Migration\n• VBS: Armee, Bevölkerungsschutz, Sport\n• EFD: Finanzen, Steuern, Zoll\n• WBF: Wirtschaft, Bildung, Forschung\n• UVEK: Verkehr, Energie, Umwelt, Kommunikation\n\nZauberformel: SVP, SP und FDP haben je zwei Sitze, Die Mitte einen. Das ist kein Gesetz, sondern eine Abmachung.\n\nKollegialitätsprinzip: Der Bundesrat entscheidet gemeinsam, und alle vertreten nach aussen die Mehrheitsmeinung.",
+      bsp: [["Zauberformel", "2 SVP, 2 SP, 2 FDP, 1 Mitte"], ["Kollegialität", "gemeinsam entscheiden, gemeinsam vertreten"], ["UVEK", "Verkehr, Energie, Umwelt"]],
+      aufg: [
+        { t: "paare", a: "Welches Departement ist zuständig?", o: ["EDA", "EDI", "EJPD", "VBS", "EFD", "WBF", "UVEK"], i: [
+          ["Beziehungen zu anderen Ländern", 0], ["Gesundheit und AHV", 1], ["Asyl und Migration", 2], ["Armee und Sport", 3], ["Steuern und Bundesfinanzen", 4], ["Berufsbildung und Wirtschaft", 5], ["Bahn, Strassen und Energie", 6]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist die Zauberformel?", ["eine Abmachung, wie die Bundesratssitze auf die Parteien verteilt werden", "ein Gesetz über Steuern", "ein Zaubertrick im Bundeshaus"], 0],
+          ["Wie viele Sitze hat Die Mitte nach der Zauberformel?", ["einen", "zwei", "drei"], 0],
+          ["Was bedeutet das Kollegialitätsprinzip?", ["Alle vertreten nach aussen die gemeinsame Mehrheitsmeinung.", "Jeder sagt öffentlich seine eigene Meinung.", "Der Präsident entscheidet allein."], 0],
+          ["Worauf achtet man bei der Wahl des Bundesrats ausserdem?", ["dass die Sprachregionen vertreten sind", "dass alle aus Zürich kommen", "dass alle gleich alt sind"], 0],
+          ["Was passiert meistens mit Bundesratsmitgliedern, die wieder kandidieren?", ["Sie werden wiedergewählt.", "Sie werden abgewählt.", "Sie müssen eine Prüfung machen."], 0]
+        ] },
+        { t: "zuordnen", a: "Wie viele Bundesratssitze hat die Partei nach der Zauberformel?", o: ["2 Sitze", "1 Sitz", "kein Sitz"], i: [
+          ["SVP", 0], ["SP", 0], ["FDP", 0], ["Die Mitte", 1], ["Grüne", 2], ["GLP", 2]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Die Bundespräsidentin oder der Bundespräsident wird jedes Jahr neu aus dem Bundesrat gewählt. Sie oder er ist «Erste unter Gleichen» (primus inter pares): leitet die Sitzungen und vertritt die Schweiz im Ausland, hat aber nicht mehr Macht.\n\nDie Bundeskanzlerin oder der Bundeskanzler leitet die Bundeskanzlei, bereitet die Sitzungen vor und wird oft «achtes Mitglied» genannt, hat aber kein Stimmrecht.\n\nDie Wahl findet in der Wintersession im Dezember statt. Gewählt ist, wer das absolute Mehr erreicht (mehr als die Hälfte der gültigen Stimmen). Die Departemente verteilt der Bundesrat selbst.\n\nKonkordanz: Die grossen Parteien regieren gemeinsam. Die erste Zauberformel gab es 1959.",
+      bsp: [["primus inter pares", "Erste/r unter Gleichen"], ["Bundeskanzler/in", "«achtes Mitglied», ohne Stimmrecht"], ["Konkordanz", "grosse Parteien regieren gemeinsam"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wie lange ist jemand Bundespräsidentin oder Bundespräsident?", ["ein Jahr", "vier Jahre", "acht Jahre"], 0],
+          ["Was bedeutet «primus inter pares»?", ["Erster unter Gleichen", "Chef über alle", "der Jüngste im Bundesrat"], 0],
+          ["Wer verteilt die Departemente?", ["der Bundesrat selbst", "das Volk", "das Bundesgericht"], 0],
+          ["In welchem Monat wird der Bundesrat gewählt?", ["im Dezember", "im August", "im April"], 0],
+          ["Was braucht jemand für die Wahl in den Bundesrat?", ["das absolute Mehr der Stimmen der Bundesversammlung", "100 000 Unterschriften", "das Ständemehr"], 0],
+          ["Was bedeutet Konkordanz?", ["Die grossen Parteien regieren gemeinsam.", "Nur eine Partei regiert.", "Das Volk wählt die Regierung."], 0],
+          ["Seit wann gibt es eine Zauberformel?", ["1848", "1959", "2008"], 1]
+        ] },
+        { t: "paare", a: "Ordne zu.", o: ["Bundespräsident/in", "Bundeskanzler/in", "Vizepräsident/in", "Vereinigte Bundesversammlung"], i: [
+          ["leitet ein Jahr lang die Sitzungen und vertritt die Schweiz im Ausland", 0], ["leitet die Bundeskanzlei, ohne Stimmrecht im Bundesrat", 1], ["wird meist im nächsten Jahr Bundespräsident/in", 2], ["wählt alle Mitglieder des Bundesrats", 3]
+        ] },
+        { t: "luecke", a: "Rechne.", i: [
+          ["In der Vereinigten Bundesversammlung sitzen {} Personen.", "246"],
+          ["Wenn alle 246 eine gültige Stimme abgeben, braucht es für das absolute Mehr {} Stimmen.", "124"]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-gerichte", "polit", "9 Die Gerichte", "Die Judikative: Instanzen, das Bundesgericht und wie Richterinnen und Richter gewählt werden.", {
+    1: {
+      regel: "Die Judikative (Gerichte) urteilt bei Streitfällen, kontrolliert die Anwendung der Gesetze und schützt die Rechte der Menschen. Sie macht keine Gesetze.\n\nDas Bundesgericht ist das höchste Gericht der Schweiz. Sein Urteil ist endgültig. Der Hauptsitz ist in Lausanne.\n\nEine Instanz ist eine Behörde oder ein Gericht, das für eine Entscheidung zuständig ist.",
+      bsp: [["Judikative", "urteilt"], ["Bundesgericht", "höchstes Gericht, Lausanne"], ["Instanz", "zuständige Stelle"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Was ist das höchste Gericht der Schweiz?", ["das Bundesgericht", "das Bezirksgericht", "das Obergericht"], 0],
+          ["Wo ist der Hauptsitz des Bundesgerichts?", ["in Bern", "in Lausanne", "in Zürich"], 1],
+          ["Was macht die Judikative?", ["Sie urteilt bei Streitfällen.", "Sie macht Gesetze.", "Sie leitet die Armee."], 0],
+          ["Kann man ein Urteil des Bundesgerichts in der Schweiz weiterziehen?", ["Nein, es ist endgültig.", "Ja, an das Bezirksgericht.", "Ja, an den Bundesrat."], 0],
+          ["Was ist eine Instanz?", ["eine Behörde oder ein Gericht, das zuständig ist", "eine Partei", "ein Gesetz"], 0]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Die Judikative macht Gesetze.", 1], ["Gerichte schützen die Rechte der Bürgerinnen und Bürger.", 0], ["Das Bundesgericht steht in Lausanne.", 0], ["Gerichte kontrollieren, ob Gesetze richtig angewendet werden.", 0]
+        ] },
+        { t: "reihe", a: "Ordne die Gerichte von unten nach oben (Kanton Zürich).", i: [
+          ["Gerichte von unten nach oben", ["Bezirksgericht", "Obergericht", "Bundesgericht"]]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Stufen der Gerichte: Friedensrichter und Bezirksgericht → Kantonsgericht oder Obergericht → Bundesgericht. Man kann keine Stufe überspringen.\n\nDas Bundesgericht hat Standorte in Lausanne (Hauptsitz) und Luzern. Weitere Gerichte des Bundes sind in Bellinzona (Bundesstrafgericht) und St. Gallen (Bundesverwaltungsgericht).\n\nDie Bundesrichterinnen und Bundesrichter werden von der Vereinigten Bundesversammlung für sechs Jahre gewählt und dürfen bis 68 arbeiten.",
+      bsp: [["Friedensrichter", "versucht zuerst eine Einigung"], ["6 Jahre", "Amtsdauer der Bundesrichter"], ["68", "Altersgrenze"]],
+      aufg: [
+        { t: "reihe", a: "Bringe die Gerichte in die richtige Reihenfolge, von unten nach oben.", i: [
+          ["Instanzen", ["Friedensrichter", "Bezirksgericht", "Obergericht / Kantonsgericht", "Bundesgericht"]]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wer wählt die Bundesrichterinnen und Bundesrichter?", ["die Vereinigte Bundesversammlung", "das Volk", "der Bundesrat"], 0],
+          ["Für wie viele Jahre werden Bundesrichter gewählt?", ["vier", "sechs", "zwölf"], 1],
+          ["Bis zu welchem Alter dürfen Bundesrichter arbeiten?", ["65", "68", "75"], 1],
+          ["Darf man vom Bezirksgericht direkt ans Bundesgericht gehen?", ["Nein, man kann keine Stufe überspringen.", "Ja, immer.", "Nur bei Verkehrsunfällen."], 0],
+          ["Wo ist das Bundesstrafgericht?", ["in Bellinzona", "in Basel", "in Chur"], 0],
+          ["Was versucht der Friedensrichter?", ["eine Einigung ohne Gerichtsverfahren", "eine Gefängnisstrafe", "ein neues Gesetz"], 0]
+        ] },
+        { t: "luecke", a: "Setze die richtige Zahl oder den richtigen Ort ein.", i: [
+          ["Bundesrichter werden für {} Jahre gewählt.", ["6", "sechs"]],
+          ["Bundesrichter dürfen bis {} arbeiten.", "68"],
+          ["Der Hauptsitz des Bundesgerichts ist in {}.", "Lausanne"]
+        ] }
+      ]
+    },
+    3: {
+      regel: "Es gibt verschiedene Rechtsgebiete:\n• Zivilrecht: Streit zwischen Privatpersonen, z. B. Miete, Erbschaft, Scheidung, Arbeitsvertrag.\n• Strafrecht: Der Staat verfolgt Straftaten, z. B. Diebstahl, Körperverletzung.\n• Öffentliches Recht: Streit mit dem Staat, z. B. Baubewilligung, Steuern.\n\nDas Jugendstrafrecht gilt für Jugendliche von 10 bis 18 Jahren. Es will vor allem erziehen und schützen.\n\nWer glaubt, dass seine Menschenrechte verletzt wurden, kann nach dem Bundesgericht noch an den Europäischen Gerichtshof für Menschenrechte in Strassburg gelangen.",
+      bsp: [["Zivilrecht", "Privatpersonen streiten"], ["Strafrecht", "Straftaten"], ["Strassburg", "Gerichtshof für Menschenrechte"]],
+      aufg: [
+        { t: "zuordnen", a: "Welches Rechtsgebiet ist betroffen?", o: ["Zivilrecht", "Strafrecht", "Öffentliches Recht"], i: [
+          ["Ein Vermieter will die Kaution nicht zurückzahlen.", 0], ["Ein Jugendlicher stiehlt ein Velo.", 1], ["Die Gemeinde verweigert eine Baubewilligung.", 2], ["Zwei Geschwister streiten um ein Erbe.", 0],
+          ["Jemand fährt mit 100 km/h durch ein Dorf.", 1], ["Eine Lernende bekommt ihren Lohn nicht.", 0], ["Ein Mann ist mit seiner Steuerrechnung nicht einverstanden.", 2], ["Bei einer Schlägerei wird jemand verletzt.", 1]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Für welches Alter gilt das Jugendstrafrecht?", ["10 bis 18 Jahre", "14 bis 25 Jahre", "6 bis 16 Jahre"], 0],
+          ["Was ist das Ziel des Jugendstrafrechts?", ["vor allem erziehen und schützen", "möglichst lange Gefängnisstrafen", "hohe Bussen"], 0],
+          ["Wo ist der Europäische Gerichtshof für Menschenrechte?", ["in Strassburg", "in Lausanne", "in Brüssel"], 0],
+          ["Gehört der Europäische Gerichtshof für Menschenrechte zur EU?", ["Nein, zum Europarat.", "Ja.", "Er gehört zur UNO."], 0],
+          ["Warum ist es wichtig, dass Gerichte unabhängig sind?", ["Damit sie nicht von der Regierung beeinflusst werden.", "Damit sie Gesetze machen können.", "Damit sie weniger arbeiten müssen."], 0]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Die Zahl der Fälle am Bundesgericht ist in den letzten Jahren gestiegen.", 0],
+          ["Beim Strafrecht klagt meist der Staat, vertreten durch die Staatsanwaltschaft.", 0],
+          ["Ein 8-jähriges Kind kann nach dem Jugendstrafrecht bestraft werden.", 1],
+          ["Richterinnen und Richter gehören in der Schweiz oft einer Partei an.", 0]
+        ] }
+      ]
+    }
+  });
+
+  U("pb-eu", "polit", "10 Die Schweiz und die EU", "Was die Europäische Union ist und wie die Schweiz mit ihr zusammenarbeitet.", {
+    1: {
+      regel: "Die Europäische Union (EU) ist ein Zusammenschluss von 27 Ländern mit rund 450 Millionen Menschen. Ziele: Frieden, Stabilität und Wohlstand.\n\nDie Schweiz ist kein Mitglied der EU. Die EU ist aber ihr wichtigster Handelspartner.\n\nDie Schweiz und die EU haben viele Verträge abgeschlossen, die Bilateralen Verträge.",
+      bsp: [["27", "Mitgliedsländer"], ["Schweiz", "kein Mitglied"], ["Bilaterale", "Verträge Schweiz–EU"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wie viele Länder sind in der EU?", ["12", "27", "50"], 1],
+          ["Ist die Schweiz Mitglied der EU?", ["ja", "nein", "nur Zürich"], 1],
+          ["Was sind Ziele der EU?", ["Frieden, Stabilität und Wohlstand", "eine gemeinsame Armee für die ganze Welt", "gleiche Steuern für alle Menschen"], 0],
+          ["Wer ist der wichtigste Handelspartner der Schweiz?", ["die EU", "Japan", "Australien"], 0],
+          ["Wie heissen die Verträge zwischen der Schweiz und der EU?", ["Bilaterale Verträge", "Zauberformel", "Landsgemeinde"], 0],
+          ["Wie viele Menschen leben ungefähr in der EU?", ["45 Millionen", "450 Millionen", "4,5 Milliarden"], 1]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Wer von der Schweiz nach Deutschland reist, muss an der Grenze immer den Pass zeigen.", 1],
+          ["Viele EU-Länder bezahlen mit dem Euro.", 0],
+          ["Die Schweiz bezahlt mit dem Euro.", 1],
+          ["Die EU hat ein eigenes Parlament.", 0]
+        ] }
+      ]
+    },
+    2: {
+      regel: "Die EU wurde 1993 gegründet. Vorläufer war die Montanunion (1951), die den Handel mit Kohle und Stahl vereinfachte. Die EU hat den Euro und ein Parlament.\n\nWichtige Verträge der Schweiz mit der EU: Freihandelsabkommen (1972), Bilaterale I (1999), Bilaterale II (2004).\n\nDie Personenfreizügigkeit erlaubt Schweizerinnen und Schweizern, unkompliziert in der EU zu leben und zu arbeiten, und umgekehrt. Dank Schengen muss man an der Grenze meist keinen Pass zeigen.",
+      bsp: [["1951", "Montanunion"], ["1993", "Gründung der EU"], ["1999 / 2004", "Bilaterale I / II"]],
+      aufg: [
+        { t: "reihe", a: "Bringe die Ereignisse in die richtige Reihenfolge.", i: [
+          ["Von alt nach neu", ["Montanunion (1951)", "Freihandelsabkommen Schweiz–EU (1972)", "Gründung der EU (1993)", "Bilaterale I (1999)", "Bilaterale II (2004)"]]
+        ] },
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wann wurde die EU gegründet?", ["1951", "1993", "2004"], 1],
+          ["Was vereinfachte die Montanunion?", ["den Handel mit Kohle und Stahl", "den Handel mit Käse", "das Reisen mit dem Zug"], 0],
+          ["Was erlaubt die Personenfreizügigkeit?", ["unkompliziert in der EU zu leben und zu arbeiten", "gratis Zug zu fahren", "in der EU abzustimmen"], 0],
+          ["Warum muss man an der Grenze meist keinen Pass zeigen?", ["wegen des Schengen-Abkommens", "weil die Schweiz in der EU ist", "weil es keine Grenzen gibt"], 0],
+          ["Wann wurden die Bilateralen I unterzeichnet?", ["1972", "1999", "2021"], 1]
+        ] },
+        { t: "luecke", a: "Setze die richtige Jahreszahl ein.", i: [
+          ["Die EU wurde {} gegründet.", "1993"],
+          ["Die Bilateralen II wurden {} unterzeichnet.", "2004"],
+          ["Das Freihandelsabkommen mit der EU stammt aus dem Jahr {}.", "1972"]
+        ] }
+      ]
+    },
+    3: {
+      regel: "1992 sagte das Schweizer Volk knapp Nein zum Europäischen Wirtschaftsraum (EWR). Seither geht die Schweiz den «bilateralen Weg»: einzelne Verträge statt EU-Beitritt.\n\n2021 brach der Bundesrat die Verhandlungen über ein Rahmenabkommen ab. Danach verhandelte die Schweiz ein neues Vertragspaket (Bilaterale III). Es wurde im März 2026 unterzeichnet und wird nun im Parlament beraten. Kommt ein Referendum zustande, stimmt das Volk ab.\n\nEin EU-Beitritt hat in der Schweiz zurzeit keine Mehrheit. Die Schweiz ist aber Mitglied der EFTA, zusammen mit Norwegen, Island und Liechtenstein.",
+      bsp: [["1992", "Nein zum EWR"], ["2021", "Rahmenabkommen abgebrochen"], ["Bilaterale III", "neues Paket, 2026 im Parlament"]],
+      aufg: [
+        { t: "wahl", a: "Wähle die richtige Antwort.", i: [
+          ["Wozu sagte das Volk 1992 Nein?", ["zum Europäischen Wirtschaftsraum (EWR)", "zum Frauenstimmrecht", "zur UNO"], 0],
+          ["Was bedeutet der «bilaterale Weg»?", ["Einzelne Verträge mit der EU statt Beitritt", "Die Schweiz tritt der EU bei", "Die Schweiz bricht alle Kontakte ab"], 0],
+          ["Was passierte 2021?", ["Der Bundesrat brach die Verhandlungen über ein Rahmenabkommen ab.", "Die Schweiz trat der EU bei.", "Die EU wurde gegründet."], 0],
+          ["Wie heisst das neue Vertragspaket zwischen der Schweiz und der EU?", ["Bilaterale III", "Montanunion", "Zauberformel"], 0],
+          ["Mit welchen Ländern ist die Schweiz in der EFTA?", ["Norwegen, Island, Liechtenstein", "Deutschland, Frankreich, Italien", "USA, Kanada, Mexiko"], 0],
+          ["Welches Land ist 2020 aus der EU ausgetreten?", ["Grossbritannien", "Spanien", "Polen"], 0]
+        ] },
+        { t: "zuordnen", a: "Ist das eher ein Argument für oder gegen enge Verträge mit der EU?", o: ["dafür", "dagegen"], i: [
+          ["Schweizer Firmen können einfacher in die EU verkaufen.", 0], ["Die Schweiz muss EU-Regeln übernehmen.", 1], ["Forschende können an EU-Programmen teilnehmen.", 0],
+          ["Die Schweiz verliert einen Teil ihrer Unabhängigkeit.", 1], ["Fachkräfte aus der EU können in der Schweiz arbeiten.", 0], ["Es kommen mehr Menschen in die Schweiz.", 1]
+        ] },
+        { t: "zuordnen", a: "Stimmt die Aussage?", o: ["richtig", "falsch"], i: [
+          ["Ein EU-Beitritt hat in der Schweiz zurzeit eine politische Mehrheit.", 1],
+          ["Die EU vertritt die Interessen ihrer Mitglieder auch gegenüber anderen Ländern.", 0],
+          ["Über ein neues Vertragspaket mit der EU kann das Volk mit einem Referendum abstimmen.", 0],
+          ["Die Schweiz ist Mitglied der EFTA.", 0]
         ] }
       ]
     }

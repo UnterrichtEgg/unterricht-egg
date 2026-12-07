@@ -412,7 +412,7 @@ const KOMP_MATHE = [
 ];
 const THEMEN_RZG = [
   { key: "expansion", name: "Europäische Expansion", kurz: "10 Kapitel zum Themenheft «Zeit•», im Grundniveau und erweitert, mit Seekarte, Spiel und Karteikarten." },
-  { key: "politik", name: "Politische Bildung", kurz: "Zum Heft «So regiert sich die Schweiz»: Polit-Reise, Themenkarte-Expedition und Karteikarten.", stat: "2 Spiele · Karteikarten" }
+  { key: "politik", name: "Politische Bildung", kurz: "Zum Heft «So regiert sich die Schweiz»: 10 Übungen zu allen Kapiteln in drei Niveaus, dazu Polit-Reise, Themenkarte-Expedition und Karteikarten.", stat: "10 Übungen · 2 Spiele · Karteikarten" }
 ];
 const THEMEN_BV = [
   { key: "logistik", name: "Logistiker/in EFZ", kurz: "Waren annehmen, lagern, kommissionieren und ausliefern: 11 Stationen nach Bildungsplan und Schullehrplan und die Lernwelt «Schicht im Lager» mit allen Aufträgen und Karteikarten." },
@@ -2625,7 +2625,7 @@ function renderFach(k, komp) {
     : komp === "zv" || komp === "fr" || komp === "gfdz" ? "Wähle ein Thema und ein Niveau: ★ einfach, ★★ mittel, ★★★ schwierig. Lies zuerst das Merkwissen, dann löse die Aufgaben. Unten kannst du die Aufgaben als Arbeitsblatt ausdrucken. Mit «Abgeben» werden deine Antworten für deine Lehrperson gespeichert."
     : komp === "sprache" ? "Wähle eine Übung und ein Niveau: ★ einfach, ★★ mittel, ★★★ schwierig. Lies zuerst die Regel, dann löse die Aufgaben. Mit «Abgeben» werden deine Antworten für deine Lehrperson gespeichert."
     : komp === "logistik" || komp === "fage" ? "Du brauchst keine Vorkenntnisse. Lies zuerst den Lerntext, dann löse die Aufgaben. Wähle ein Niveau: ★ einfach, ★★ mittel, ★★★ schwierig. Starte mit dem Grundlagen-Check oder mit Station 1. Mit «Abgeben» werden deine Antworten für deine Lehrperson gespeichert."
-    : komp === "politik" ? "Wiederhole die Inhalte des Hefts mit den Spielen und den Karteikarten. Wenn du ein Spiel bis zum Ende spielst, wird dein Ergebnis für deine Lehrperson gespeichert."
+    : komp === "politik" ? "Zu jedem Kapitel des Hefts gibt es eine Übung mit drei Niveaus: ★ einfach, ★★ mittel, ★★★ schwierig. Lies zuerst den Merktext, dann löse die Aufgaben. Dazu gibt es Spiele und Karteikarten. Mit «Abgeben» werden deine Antworten für deine Lehrperson gespeichert."
     : "Wähle eine Aufgabe. Mit «Abgeben» werden deine Antworten für deine Lehrperson gespeichert.";
   app.innerHTML = topbar() + back + `
     <header class="top">
@@ -3188,6 +3188,8 @@ function spPdf(u, filled, loes) {
 
 // ---------------------------------------------------------------- Mischarbeitsblatt (zufällig aus mehreren Übungen)
 const mixUnits = rubs => UNITS.filter(u => u.typ === "sprache" && u.aufg && rubs.some(r => r.key === u.r));
+// Übungsreihen wie «Präteritum 1 … 8» zusammen wählbar machen
+const mixReihe = u => { const m = /^(.+?)\s+\d+\s*:/.exec(u.titel); return m ? m[1] : null; };
 function mixPanel(rubs) {
   const us = mixUnits(rubs); if (us.length < 1) return "";
   const m = S.mix || {};
@@ -3198,7 +3200,7 @@ function mixPanel(rubs) {
     <p class="hint">Erstellt ein Arbeitsblatt mit zufällig gemischten Aufgaben aus den Übungen eines Themas. Bei jedem Klick entsteht ein neues Blatt.${S.isTeacher ? " Das Lösungsblatt passt immer zum zuletzt erstellten Blatt (gleiche Blattnummer)." : ""}</p>
     <div class="toolbar dset mixset">
       <label>Thema <select id="mixquelle">${opt("alle", "Alle Themen auf dieser Seite", quelle === "alle")}
-        ${[...new Set(us.map(u => u.r))].map(rk => { const rb = rubs.find(r => r.key === rk); return `<optgroup label="${esc(rb.name)}">${opt("r:" + rk, "Ganzes Thema: " + rb.name, quelle === "r:" + rk)}${us.filter(u => u.r === rk).map(u => opt("u:" + u.id, u.titel, quelle === "u:" + u.id)).join("")}</optgroup>`; }).join("")}</select></label>
+        ${[...new Set(us.map(u => u.r))].map(rk => { const rb = rubs.find(r => r.key === rk); const reihen = [...new Set(us.filter(u => u.r === rk).map(mixReihe).filter(Boolean))].filter(p => us.filter(u => mixReihe(u) === p).length > 1); return `<optgroup label="${esc(rb.name)}">${opt("r:" + rk, "Ganzes Thema: " + rb.name, quelle === "r:" + rk)}${reihen.map(p => opt("p:" + p, "Alle Übungen «" + p + "» zusammen", quelle === "p:" + p)).join("")}${us.filter(u => u.r === rk).map(u => opt("u:" + u.id, u.titel, quelle === "u:" + u.id)).join("")}</optgroup>`; }).join("")}</select></label>
       <label>Niveau <select id="mixstufe">${[[0, "Gemischt"], [1, "★ einfach"], [2, "★★ mittel"], [3, "★★★ schwierig"]].map(([k, t]) => opt(k, t, (m.stufe || 0) === k)).join("")}</select></label>
       <label>Anzahl Aufgaben <select id="mixanzahl">${[10, 15, 20, 25, 30, 40].map(n => opt(n, n, (m.anzahl || 20) === n)).join("")}</select></label>
     </div>
@@ -3225,6 +3227,7 @@ function mixBlatt(rubs, quelle, stufe, anzahl) {
   let us = mixUnits(rubs);
   if (quelle.startsWith("r:")) us = us.filter(u => u.r === quelle.slice(2));
   if (quelle.startsWith("u:")) us = us.filter(u => u.id === quelle.slice(2));
+  if (quelle.startsWith("p:")) us = us.filter(u => mixReihe(u) === quelle.slice(2));
   if (!us.length) return null;
   // alle Aufgabenblöcke (pro Übung und Niveau) sammeln; offene Schreibaufgaben weglassen
   const bloecke = [];
@@ -3254,7 +3257,7 @@ function mixBlatt(rubs, quelle, stufe, anzahl) {
     quelle: x.u.titel + (hatStufen(x.u) ? " (" + STUFE_NAMEN[x.st] + ")" : "")
   }));
   const total = aufg.reduce((s, b) => s + b.i.length, 0);
-  const quellName = quelle === "alle" ? "Gemischte Themen" : quelle.startsWith("r:") ? (rubs.find(r => r.key === quelle.slice(2)) || {}).name : us[0].titel;
+  const quellName = quelle === "alle" ? "Gemischte Themen" : quelle.startsWith("p:") ? quelle.slice(2) : quelle.startsWith("r:") ? (rubs.find(r => r.key === quelle.slice(2)) || {}).name : us[0].titel;
   const nivName = stufe ? "Niveau " + stufe + ": " + STUFE_NAMEN[stufe] : "Niveaus gemischt";
   const nr = Math.random().toString(36).slice(2, 6).toUpperCase();
   return {
@@ -3262,7 +3265,7 @@ function mixBlatt(rubs, quelle, stufe, anzahl) {
     kopf: ["Unterricht Egg", fachName(fachVon(us[0].r)), "Mischarbeitsblatt"].join("  ·  "),
     regel: "", bsp: [], aufg, stufe: stufe || 1,
     datei: "Mischblatt_" + String(quellName).replace(/[^\wäöüÄÖÜ-]+/g, "_").slice(0, 40) + "_" + nr,
-    info: `Zuletzt erstellt: Blatt ${nr} · ${total} Aufgaben aus ${new Set(gew.map(x => x.u.id)).size} Übungen · ${nivName}.`
+    info: `Zuletzt erstellt: Blatt ${nr} · ${total} Aufgaben aus ${new Set(gew.map(x => x.u.id)).size} ${new Set(gew.map(x => x.u.id)).size === 1 ? "Übung" : "Übungen"} · ${nivName}.${total < anzahl ? ` Für diese Auswahl gibt es nur ${total} passende Aufgaben.` : ""}`
   };
 }
 
