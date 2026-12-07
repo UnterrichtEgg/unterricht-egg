@@ -233,7 +233,7 @@
     if (D.kanal) { try { sb.removeChannel(D.kanal); } catch (e) {} D.online = {}; }
     D.ich = { email: S.email, name: S.isTeacher ? "Lehrperson" : S.member.name || S.email.split("@")[0] };
     const ch = sb.channel(key, { config: { presence: { key: S.email }, broadcast: { self: false } } });
-    ch.on("presence", { event: "sync" }, () => { D.online = ch.presenceState(); if (istLobby()) zeichneLobby(); if (D.spiel) presenzPruefen(); zeichneOnline(); })
+    ch.on("presence", { event: "sync" }, () => { D.online = ch.presenceState(); if (istLobby()) zeichneLobby(); if (D.spiel) presenzPruefen(); zeichneOnline(); offeneMelden(); })
       .on("broadcast", { event: "d" }, ({ payload }) => aufDuell(payload))
       .subscribe(st => { if (st === "SUBSCRIBED") status(); });
     D.kanal = ch; D.kanalKey = key;
@@ -280,6 +280,8 @@
     const me = D.ich.email;
     if (p.typ === "offen" && p.host !== me) {
       if (D.spiel || D.meine || D.dabei) return;
+      if (document.getElementById("dt-offen-" + p.id) || (D.gezeigt = D.gezeigt || new Set()).has(p.id)) return;
+      D.gezeigt.add(p.id); (D.gemeldet = D.gemeldet || new Set()).add(p.id);
       const el = toast(`<strong>⚔️ ${esc(p.hostName)}</strong> hat ein Klassenduell eröffnet.<br><span class="hint">${info(p)}</span>
         <div class="row"><button class="btn" data-ja>Beitreten</button><button class="btn ghost" data-nein>Nein danke</button></div>`, "offen-" + p.id);
       el.querySelector("[data-ja]").onclick = () => { weg("offen-" + p.id); beitreten({ id: p.id, host: p.host, hostName: p.hostName, thema: p.thema, anzahl: p.anzahl, stufe: p.stufe }); };
@@ -298,6 +300,16 @@
     const m = s.mit[p.von];
     if (p.typ === "stand") { m.nr = p.nr; m.richtig = p.richtig; m.zeit = p.zeit || 0; m.antworten = p.antworten || []; m.fertig = p.fertig; zeichneStand(); if (s.fertig) ende(); }
     if (p.typ === "abbruch") { m.weg = true; m.fertig = true; zeichneStand(); if (s.fertig) ende(); }
+  }
+  // Wer neu online kommt, bekommt offene Sessions einmal als Einladung angezeigt
+  D.gemeldet = D.gemeldet || new Set();
+  function offeneMelden() {
+    if (!D.ich || D.spiel || D.meine || D.dabei) return;
+    sessions().forEach(x => {
+      if (x.host === D.ich.email || D.gemeldet.has(x.id) || x.leute.length >= MAX) return;
+      D.gemeldet.add(x.id);
+      aufDuell({ typ: "offen", id: x.id, host: x.host, hostName: x.hostName, thema: x.thema, anzahl: x.anzahl, stufe: x.stufe });
+    });
   }
   function eroeffnen() {
     const wert = (id, def) => { const el = document.getElementById(id); return el ? el.value : def; };
@@ -427,7 +439,7 @@
     if (D.meine) {
       const leute = meine ? meine.leute : [{ name: D.ich.name, status: "host" }];
       html = `<section class="block"><h2>Deine Session ist offen</h2><p class="lead">${info(D.meine)}</p>
-        <p class="hint">Alle aus deiner Klasse sehen die Session und können beitreten (bis ${MAX} Personen). Starte, wenn alle da sind.</p>
+        <p class="hint">${S.isTeacher ? `Alle SuS der Klasse, die online sind, erhalten eine Einladung, auch wer erst später die Seite öffnet (bis ${MAX} Personen). Starten Sie, wenn alle da sind.` : `Alle aus deiner Klasse sehen die Session und können beitreten (bis ${MAX} Personen). Starte, wenn alle da sind.`}</p>
         ${liste(leute)}<p><strong>${leute.length}</strong> ${leute.length === 1 ? "Person" : "Personen"} dabei${leute.length >= MAX ? " (voll)" : ""}</p>
         <div class="row"><button class="btn" id="dstart">${leute.length === 1 ? "Allein starten (Übungsrunde)" : `Starten mit ${Math.min(leute.length, MAX)} Personen`}</button><button class="btn ghost" id="dzu">Session schliessen</button></div></section>`;
     } else if (D.dabei) {
@@ -481,6 +493,10 @@
     zeichneOnline();
   }
   window.renderDuell = function () {
+    if (S.isTeacher && !(S.gruppen || []).length && typeof loadTeacherData === "function" && !D.ladeKlassen) {
+      D.ladeKlassen = true;
+      loadTeacherData().then(() => { D.ladeKlassen = false; if (location.hash === "#duell") window.renderDuell(); }).catch(() => { D.ladeKlassen = false; });
+    }
     if (S.isTeacher && !S.dGruppe && (S.gruppen || []).length === 1) S.dGruppe = S.gruppen[0].id;
     verbinden(); zeichne();
   };
