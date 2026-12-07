@@ -265,14 +265,15 @@
   }
   function sessions() {
     const ps = personen();
+    const me = D.ich && D.ich.email;
     return ps.filter(p => p.status === "host" && p.session).map(h => ({
-      id: h.session, host: h.email, hostName: h.name, thema: h.thema, anzahl: h.anzahl, stufe: h.stufe,
+      id: h.session, host: h.email, hostName: h.name, thema: h.thema, anzahl: h.anzahl, stufe: h.stufe, privat: !!h.privat, eingeladen: h.eingeladen || [],
       leute: [h, ...ps.filter(p => p.status === "dabei" && p.session === h.session)]
-    }));
+    })).filter(x => !x.privat || x.host === me || x.eingeladen.includes(me) || (D.dabei && D.dabei.id === x.id));
   }
   function status() {
     if (!D.kanal || !D.ich) return;
-    const st = D.spiel ? { status: "spielt" } : D.meine ? { status: "host", session: D.meine.id, thema: D.meine.thema, anzahl: D.meine.anzahl, stufe: D.meine.stufe } : D.dabei ? { status: "dabei", session: D.dabei.id } : { status: "frei" };
+    const st = D.spiel ? { status: "spielt" } : D.meine ? { status: "host", session: D.meine.id, thema: D.meine.thema, anzahl: D.meine.anzahl, stufe: D.meine.stufe, privat: !!D.meine.privat, eingeladen: D.meine.eingeladen || [] } : D.dabei ? { status: "dabei", session: D.dabei.id } : { status: "frei" };
     D.kanal.track({ name: D.ich.name, seit: Date.now(), ...st }).catch(() => {});
   }
   function aufDuell(p) {
@@ -287,6 +288,23 @@
       el.querySelector("[data-ja]").onclick = () => { weg("offen-" + p.id); beitreten({ id: p.id, host: p.host, hostName: p.hostName, thema: p.thema, anzahl: p.anzahl, stufe: p.stufe }); };
       el.querySelector("[data-nein]").onclick = () => weg("offen-" + p.id);
       setTimeout(() => weg("offen-" + p.id), 60000);
+      return;
+    }
+    if (p.typ === "einladung" && p.an === me) {
+      (D.gemeldet = D.gemeldet || new Set()).add(p.id); (D.gezeigt = D.gezeigt || new Set()).add(p.id);
+      if (D.spiel && D.spiel.gespeichert) D.spiel = null;
+      if (D.spiel || D.meine || D.dabei) { senden("d", { typ: "absage", id: p.id, von: me, vonName: D.ich.name, an: p.host, grund: "ist gerade in einem anderen Duell" }); return; }
+      const el = toast(`<strong>⚔️ ${esc(p.hostName)}</strong> lädt dich zu einem Duell ein.<br><span class="hint">${info(p)}</span>
+        <div class="row"><button class="btn" data-ja>Annehmen</button><button class="btn ghost" data-nein>Ablehnen</button></div>`, "offen-" + p.id);
+      el.querySelector("[data-ja]").onclick = () => { weg("offen-" + p.id); beitreten({ id: p.id, host: p.host, hostName: p.hostName, thema: p.thema, anzahl: p.anzahl, stufe: p.stufe }); };
+      el.querySelector("[data-nein]").onclick = () => { weg("offen-" + p.id); senden("d", { typ: "absage", id: p.id, von: me, vonName: D.ich.name, an: p.host }); };
+      setTimeout(() => weg("offen-" + p.id), 90000);
+      return;
+    }
+    if (p.typ === "absage" && p.an === me && D.meine && D.meine.id === p.id) {
+      D.meine.eingeladen = (D.meine.eingeladen || []).filter(e => e !== p.von); status();
+      meldung(`${esc(p.vonName || "Jemand")} hat die Einladung abgelehnt${p.grund ? " (" + esc(p.grund) + ")" : ""}.`);
+      if (istLobby()) zeichneLobby(); zeichneOnline();
       return;
     }
     if (p.typ === "zu") { weg("offen-" + p.id); if (D.dabei && D.dabei.id === p.id) { D.dabei = null; status(); meldung("Die Session wurde geschlossen."); if (location.hash === "#duell") zeichne(); } return; }
@@ -319,6 +337,28 @@
     status();
     senden("d", { typ: "offen", id: D.meine.id, host: D.ich.email, hostName: D.ich.name, thema, anzahl, stufe });
     zeichne();
+  }
+  function einladen(email, name) {
+    if (!D.ich || D.spiel || D.dabei) return;
+    if (!D.meine) {
+      const wert = (id, def) => { const el = document.getElementById(id); return el ? el.value : def; };
+      const thema = wert("dthema", S.dThema || "mix"), anzahl = +wert("danzahl", S.dAnzahl || ANZAHL), stufe = +wert("dstufe", S.dStufe || 0);
+      S.dThema = thema; S.dAnzahl = anzahl; S.dStufe = stufe;
+      D.meine = { id: Math.random().toString(36).slice(2, 10), thema, anzahl, stufe, privat: true, eingeladen: [] };
+    }
+    const m = D.meine; m.eingeladen = m.eingeladen || [];
+    if (!m.eingeladen.includes(email)) m.eingeladen.push(email);
+    status();
+    senden("d", { typ: "einladung", id: m.id, an: email, host: D.ich.email, hostName: D.ich.name, thema: m.thema, anzahl: m.anzahl, stufe: m.stufe });
+    meldung(`Einladung an ${esc(name)} geschickt.`);
+    if (location.hash === "#duell" && !D.spiel) zeichne(); else zeichneOnline();
+  }
+  function revanche(r) {
+    D.spiel = null; D.meine = null;
+    S.dThema = r.thema; S.dAnzahl = r.anzahl; S.dStufe = r.stufe;
+    const da = r.leute.filter(m => D.online[m.email]);
+    if (!da.length) { status(); zeichne(); meldung("Die anderen sind nicht mehr online."); return; }
+    da.forEach(m => einladen(m.email, m.name));
   }
   function schliessen() { if (!D.meine) return; senden("d", { typ: "zu", id: D.meine.id }); D.meine = null; status(); zeichne(); }
   function beitreten(se) {
@@ -414,9 +454,11 @@
       <table class="vtab"><tr><th>Platz</th><th></th><th>Richtig</th><th>Zeit total</th><th>Ø pro Frage</th></tr>
         ${rang.map((x, i) => `<tr${x.ich ? ' class="me"' : ""}><td>${i + 1}.</td><td>${x.ich ? "<strong>Du</strong>" : esc(x.name)}${x.weg ? " (weg)" : !x.fertig ? " (nicht fertig)" : ""}</td><td>${x.richtig} / ${n}</td><td>${zs(x.zeit)}</td><td>${zs(x.zeit / Math.max(1, x.nr))}</td></tr>`).join("")}</table>
       <p class="hint" id="dsave">Ergebnis wird gespeichert …</p>
-      <div class="row"><button class="btn" id="dnochmal">Zurück zur Übersicht</button></div></div>
+      <div class="row">${!solo && alle.some(x => !x.ich && !x.weg) ? `<button class="btn" id="drevanche">🔁 Revanche: nochmals mit ${alle.length === 2 ? esc(rang.find(x => !x.ich).name) : "denselben"}</button>` : ""}<button class="btn ghost" id="dnochmal">Zurück zur Übersicht</button></div></div>
       <section class="block"><h3>Auswertung Frage für Frage</h3><div class="hwrap"><table class="vtab dausw"><thead><tr><th>Nr.</th><th>Frage</th>${breit ? alle.map(x => `<th>${x.ich ? "Du" : esc(x.name)}</th>`).join("") : "<th>Du</th><th>Klasse richtig</th>"}</tr></thead><tbody>${zeilen}</tbody></table></div></section>`;
     document.getElementById("dnochmal").onclick = () => { D.spiel = null; status(); zeichne(); };
+    const rv = { thema: s.thema, anzahl: s.fragen.length, stufe: s.stufe || 0, leute: Object.values(s.mit).filter(m => !m.weg).map(m => ({ email: m.email, name: m.name })) };
+    const rb = document.getElementById("drevanche"); if (rb) rb.onclick = () => revanche(rv);
     const andere = Object.values(s.mit);
     if (S.isTeacher) { const sv = document.getElementById("dsave"); if (sv) sv.textContent = "Testrunde der Lehrperson, wird nicht gespeichert."; D.spiel = null; status(); return; }
     const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: "duell", punkte: s.richtig, total: n,
@@ -438,8 +480,10 @@
     let html;
     if (D.meine) {
       const leute = meine ? meine.leute : [{ name: D.ich.name, status: "host" }];
-      html = `<section class="block"><h2>Deine Session ist offen</h2><p class="lead">${info(D.meine)}</p>
-        <p class="hint">${S.isTeacher ? `Alle SuS der Klasse, die online sind, erhalten eine Einladung, auch wer erst später die Seite öffnet (bis ${MAX} Personen). Starten Sie, wenn alle da sind.` : `Alle aus deiner Klasse sehen die Session und können beitreten (bis ${MAX} Personen). Starte, wenn alle da sind.`}</p>
+      const wartet = (D.meine.eingeladen || []).filter(e => !leute.some(l => l.email === e)).map(e => { const p = personen().find(x => x.email === e); return p ? p.name || e : e; });
+      html = `<section class="block"><h2>${D.meine.privat ? "Dein Duell" : "Deine Session ist offen"}</h2><p class="lead">${info(D.meine)}</p>
+        ${D.meine.privat ? `<p class="hint">Nur eingeladene Personen sehen dieses Duell. Weitere Personen kannst du rechts in der Liste einladen.${wartet.length ? ` Eingeladen, noch nicht beigetreten: ${esc(wartet.join(", "))}.` : ""}</p>` : ""}
+        <p class="hint">${D.meine.privat ? "" : S.isTeacher ? `Alle SuS der Klasse, die online sind, erhalten eine Einladung, auch wer erst später die Seite öffnet (bis ${MAX} Personen). Starten Sie, wenn alle da sind.` : `Alle aus deiner Klasse sehen die Session und können beitreten (bis ${MAX} Personen). Starte, wenn alle da sind.`}</p>
         ${liste(leute)}<p><strong>${leute.length}</strong> ${leute.length === 1 ? "Person" : "Personen"} dabei${leute.length >= MAX ? " (voll)" : ""}</p>
         <div class="row"><button class="btn" id="dstart">${leute.length === 1 ? "Allein starten (Übungsrunde)" : `Starten mit ${Math.min(leute.length, MAX)} Personen`}</button><button class="btn ghost" id="dzu">Session schliessen</button></div></section>`;
     } else if (D.dabei) {
@@ -471,7 +515,13 @@
     const ps = personen().sort((a, b) => (a.email === S.email ? -1 : b.email === S.email ? 1 : String(a.name).localeCompare(String(b.name), "de")));
     const st = p => p.status === "spielt" ? ["spielt", "spielt gerade"] : p.status === "host" ? ["offen", "hat eine Session eröffnet"] : p.status === "dabei" ? ["offen", `in der Session von ${host[p.session] || "…"}`] : ["frei", "frei"];
     el.innerHTML = `<h3>Wer ist online? <span class="dzahl">${ps.length}</span></h3>
-      ${!D.kanal ? `<p class="hint">Verbindung wird aufgebaut …</p>` : ps.length ? `<ul>${ps.map(p => { const [k, t] = st(p); return `<li><span class="dot ${k}"></span><span><strong>${esc(p.name || p.email)}${p.email === S.email ? " (du)" : ""}</strong><br><span class="hint">${esc(t)}</span></span></li>`; }).join("")}</ul>` : `<p class="hint">Niemand online.</p>`}`;
+      ${!D.kanal ? `<p class="hint">Verbindung wird aufgebaut …</p>` : ps.length ? `<ul>${ps.map(p => { const [k, t] = st(p);
+        const kann = p.email !== S.email && !D.spiel && !D.dabei && (p.status === "frei" || !p.status);
+        const drin = D.meine && p.status === "dabei" && p.session === D.meine.id;
+        const schon = !drin && D.meine && (D.meine.eingeladen || []).includes(p.email);
+        const knopf = p.email === S.email || drin ? "" : schon ? `<button class="btn ghost dinv" disabled>eingeladen ✓</button>` : kann ? `<button class="btn ghost dinv" data-inv="${esc(p.email)}" data-name="${esc(p.name || p.email)}">Einladen</button>` : "";
+        return `<li><span class="dot ${k}"></span><span class="dwer"><strong>${esc(p.name || p.email)}${p.email === S.email ? " (du)" : ""}</strong><br><span class="hint">${esc(t)}</span></span>${knopf}</li>`; }).join("")}</ul>` : `<p class="hint">Niemand online.</p>`}`;
+    el.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => einladen(b.dataset.inv, b.dataset.name));
   }
   setInterval(zeichneOnline, 5000);
   function zeichne() {
@@ -521,6 +571,7 @@
   .donline h3 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
   .donline .dzahl { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: .85rem; }
   .donline ul { list-style: none; margin: 0; padding: 0; }
+  .donline .dwer { flex: 1; min-width: 0; } .donline .dinv { padding: 4px 10px; font-size: .82rem; align-self: center; white-space: nowrap; }
   .donline li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--line); font-size: .92rem; }
   .donline li:first-child { border-top: 0; }
   .donline .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; background: #1f9d55; }
