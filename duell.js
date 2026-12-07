@@ -529,7 +529,7 @@
     const s = D.spiel;
     const meine = (S.myResults || []).filter(e => e.unit_id === "duell");
     app.innerHTML = topbar() + `<a class="back" href="#">← Fächer</a>
-      <header class="top"><span class="eyebrow">Spiel · Echtzeit</span><h1>⚔️ Klassenduell</h1>
+      <header class="top dkopf"><span class="eyebrow">Spiel · Echtzeit</span><h1>⚔️ Klassenduell</h1>
         <p class="lead">Eröffne eine Session oder tritt einer offenen Session bei. 1 bis ${MAX} Personen beantworten gleichzeitig dieselben Fragen. Gewonnen hat, wer mehr richtig hat. Bei Gleichstand gewinnt, wer schneller war.</p></header>
       ${S.isTeacher ? `<div class="toolbar dset"><label>Klasse <select id="dgruppe"><option value="">– Klasse wählen –</option>${(S.gruppen || []).map(g => `<option value="${esc(g.id)}" ${S.dGruppe === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="ohne" ${S.dGruppe === "ohne" ? "selected" : ""}>SuS ohne Gruppe</option></select></label></div>
         <p class="hint">Als Lehrperson sehen Sie die offenen Sessions der gewählten Klasse und können selbst mitspielen oder eine Session eröffnen (Ihre Ergebnisse werden nicht gespeichert). In der Klasse erscheinen Sie als «Lehrperson».</p>` : ""}
@@ -582,7 +582,7 @@
   .dlivekopf { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .dlrow { display: grid; grid-template-columns: 28px minmax(80px, 1fr) minmax(60px, 2fr) auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; font-size: .92rem; }
   .dlrow.ich { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
-  .dlp { font-weight: 700; } .dln { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dlr { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .dlp { font-weight: 700; } .dln { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dlr { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .dlbar { height: 8px; border-radius: 5px; background: color-mix(in srgb, var(--line) 50%, transparent); overflow: hidden; } .dlbar span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
   .dlrow.ich .dlbar span { background: #1f9d55; }
   .dpl { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -597,6 +597,12 @@
   @media (max-width: 640px) { .dopts, .dscore { grid-template-columns: 1fr; } }
   .dopt { display: flex; align-items: center; gap: 10px; text-align: left; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font: inherit; font-size: 1.02rem; cursor: pointer; color: inherit; }
   .dopt:hover:not(:disabled) { border-color: var(--accent); }
+  /* gut lesbar: im Duell keine grauen Texte, auch nicht bei gesperrten Antwortknöpfen */
+  .dopt, .dopt:disabled { color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; }
+  .dq, .dq h2, .dq .hint, .dq .eyebrow, .dtoast, .dtoast .hint, .donline, .donline .hint, .dlive, .dlive .hint, .dlr, .dres, .dres .hint, #dlobby .hint, #dlobby .chip, .dset label, .dausw, .dausw .hint { color: var(--ink); }
+  .dq .hint, .dtoast .hint, .donline .hint, #dlobby .hint, .dausw .hint { font-weight: 500; }
+  .dq h2 { font-size: 1.35rem; }
+  .dkopf .lead, .dkopf .eyebrow, #dmeld { color: var(--ink); }
   .dopt.ok { border-color: #1f9d55; background: color-mix(in srgb, #1f9d55 15%, transparent); }
   .dopt.no { border-color: #d64545; background: color-mix(in srgb, #d64545 15%, transparent); }
   .dopt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
