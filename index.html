@@ -10,14 +10,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js"></script>
-<script src="themen2-hoeren.js"></script>
-<script src="themen2-lesen.js"></script>
-<script src="mathe.js"></script>
-<script src="sprache.js"></script>
-<script src="beruf-extra.js"></script>
-<script src="beruf.js"></script>
-<script src="mischen.js"></script>
+<script src="stufen.js?v=20261207b"></script>
+<script src="themen2-hoeren.js?v=20261207b"></script>
+<script src="themen2-lesen.js?v=20261207b"></script>
+<script src="mathe.js?v=20261207b"></script>
+<script src="sprache.js?v=20261207b"></script>
+<script src="beruf-extra.js?v=20261207b"></script>
+<script src="beruf.js?v=20261207b"></script>
+<script src="mischen.js?v=20261207b"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -2669,7 +2669,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261207b" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3919,6 +3919,6 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js"></script>
+<script src="duell.js?v=20261207b"></script>
 </body>
 </html>
