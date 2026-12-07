@@ -3025,45 +3025,163 @@ function spPdf(u, filled, loes) {
   if (!window.jspdf) { const sc = document.getElementById("score") || document.getElementById("mixinfo"); if (sc) sc.textContent = "Der PDF-Export konnte nicht geladen werden. Bitte Seite neu laden."; return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const M = 18, CW = 210 - 2 * M;
-  let y = 20;
+  const M = 18, CW = 210 - 2 * M, IN = 9, BOTTOM = 280;
   const sp = filled ? spRead(u) : null;
   const name = filled ? (S.member?.name || "") : "";
-  const need = h => { if (y + h > 280) { doc.addPage(); y = 20; } };
-  const text = (s, size = 11, style = "normal", indent = 0) => {
-    doc.setFont("helvetica", style); doc.setFontSize(size);
-    const lines = doc.splitTextToSize(pdfSafe(s), CW - indent), lh = size * 0.45;
-    need(lines.length * lh); doc.text(lines, M + indent, y); y += lines.length * lh + 1.5;
+  // Farben: Rubrikfarbe als Akzent, dazu eine helle Tönung
+  const hex = (() => { let c = ""; try { c = getComputedStyle(document.documentElement).getPropertyValue("--" + u.r).trim(); } catch (e) {} return /^#[0-9a-f]{6}$/i.test(c) ? c : "#2847c9"; })();
+  const RGB = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const HELL = RGB.map(v => Math.round(v + (255 - v) * 0.9));
+  const GRAU = [110, 116, 128], DUNKEL = [28, 32, 40], LINIE = [175, 180, 190];
+  const farbe = (c, art = "text") => art === "fill" ? doc.setFillColor(...c) : art === "draw" ? doc.setDrawColor(...c) : doc.setTextColor(...c);
+  const font = (size, style = "normal") => { doc.setFont("helvetica", style); doc.setFontSize(size); };
+  const lh = size => size * 0.42;
+  const zeilen = (s, size, style, w) => { font(size, style); return doc.splitTextToSize(pdfSafe(s), w); };
+  let y = 0;
+  const kopfZeile = () => {
+    farbe(RGB, "fill"); doc.rect(0, 0, 210, 6, "F");
+    font(8); farbe(GRAU); doc.text(pdfSafe(u.titel), M, 12);
+    y = 20;
   };
-  const linie = () => { need(9); y += 7; doc.setDrawColor(170); doc.line(M + 5, y, M + CW, y); y += 3; };
-  text(u.kopf || ["Unterricht Egg", fachName(fachVon(u.r)), kompName(kompVon(u.r)), rubrikName(u.r), KUERZEL[u.id]].filter((x, i, a) => a.indexOf(x) === i).join(" · "), 9);
-  text((loes ? "LÖSUNGEN · " : "") + u.titel + (u.niveauText ? "  (" + u.niveauText + ")" : "  (Niveau " + (u.stufe || 1) + " von 3: " + STUFE_NAMEN[u.stufe || 1] + ")"), 16, "bold");
-  text("Name: " + (name || "______________________________") + "      Datum: " + (filled ? new Date().toLocaleDateString("de-CH") : "______________"), 11);
-  y += 2;
-  if (u.regel) text(u.regelTitel || "Regel", 12, "bold");
-  String(u.regel || "").split("\n\n").filter(Boolean).forEach(p => text(p.replace(/^» /, ""), 10));
-  (u.bsp || []).forEach(w => text(w[0] + ": " + w[1], 10, "normal", 5));
-  y += 3;
+  const neueSeite = () => { doc.addPage(); kopfZeile(); };
+  const need = h => { if (y + h > BOTTOM) neueSeite(); };
+  const absatz = (s, size = 11, style = "normal", x = M, w = CW, c = DUNKEL, abstand = 1.2) => {
+    const l = zeilen(s, size, style, w); need(l.length * lh(size) * abstand); farbe(c);
+    l.forEach(z => { doc.text(z, x, y + lh(size)); y += lh(size) * abstand; });
+    return l.length;
+  };
+  // ---------- Titelbereich
+  farbe(RGB, "fill"); doc.rect(0, 0, 210, 34, "F");
+  font(9); farbe([255, 255, 255]);
+  const kopf = u.kopf || ["Unterricht Egg", fachName(fachVon(u.r)), kompName(kompVon(u.r)), rubrikName(u.r), KUERZEL[u.id]].filter((x, i, a) => x && a.indexOf(x) === i).join("  ·  ");
+  doc.text(pdfSafe(kopf), M, 11);
+  const tz = zeilen(u.titel, 19, "bold", CW - (loes ? 34 : 0));
+  font(19, "bold"); doc.text(tz.slice(0, 2), M, 20);
+  font(10); doc.text(pdfSafe(u.niveauText || "Niveau " + (u.stufe || 1) + " von 3: " + STUFE_NAMEN[u.stufe || 1]), M, tz.length > 1 ? 30.5 : 27.5);
+  if (loes) { farbe([255, 255, 255], "fill"); doc.roundedRect(210 - M - 30, 13, 30, 9, 2, 2, "F"); font(10, "bold"); farbe(RGB); doc.text("LÖSUNGEN", 210 - M - 15, 19, { align: "center" }); }
+  y = 44;
+  // Name / Klasse / Datum
+  font(10); farbe(GRAU);
+  const feld = (lab, x, w, wert) => { doc.text(lab, x, y); farbe(LINIE, "draw"); doc.setLineWidth(0.3); doc.line(x + doc.getTextWidth(lab) + 2, y + 0.8, x + w, y + 0.8); if (wert) { farbe(DUNKEL); doc.text(pdfSafe(wert), x + doc.getTextWidth(lab) + 3, y - 0.5); farbe(GRAU); } };
+  feld("Name", M, 82, name); feld("Klasse", M + 88, 40, ""); feld("Datum", M + 134, CW - 134, filled ? new Date().toLocaleDateString("de-CH") : "");
+  y += 9;
+  // ---------- Regel (falls vorhanden) in getönter Box
+  if (u.regel) {
+    const teile = String(u.regel).split("\n\n").map(p => p.replace(/^» /, ""));
+    const bsp = (u.bsp || []).map(w => w[0] + ": " + w[1]);
+    const w = CW - 10;
+    const h = 9 + teile.reduce((s, p) => s + zeilen(p, 10, "normal", w).length * lh(10) * 1.25 + 2, 0) + bsp.reduce((s, b) => s + zeilen(b, 10, "normal", w - 4).length * lh(10) * 1.25 + 0.5, 0) + 3;
+    need(h);
+    farbe(HELL, "fill"); doc.roundedRect(M, y, CW, h, 3, 3, "F"); farbe(RGB, "fill"); doc.rect(M, y, 1.6, h, "F");
+    const y0 = y; y += 3;
+    font(11, "bold"); farbe(RGB); doc.text(pdfSafe(u.regelTitel || "Das musst du wissen"), M + 6, y + 4); y += 7;
+    teile.forEach(p => { absatz(p, 10, "normal", M + 6, w, DUNKEL, 1.25); y += 2; });
+    bsp.forEach(b => absatz("•  " + b, 10, "normal", M + 8, w - 4, DUNKEL, 1.25));
+    y = y0 + h + 7;
+  } else y += 2;
+  // ---------- Hilfsfunktionen für Aufgaben
+  const LUECKE = "________________";
+  const schreiblinie = (n = 1, x = M + IN) => { for (let i = 0; i < n; i++) { need(10); y += 8.5; farbe(LINIE, "draw"); doc.setLineWidth(0.3); doc.line(x, y, M + CW, y); y += 1.5; } };
+  const kaestchen = (opts, x0 = M + IN) => {
+    font(10.5); let x = x0, zeile = 0;
+    const hoehe = () => { need(8); };
+    hoehe(); y += 2;
+    opts.forEach(o => {
+      const t = pdfSafe(o), w = doc.getTextWidth(t) + 12;
+      if (x + w > M + CW && x > x0) { x = x0; y += 7; zeile++; hoehe(); }
+      farbe([120, 126, 138], "draw"); doc.setLineWidth(0.35); doc.roundedRect(x, y + 0.6, 3.6, 3.6, 0.6, 0.6, "S");
+      farbe(DUNKEL); doc.text(t, x + 5.5, y + 3.9); x += w;
+    });
+    y += 7;
+  };
+  const loesung = t => { y += 0.5; absatz("Lösung: " + t, 10, "bold", M + IN, CW - IN, RGB); };
+  const antwort = t => { y += 0.5; absatz("Antwort: " + t, 10, "normal", M + IN, CW - IN, GRAU); };
+  const nummer = (n, h) => { need(h); font(11, "bold"); farbe(RGB); doc.text(n + ".", M + 1, y + lh(11)); };
+  const satz = (s, size = 11, abstand = 1.25) => absatz(s, size, "normal", M + IN, CW - IN, DUNKEL, abstand);
+  const schaetz = (s, extra) => zeilen(s, 11, "normal", CW - IN).length * lh(11) * 1.3 + extra;
   let n = 0;
   u.aufg.forEach((b, bi) => {
-    text(`Aufgabe ${bi + 1}: ${b.a || SP_ANL[b.t]}`, 12, "bold");
-    if (b.t === "zuordnen") text("Auswahl: " + b.o.join(" · "), 10, "normal", 5);
-    b.i.forEach((it, ii) => {
-      const v = filled ? sp[bi][ii] : null;
-      text(`${++n}. ${spFrage(b, it)}`, 11);
-      const pb = it.bild && PDF_BILDER[it.bild];
-      if (pb && pb.data) { const w = 54, hh = w * pb.h / pb.w; need(hh + 2); doc.addImage(pb.data, "PNG", M + 5, y - 2, w, hh); y += hh + 1; }
-      if (loes) text("Lösung: " + spRichtig(b, it), 10, "bold", 5);
-      else if (filled) text("Antwort: " + (spLeer(b, v) ? "–" : spGegeben(b, it, v)), 10, "normal", 5);
-      else if (b.t === "umformen" || b.t === "fehler" || b.t === "rechnen") linie();
-      else if (b.t === "offen") { linie(); linie(); }
-      else if (b.t === "mehrfach") text("Mehrere Antworten möglich.", 9, "normal", 5);
-      else if (b.t === "paare" && ii === b.i.length - 1) text("Erklärungen: " + b.o.join(" · "), 9, "normal", 5);
-      y += 1;
-    });
+    // Aufgabenkopf
+    need(26);
     y += 2;
+    farbe(RGB, "fill"); doc.circle(M + 3.5, y + 3.2, 3.5, "F");
+    font(10, "bold"); farbe([255, 255, 255]); doc.text(String(bi + 1), M + 3.5, y + 4.5, { align: "center" });
+    const kz = zeilen(b.a || SP_ANL[b.t], 12, "bold", CW - IN);
+    farbe(DUNKEL); kz.forEach((z, i) => doc.text(z, M + IN, y + 4.4 + i * lh(12) * 1.2));
+    y += 3 + kz.length * lh(12) * 1.2;
+    if (b.quelle) { font(8.5); farbe(GRAU); doc.text(pdfSafe("aus: " + b.quelle), M + IN, y + 3); y += 4; }
+    y += 3;
+    // Auswahl-Box bei zuordnen und paare
+    if ((b.t === "zuordnen" || b.t === "paare") && !loes) {
+      const t = b.o.map(o => pdfSafe(o)).join("     |     ");
+      const l = zeilen(t, 10, "normal", CW - IN - 8), h = l.length * lh(10) * 1.3 + 6;
+      need(h + 4); farbe(HELL, "fill"); doc.roundedRect(M + IN, y, CW - IN, h, 2, 2, "F");
+      farbe(DUNKEL); font(10); l.forEach((z, i) => doc.text(z, M + IN + 4, y + 4.5 + i * lh(10) * 1.3));
+      y += h + 4;
+    }
+    b.i.forEach((it, ii) => {
+      n++;
+      const v = filled ? sp[bi][ii] : null;
+      const pb = it.bild && PDF_BILDER[it.bild];
+      const bildH = pb && pb.data ? 54 * pb.h / pb.w + 3 : 0;
+      if (b.t === "wahl") {
+        const s = it.s.includes("{}") ? it.s.replace(/(\S)\{\}/, "$1 {}").replace("{}", LUECKE) : it.s;
+        nummer(n, schaetz(s, 12 + bildH));
+        if (bildH) { doc.addImage(pb.data, "PNG", M + IN, y + 1, 54, bildH - 3); y += bildH; }
+        satz(s);
+        if (!loes && !filled) kaestchen(it.o);
+      } else if (b.t === "mehrfach") {
+        nummer(n, schaetz(it.s, 14)); satz(it.s);
+        if (!loes && !filled) { kaestchen(it.o); font(8.5); farbe(GRAU); doc.text("Mehrere Antworten sind richtig.", M + IN, y); y += 3; }
+      } else if (b.t === "luecke") {
+        const s = it.s.replace("{}", LUECKE);
+        nummer(n, schaetz(s, 4 + bildH));
+        if (bildH) { doc.addImage(pb.data, "PNG", M + IN, y + 1, 54, bildH - 3); y += bildH; }
+        satz(s, 11, 1.6);
+      } else if (b.t === "rechnen") {
+        nummer(n, schaetz(it.s, 14)); satz(it.s);
+        if (!loes && !filled) { need(10); y += 7; font(10.5); farbe(GRAU); doc.text("Antwort:", M + IN, y); farbe(LINIE, "draw"); doc.line(M + IN + 17, y + 0.8, M + IN + 70, y + 0.8); if (it.e) { farbe(DUNKEL); doc.text(pdfSafe(it.e), M + IN + 72, y); } y += 3; }
+      } else if (b.t === "zuordnen" || b.t === "paare") {
+        const s = b.t === "paare" ? it.s : spFrage(b, it);
+        nummer(n, schaetz(s, 10));
+        const l = zeilen(s, 11, "normal", CW - IN - 62); farbe(DUNKEL); l.forEach((z, i) => doc.text(z, M + IN, y + lh(11) + i * lh(11) * 1.3));
+        if (!loes && !filled) { farbe(LINIE, "draw"); doc.setLineWidth(0.3); const yl = y + lh(11) + (l.length - 1) * lh(11) * 1.3 + 0.8; doc.line(M + CW - 58, yl, M + CW, yl); }
+        y += l.length * lh(11) * 1.3 + 2;
+      } else if (b.t === "fehler") {
+        nummer(n, schaetz(spPlain(it.s), 14)); satz(spPlain(it.s));
+        if (!loes && !filled) { need(10); y += 7; font(10); farbe(GRAU); doc.text("Falsches Wort:", M + IN, y); doc.text("Richtig:", M + IN + 80, y); farbe(LINIE, "draw"); doc.line(M + IN + 26, y + 0.8, M + IN + 76, y + 0.8); doc.line(M + IN + 95, y + 0.8, M + CW, y + 0.8); y += 3; }
+      } else if (b.t === "komma") {
+        nummer(n, schaetz(it.s, 4)); satz(it.s, 12, 1.9);
+      } else if (b.t === "umformen") {
+        nummer(n, schaetz(it.s, 22)); satz(it.s);
+        if (it.h) { font(9); farbe(GRAU); doc.text(pdfSafe(it.h), M + IN, y + 3); y += 3.5; }
+        if (!loes && !filled) schreiblinie(it.s.length > 70 ? 2 : 1);
+      } else if (b.t === "offen") {
+        nummer(n, schaetz(it.s, 32)); satz(it.s);
+        if (!loes && !filled) schreiblinie(3);
+      } else if (b.t === "reihe") {
+        nummer(n, 10 + it.m.length * 7); satz(it.s);
+        if (!loes && !filled) { font(9); farbe(GRAU); doc.text("Schreibe die richtige Nummer (1, 2, 3 …) in die Kästchen.", M + IN, y + 3); y += 5; }
+        if (!loes) it.m.forEach(j => { need(7); farbe([120, 126, 138], "draw"); doc.roundedRect(M + IN, y + 0.5, 6, 5, 0.8, 0.8, "S"); font(10.5); farbe(DUNKEL); const l = zeilen(it.o[j], 10.5, "normal", CW - IN - 10); l.forEach((z, i) => doc.text(z, M + IN + 9, y + 4.3 + i * lh(10.5) * 1.25)); y += Math.max(7, l.length * lh(10.5) * 1.25 + 2.5); });
+      } else if (b.t === "markieren") {
+        const s = spFrage(b, it); nummer(n, schaetz(s, 4)); satz(s, 11, 1.75);
+        if (!loes && !filled) { font(8.5); farbe(GRAU); doc.text("Unterstreiche oder markiere im Text.", M + IN, y + 1); y += 3; }
+      } else {
+        const s = spFrage(b, it); nummer(n, schaetz(s, 6)); satz(s);
+      }
+      if (loes) loesung(spRichtig(b, it));
+      else if (filled) antwort(spLeer(b, v) ? "–" : spGegeben(b, it, v));
+      y += 3.2;
+    });
+    y += 4;
   });
-  if (filled) { const res = spScore(u, sp); text(`Ergebnis: ${res.pts} von ${res.total} Punkten`, 11, "bold"); }
+  if (filled) { const res = spScore(u, sp); y += 2; absatz(`Ergebnis: ${res.pts} von ${res.total} Punkten`, 11, "bold", M, CW, RGB); }
+  // ---------- Fusszeile auf jeder Seite
+  const seiten = doc.getNumberOfPages();
+  for (let p = 1; p <= seiten; p++) {
+    doc.setPage(p); farbe(LINIE, "draw"); doc.setLineWidth(0.2); doc.line(M, 287, M + CW, 287);
+    font(8); farbe(GRAU); doc.text("Unterricht Egg", M, 291.5); doc.text(`Seite ${p} von ${seiten}`, M + CW, 291.5, { align: "right" });
+  }
   doc.save((loes ? "Loesungen_" : filled ? "Antworten_" : "Arbeitsblatt_") + (u.datei || KUERZEL[u.id] + "_Niveau" + (u.stufe || 1)) + (name ? "_" + name.replace(/[^\wäöüÄÖÜ-]+/g, "_") : "") + ".pdf");
 }
 
@@ -3132,15 +3250,15 @@ function mixBlatt(rubs, quelle, stufe, anzahl) {
   for (const x of misch(gew)) { if (rest <= 0) break; const mehr = Math.min(rest, x.b.i.length - x.n); x.n += mehr; rest -= mehr; }
   const aufg = misch(gew).map(x => Object.assign({}, x.b, {
     i: misch(x.b.i).slice(0, x.n),
-    a: (x.b.a || SP_ANL[x.b.t] || "") + "  [" + x.u.titel + (hatStufen(x.u) ? " " + sternStr(x.st) : "") + "]"
+    quelle: x.u.titel + (hatStufen(x.u) ? " (" + STUFE_NAMEN[x.st] + ")" : "")
   }));
   const total = aufg.reduce((s, b) => s + b.i.length, 0);
   const quellName = quelle === "alle" ? "Gemischte Themen" : quelle.startsWith("r:") ? (rubs.find(r => r.key === quelle.slice(2)) || {}).name : us[0].titel;
   const nivName = stufe ? "Niveau " + stufe + ": " + STUFE_NAMEN[stufe] : "Niveaus gemischt";
   const nr = Math.random().toString(36).slice(2, 6).toUpperCase();
   return {
-    id: "mix", typ: "sprache", r: us[0].r, titel: "Mischarbeitsblatt: " + quellName, niveauText: nivName + " · Blatt " + nr,
-    kopf: ["Unterricht Egg", fachName(fachVon(us[0].r)), "Mischarbeitsblatt (zufällig)"].join(" · "),
+    id: "mix", typ: "sprache", r: us[0].r, titel: quellName === "Gemischte Themen" ? "Gemischte Übungen" : quellName + ": gemischte Übungen", niveauText: nivName + "  ·  Blatt " + nr,
+    kopf: ["Unterricht Egg", fachName(fachVon(us[0].r)), "Mischarbeitsblatt"].join("  ·  "),
     regel: "", bsp: [], aufg, stufe: stufe || 1,
     datei: "Mischblatt_" + String(quellName).replace(/[^\wäöüÄÖÜ-]+/g, "_").slice(0, 40) + "_" + nr,
     info: `Zuletzt erstellt: Blatt ${nr} · ${total} Aufgaben aus ${new Set(gew.map(x => x.u.id)).size} Übungen · ${nivName}.`
