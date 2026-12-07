@@ -1503,7 +1503,7 @@
           ["Ich *komme* um 19 Uhr nach Hause.", "kam"]
         ] },
         { t: "reihe", a: "Bringe die Sätze in die richtige Reihenfolge.", i: [
-          ["Mein Morgen", ["Um 6.30 Uhr klingelte mein Wecker.", "Ich stand sofort auf.", "Dann ass ich ein Brot.", "Um 7.10 Uhr ging ich zum Bus.", "Der Bus kam pünktlich."]],
+          ["Mein Morgen", ["Mein Wecker klingelte.", "Ich stand sofort auf.", "Dann ass ich ein Brot.", "Danach ging ich zum Bus.", "Der Bus kam pünktlich."]],
           ["Das Tor", ["Nico bekam den Ball.", "Er lief allein auf das Tor zu.", "Er schoss mit voller Kraft.", "Der Ball flog ins Netz.", "Alle jubelten."]]
         ] }
       ]
@@ -1818,7 +1818,7 @@
           ["Was bedeutet «Totalrevision» der Verfassung?", ["Die ganze Verfassung wird neu geschrieben.", "Ein Artikel wird gestrichen.", "Die Verfassung wird abgeschafft."], 0]
         ] },
         { t: "reihe", a: "Bringe die Ereignisse in die richtige zeitliche Reihenfolge.", i: [
-          ["Von alt nach neu", ["Bundesbrief (1291)", "Grenzen international anerkannt (1815)", "Sonderbundskrieg (1847)", "Gründung des Bundesstaats (1848)", "Frauenstimmrecht auf Bundesebene (1971)", "heutige Bundesverfassung in Kraft (2000)"]]
+          ["Was geschah zuerst? Ordne von alt nach neu.", ["Bundesbrief der Urkantone", "Die Schweizer Grenzen werden international anerkannt.", "Sonderbundskrieg", "Gründung des Bundesstaats", "Frauenstimmrecht auf Bundesebene", "Die heutige Bundesverfassung tritt in Kraft."], "Bundesbrief 1291 · Grenzen anerkannt 1815 · Sonderbundskrieg 1847 · Bundesstaat 1848 · Frauenstimmrecht 1971 · heutige Verfassung 2000"]
         ] },
         { t: "luecke", a: "Setze die richtige Zahl ein.", i: [
           ["Die heutige Bundesverfassung wurde im Jahr {} vom Volk angenommen.", "1999"],
@@ -2406,7 +2406,7 @@
       bsp: [["1951", "Montanunion"], ["1993", "Gründung der EU"], ["1999 / 2004", "Bilaterale I / II"]],
       aufg: [
         { t: "reihe", a: "Bringe die Ereignisse in die richtige Reihenfolge.", i: [
-          ["Von alt nach neu", ["Montanunion (1951)", "Freihandelsabkommen Schweiz–EU (1972)", "Gründung der EU (1993)", "Bilaterale I (1999)", "Bilaterale II (2004)"]]
+          ["Was geschah zuerst? Ordne von alt nach neu.", ["Montanunion für Kohle und Stahl", "Freihandelsabkommen Schweiz–EU", "Gründung der EU", "Bilaterale I", "Bilaterale II"], "Montanunion 1951 · Freihandelsabkommen 1972 · Gründung der EU 1993 · Bilaterale I 1999 · Bilaterale II 2004"]
         ] },
         { t: "wahl", a: "Wähle die richtige Antwort.", i: [
           ["Wann wurde die EU gegründet?", ["1951", "1993", "2004"], 1],
