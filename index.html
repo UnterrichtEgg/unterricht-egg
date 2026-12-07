@@ -319,6 +319,8 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 .kpi.warn { border-color: var(--bad); }
 .kv.good { color: var(--ok); } .kv.mid { color: var(--mid); } .kv.low { color: var(--bad); }
 .rbars { display: grid; gap: 10px; }
+.mixbox { margin-top: 26px; border: 2px dashed var(--line); }
+.mixbox h2 { margin-top: 0; }
 .duellbanner { display: flex; gap: 14px; align-items: center; padding: 14px 18px; margin: 0 0 18px; border-radius: 14px; border: 2px solid var(--accent); text-decoration: none; color: inherit; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .duellbanner > span:first-child { font-size: 1.8rem; }
 .duellbanner strong { display: block; font-size: 1.1rem; }
@@ -2636,8 +2638,10 @@ function renderFach(k, komp) {
     ${(() => { const alleR = rubrikenIn(k, kObj ? komp : null), ks = [...new Set(alleR.map(r => r.karten).filter(Boolean))], sk = [...new Set(alleR.map(r => r.seekarte).filter(Boolean))];
       return ks.length || sk.length ? `<div class="kartenlinks">${sk.map(x => `<a class="btn" href="#seekarte-${encodeURIComponent(x)}">${esc(spielVon(x).link)}</a>`).join("")}${ks.map(x => `<a class="btn ghost" href="#karten-${x}">Karteikarten mit ${KARTEN[x].karten.length} Fachbegriffen</a>`).join("")}</div>${sk.length && !S.isTeacher ? spielHinweis(sk) : ""}` : ""; })()}
     ${rubs.length ? `<div class="filters" role="group" aria-label="Rubrik wählen">${chips}</div>` : ""}
-    ${sections}`;
+    ${sections}
+    ${mixPanel(rubs)}`;
   bindTop();
+  mixBind(rubs);
   app.querySelectorAll(".chip").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderFach(k, komp); });
   app.querySelectorAll(".card").forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
 }
@@ -3018,7 +3022,7 @@ function pdfBildLaden(src) {
 function spPdf(u, filled, loes) {
   const offen = [...new Set(u.aufg.flatMap(b => b.i.map(it => it.bild)).filter(x => x && !(PDF_BILDER[x] && (PDF_BILDER[x].data || PDF_BILDER[x].fehlt))))];
   if (offen.length) { Promise.all(offen.map(pdfBildLaden)).then(() => spPdf(u, filled, loes)); return; }
-  if (!window.jspdf) { document.getElementById("score").textContent = "Der PDF-Export konnte nicht geladen werden. Bitte Seite neu laden."; return; }
+  if (!window.jspdf) { const sc = document.getElementById("score") || document.getElementById("mixinfo"); if (sc) sc.textContent = "Der PDF-Export konnte nicht geladen werden. Bitte Seite neu laden."; return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const M = 18, CW = 210 - 2 * M;
@@ -3032,12 +3036,12 @@ function spPdf(u, filled, loes) {
     need(lines.length * lh); doc.text(lines, M + indent, y); y += lines.length * lh + 1.5;
   };
   const linie = () => { need(9); y += 7; doc.setDrawColor(170); doc.line(M + 5, y, M + CW, y); y += 3; };
-  text(["Unterricht Egg", fachName(fachVon(u.r)), kompName(kompVon(u.r)), rubrikName(u.r), KUERZEL[u.id]].filter((x, i, a) => a.indexOf(x) === i).join(" · "), 9);
-  text((loes ? "LÖSUNGEN · " : "") + u.titel + "  (Niveau " + (u.stufe || 1) + " von 3: " + STUFE_NAMEN[u.stufe || 1] + ")", 16, "bold");
+  text(u.kopf || ["Unterricht Egg", fachName(fachVon(u.r)), kompName(kompVon(u.r)), rubrikName(u.r), KUERZEL[u.id]].filter((x, i, a) => a.indexOf(x) === i).join(" · "), 9);
+  text((loes ? "LÖSUNGEN · " : "") + u.titel + (u.niveauText ? "  (" + u.niveauText + ")" : "  (Niveau " + (u.stufe || 1) + " von 3: " + STUFE_NAMEN[u.stufe || 1] + ")"), 16, "bold");
   text("Name: " + (name || "______________________________") + "      Datum: " + (filled ? new Date().toLocaleDateString("de-CH") : "______________"), 11);
   y += 2;
-  text(u.regelTitel || "Regel", 12, "bold");
-  String(u.regel).split("\n\n").forEach(p => text(p.replace(/^» /, ""), 10));
+  if (u.regel) text(u.regelTitel || "Regel", 12, "bold");
+  String(u.regel || "").split("\n\n").filter(Boolean).forEach(p => text(p.replace(/^» /, ""), 10));
   (u.bsp || []).forEach(w => text(w[0] + ": " + w[1], 10, "normal", 5));
   y += 3;
   let n = 0;
@@ -3060,7 +3064,87 @@ function spPdf(u, filled, loes) {
     y += 2;
   });
   if (filled) { const res = spScore(u, sp); text(`Ergebnis: ${res.pts} von ${res.total} Punkten`, 11, "bold"); }
-  doc.save((loes ? "Loesungen_" : filled ? "Antworten_" : "Arbeitsblatt_") + KUERZEL[u.id] + "_Niveau" + (u.stufe || 1) + (name ? "_" + name.replace(/[^\wäöüÄÖÜ-]+/g, "_") : "") + ".pdf");
+  doc.save((loes ? "Loesungen_" : filled ? "Antworten_" : "Arbeitsblatt_") + (u.datei || KUERZEL[u.id] + "_Niveau" + (u.stufe || 1)) + (name ? "_" + name.replace(/[^\wäöüÄÖÜ-]+/g, "_") : "") + ".pdf");
+}
+
+// ---------------------------------------------------------------- Mischarbeitsblatt (zufällig aus mehreren Übungen)
+const mixUnits = rubs => UNITS.filter(u => u.typ === "sprache" && u.aufg && rubs.some(r => r.key === u.r));
+function mixPanel(rubs) {
+  const us = mixUnits(rubs); if (us.length < 1) return "";
+  const m = S.mix || {};
+  const opt = (v, t, sel) => `<option value="${esc(v)}" ${sel ? "selected" : ""}>${esc(t)}</option>`;
+  const quelle = m.quelle && (m.quelle === "alle" || us.some(u => "u:" + u.id === m.quelle || "r:" + u.r === m.quelle)) ? m.quelle : (S.filter && S.filter !== "alle" ? "r:" + S.filter : "alle");
+  return `<section class="block mixbox">
+    <h2>🎲 Mischarbeitsblatt</h2>
+    <p class="hint">Erstellt ein Arbeitsblatt mit zufällig gemischten Aufgaben aus den Übungen eines Themas. Bei jedem Klick entsteht ein neues Blatt.${S.isTeacher ? " Das Lösungsblatt passt immer zum zuletzt erstellten Blatt (gleiche Blattnummer)." : ""}</p>
+    <div class="toolbar dset mixset">
+      <label>Thema <select id="mixquelle">${opt("alle", "Alle Themen auf dieser Seite", quelle === "alle")}
+        ${[...new Set(us.map(u => u.r))].map(rk => { const rb = rubs.find(r => r.key === rk); return `<optgroup label="${esc(rb.name)}">${opt("r:" + rk, "Ganzes Thema: " + rb.name, quelle === "r:" + rk)}${us.filter(u => u.r === rk).map(u => opt("u:" + u.id, u.titel, quelle === "u:" + u.id)).join("")}</optgroup>`; }).join("")}</select></label>
+      <label>Niveau <select id="mixstufe">${[[0, "Gemischt"], [1, "★ einfach"], [2, "★★ mittel"], [3, "★★★ schwierig"]].map(([k, t]) => opt(k, t, (m.stufe || 0) === k)).join("")}</select></label>
+      <label>Anzahl Aufgaben <select id="mixanzahl">${[10, 15, 20, 25, 30, 40].map(n => opt(n, n, (m.anzahl || 20) === n)).join("")}</select></label>
+    </div>
+    <div class="actions"><button class="btn" id="mixneu">🎲 Neu mischen: Arbeitsblatt als PDF</button>${S.isTeacher ? `<button class="btn ghost" id="mixloes" ${m.blatt ? "" : "disabled"}>Lösungsblatt zum letzten Blatt</button>` : ""}</div>
+    <p class="hint" id="mixinfo">${m.blatt ? esc(m.blatt.info) : ""}</p>
+  </section>`;
+}
+function mixBind(rubs) {
+  const neu = document.getElementById("mixneu"); if (!neu) return;
+  const lies = () => { const m = S.mix = S.mix || {}; m.quelle = document.getElementById("mixquelle").value; m.stufe = +document.getElementById("mixstufe").value; m.anzahl = +document.getElementById("mixanzahl").value; return m; };
+  ["mixquelle", "mixstufe", "mixanzahl"].forEach(id => document.getElementById(id).onchange = lies);
+  neu.onclick = () => {
+    const m = lies(); m.blatt = mixBlatt(rubs, m.quelle, m.stufe, m.anzahl);
+    const info = document.getElementById("mixinfo");
+    if (!m.blatt) { info.textContent = "Für diese Auswahl gibt es keine Aufgaben."; return; }
+    info.textContent = m.blatt.info;
+    const l = document.getElementById("mixloes"); if (l) l.disabled = false;
+    spPdf(m.blatt, false);
+  };
+  const l = document.getElementById("mixloes"); if (l) l.onclick = () => { if (S.mix && S.mix.blatt) spPdf(S.mix.blatt, false, true); };
+}
+function mixBlatt(rubs, quelle, stufe, anzahl) {
+  const misch = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let us = mixUnits(rubs);
+  if (quelle.startsWith("r:")) us = us.filter(u => u.r === quelle.slice(2));
+  if (quelle.startsWith("u:")) us = us.filter(u => u.id === quelle.slice(2));
+  if (!us.length) return null;
+  // alle Aufgabenblöcke (pro Übung und Niveau) sammeln; offene Schreibaufgaben weglassen
+  const bloecke = [];
+  us.forEach(u => [1, 2, 3].forEach(st => {
+    if (stufe && st !== stufe && hatStufen(u)) return;
+    if (st > 1 && !hatStufen(u)) return;
+    const eu = effUnit(u, st);
+    (eu.aufg || []).forEach(b => { if (b.t !== "offen" && b.i && b.i.length) bloecke.push({ u, st, b }); });
+  }));
+  if (!bloecke.length) return null;
+  // reihum ziehen: möglichst viele verschiedene Übungen und Aufgabentypen, 2–4 Aufgaben pro Block
+  const proUnit = {}, gew = [];
+  let rest = anzahl;
+  for (let runde = 0; rest > 0 && runde < 8; runde++) {
+    const kandidaten = misch(bloecke.filter(x => !gew.includes(x))).sort((a, b) => (proUnit[a.u.id] || 0) - (proUnit[b.u.id] || 0));
+    for (const x of kandidaten) {
+      if (rest <= 0) break;
+      if (runde === 0 && gew.some(g => g.u.id === x.u.id && g.b.t === x.b.t)) continue;
+      const n = Math.min(rest, x.b.i.length, x.b.t === "markieren" || x.b.t === "reihe" ? 1 : 2 + Math.floor(Math.random() * 3));
+      gew.push(Object.assign(x, { n })); rest -= n; proUnit[x.u.id] = (proUnit[x.u.id] || 0) + 1;
+    }
+  }
+  // falls noch Aufgaben fehlen: bei den gewählten Blöcken mehr Aufgaben nehmen
+  for (const x of misch(gew)) { if (rest <= 0) break; const mehr = Math.min(rest, x.b.i.length - x.n); x.n += mehr; rest -= mehr; }
+  const aufg = misch(gew).map(x => Object.assign({}, x.b, {
+    i: misch(x.b.i).slice(0, x.n),
+    a: (x.b.a || SP_ANL[x.b.t] || "") + "  [" + x.u.titel + (hatStufen(x.u) ? " " + sternStr(x.st) : "") + "]"
+  }));
+  const total = aufg.reduce((s, b) => s + b.i.length, 0);
+  const quellName = quelle === "alle" ? "Gemischte Themen" : quelle.startsWith("r:") ? (rubs.find(r => r.key === quelle.slice(2)) || {}).name : us[0].titel;
+  const nivName = stufe ? "Niveau " + stufe + ": " + STUFE_NAMEN[stufe] : "Niveaus gemischt";
+  const nr = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return {
+    id: "mix", typ: "sprache", r: us[0].r, titel: "Mischarbeitsblatt: " + quellName, niveauText: nivName + " · Blatt " + nr,
+    kopf: ["Unterricht Egg", fachName(fachVon(us[0].r)), "Mischarbeitsblatt (zufällig)"].join(" · "),
+    regel: "", bsp: [], aufg, stufe: stufe || 1,
+    datei: "Mischblatt_" + String(quellName).replace(/[^\wäöüÄÖÜ-]+/g, "_").slice(0, 40) + "_" + nr,
+    info: `Zuletzt erstellt: Blatt ${nr} · ${total} Aufgaben aus ${new Set(gew.map(x => x.u.id)).size} Übungen · ${nivName}.`
+  };
 }
 
 function renderUnit(u0) {
