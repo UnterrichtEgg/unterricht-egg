@@ -3101,8 +3101,9 @@ function spPdf(u, filled, loes) {
   const schaetz = (s, extra) => zeilen(s, 11, "normal", CW - IN).length * lh(11) * 1.3 + extra;
   let n = 0;
   u.aufg.forEach((b, bi) => {
-    // Aufgabenkopf
-    need(26);
+    // Aufgabenkopf: nie allein am Seitenende, Kopf + Auswahlbox + erste Aufgabe zusammenhalten
+    const boxH = (b.t === "zuordnen" || b.t === "paare") && !loes ? zeilen(b.o.map(o => pdfSafe(o)).join("     |     "), 10, "normal", CW - IN - 8).length * lh(10) * 1.3 + 10 : 0;
+    need(zeilen(b.a || SP_ANL[b.t], 12, "bold", CW - IN).length * 6 + (b.quelle ? 4 : 0) + boxH + 30);
     y += 2;
     farbe(RGB, "fill"); doc.circle(M + 3.5, y + 3.2, 3.5, "F");
     font(10, "bold"); farbe([255, 255, 255]); doc.text(String(bi + 1), M + 3.5, y + 4.5, { align: "center" });
