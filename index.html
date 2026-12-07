@@ -17,6 +17,7 @@
 <script src="sprache.js"></script>
 <script src="beruf-extra.js"></script>
 <script src="beruf.js"></script>
+<script src="mischen.js"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -2351,6 +2352,12 @@ if (window.SPRACHE_UNITS) UNITS.push(...window.SPRACHE_UNITS);
 if (window.MATHE_UNITS) UNITS.push(...window.MATHE_UNITS);
 if (window.BERUF_UNITS) UNITS.push(...window.BERUF_UNITS);
 if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
+// Antwortreihenfolge mischen (fest pro Frage), damit die richtige Antwort nicht meistens an derselben Stelle steht.
+// Abgaben mit antworten.mv = 1 speichern die neue Reihenfolge; ältere Abgaben werden beim Anzeigen umgerechnet.
+const MISCH_V = 1;
+window.antwortenMischen(UNITS);
+// ältere Abgabe: gespeicherter Index (alte Reihenfolge) → Index in der neuen Reihenfolge
+const altIdx = (obj, v, a) => (a && a.mv) || !obj || !obj.perm || v == null ? v : Array.isArray(v) ? v.map(x => obj.perm.indexOf(x)) : typeof v === "number" ? obj.perm.indexOf(v) : v;
 // Kürzel pro Station, z. B. «SP1», «GE2»
 const KUERZEL = {};
 RUBRIKEN.forEach(r => {
@@ -2682,7 +2689,7 @@ async function stationAusSpiel(d, el) {
   if (!u0 || !Array.isArray(d.sp)) return;
   const u = effUnit(u0, [1, 2, 3].includes(d.stufe) ? d.stufe : 1), res = spScore(u, d.sp);
   if (S.isTeacher || !S.email) return antwort("lehrer");
-  const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: u.id, punkte: res.pts, total: res.total, antworten: { sp: d.sp, stufe: u.stufe || 1, quelle: "spiel" } });
+  const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: u.id, punkte: res.pts, total: res.total, antworten: { sp: d.sp, stufe: u.stufe || 1, quelle: "spiel", mv: d.mv ? MISCH_V : undefined } });
   if (error) return antwort("fehler");
   (S.myResults = S.myResults || []).unshift({ unit_id: u.id, punkte: res.pts, total: res.total, stufe: u.stufe || 1, created_at: new Date().toISOString() });
   antwort("ok");
@@ -2989,7 +2996,7 @@ async function spSubmit(u, btn) {
   }
   btn.disabled = true; btn.textContent = "Wird gespeichert …";
   const res = spCheck(u);
-  const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: u.id, punkte: res.pts, total: res.total, antworten: { sp: res.sp, stufe: u.stufe || 1 } });
+  const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: u.id, punkte: res.pts, total: res.total, antworten: { sp: res.sp, stufe: u.stufe || 1, mv: MISCH_V } });
   if (error) {
     btn.disabled = false; btn.textContent = "Nochmals abgeben";
     score.textContent = "Speichern fehlgeschlagen. Prüfe die Internetverbindung und versuche es nochmals.";
@@ -3002,7 +3009,7 @@ async function spSubmit(u, btn) {
 function spDetail(u, a) {
   const sp = a.sp || [];
   return u.aufg.map((b, bi) => b.i.map((it, ii) => {
-    const v = sp[bi]?.[ii], ok = spOk(b, it, v);
+    const v = altIdx(it, sp[bi]?.[ii], a), ok = spOk(b, it, v);
     return `<li class="${ok ? "ok" : "bad"}"><span>${esc(spFrage(b, it))}</span><span>${spLeer(b, v) ? "keine Antwort" : esc(spGegeben(b, it, v))}${ok ? "" : ` → richtig: ${esc(spRichtig(b, it))}`}</span></li>`;
   }).join("")).join("");
 }
@@ -3369,7 +3376,7 @@ async function submit(u, btn) {
   btn.disabled = true; btn.textContent = "Wird gespeichert …";
   const res = check(u);
   if (u.stufe) ans.stufe = u.stufe;
-  const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: u.id, punkte: res.pts, total: res.total, antworten: ans });
+  const { error } = await sb.from("ergebnisse").insert({ email: S.email, unit_id: u.id, punkte: res.pts, total: res.total, antworten: Object.assign({}, ans, { mv: MISCH_V }) });
   if (error) {
     btn.disabled = false; btn.textContent = "Nochmals abgeben";
     score.textContent = "Speichern fehlgeschlagen. Prüfe die Internetverbindung und versuche es nochmals.";
@@ -3768,7 +3775,7 @@ function renderDetail() {
         return `<div class="try">
           <p class="trymeta"><strong>Abgabe ${tries.length - k}</strong> · ${fmt(t.created_at)} · ${t.punkte} von ${t.total} Punkten${hatStufen(u) ? ` · Niveau ${sternStr(uu.stufe)} (${STUFE_NAMEN[uu.stufe]})` : ""}</p>
           <ol class="answers">
-            ${uu.mc.map((q, i) => { n++; const g = a.mc?.[i]; const ok = g === q.a;
+            ${uu.mc.map((q, i) => { n++; const g = altIdx(q, a.mc?.[i], a); const ok = g === q.a;
               return `<li class="${ok ? "ok" : "bad"}"><span>${esc(q.q)}</span><span>${g == null ? "keine Antwort" : esc(q.o[g])}${ok ? "" : ` → richtig: ${esc(q.o[q.a])}`}</span></li>`; }).join("")}
             ${uu.rf.map((q, i) => { n++; const g = a.rf?.[i]; const ok = g === q.a;
               return `<li class="${ok ? "ok" : "bad"}"><span>${esc(q.s)}</span><span>${g == null ? "keine Antwort" : g ? "richtig" : "falsch"}${ok ? "" : ` → korrekt wäre: ${q.a ? "richtig" : "falsch"}`}</span></li>`; }).join("")}

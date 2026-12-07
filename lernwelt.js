@@ -112,7 +112,7 @@ function aufgaben(u, z) {
   function fertigAuftrag() {
     const prozent = Math.round(pkt / liste.length * 100), d = LW.daten();
     d[u.id] = d[u.id] || {}; const alt = d[u.id][u.stufe]; if (alt == null || prozent > alt) d[u.id][u.stufe] = prozent; LW.speichern(d);
-    try { if (parent !== window) parent.postMessage({ stationErgebnis: { id: u.id, stufe: u.stufe, sp } }, "*"); } catch (e) {}
+    try { if (parent !== window) parent.postMessage({ stationErgebnis: { id: u.id, stufe: u.stufe, sp, mv: 1 } }, "*"); } catch (e) {}
     const st = sterneFuer(prozent);
     zeige(`<div class="card stack pop" style="text-align:center">
       <span class="eyebrow">Auftrag erledigt · ${"★".repeat(u.stufe)} ${["einfach", "mittel", "schwierig"][u.stufe - 1]}</span>

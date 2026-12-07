@@ -1632,7 +1632,7 @@
           ["Zwei Männer {} schwere Kisten aus dem Laderaum.", ["trugen", "holten", "luden", "hoben", "zogen", "nahmen", "schleppten", "wuchteten"]],
           ["Plötzlich {} eine der Kisten auf den Boden und zerbrach.", ["fiel", "krachte", "stürzte", "knallte", "rutschte", "plumpste", "kippte"]],
           ["Aus der kaputten Kiste {} ein kleiner Hund.", ["sprang", "kam", "lief", "kroch", "rannte", "hüpfte", "schlüpfte", "flitzte"]],
-          ["Er {} schnell davon, und die Männer rannten ihm hinterher.", ["lief", "rannte", "raste", "flitzte", "sprang", "jagte", "sauste", "eilte"]],
+          ["Er {} schnell davon, und die Männer folgten ihm.", ["lief", "rannte", "raste", "flitzte", "sprang", "jagte", "sauste", "eilte"]],
           ["Ich {} mich lachend wieder ins Bett.", ["legte", "warf", "kuschelte"]]
         ] },
         { t: "luecke", a: "Der Stromausfall. Setze ein passendes Verb im Präteritum ein. Mehrere Lösungen sind möglich.", i: [
@@ -1739,11 +1739,16 @@
       { t: "fehler", a: "In jedem Satz ist die Präteritumform falsch. Tippe sie an.", i: v.filter((_, j) => j % 2 === 0).map(x => [x[5].replace("{}", "*" + x[2] + "*"), x[1]]) }
     ];
   };
-  U("sp-praet8", "rgramm", "Präteritum 8: Training unregelmässige Verben", "Viele Aufgaben zum Üben: 60 wichtige unregelmässige Verben in Lückensätzen, Auswahlaufgaben, Zuordnungen und Fehlersätzen.", {
-    1: { regel: "Diese 20 Verben brauchst du jeden Tag: gehen → ging, kommen → kam, sehen → sah, essen → ass, trinken → trank, schreiben → schrieb, lesen → las, fahren → fuhr, laufen → lief, schlafen → schlief, finden → fand, geben → gab, nehmen → nahm, sprechen → sprach, helfen → half, bleiben → blieb, stehen → stand, sitzen → sass, liegen → lag, rufen → rief.\n\nBei wir und sie (Plural) kommt -en dazu: wir gingen, sie kamen.", bsp: [["gehen", "ging, wir gingen"], ["essen", "ass, wir assen"], ["stehen", "stand, wir standen"]], aufg: pv8(1) },
-    2: { regel: "Weitere wichtige Verben: fliegen → flog, schwimmen → schwamm, springen → sprang, singen → sang, beginnen → begann, gewinnen → gewann, treffen → traf, werfen → warf, vergessen → vergass, tragen → trug, waschen → wusch, fallen → fiel, halten → hielt, lassen → liess, ziehen → zog, verlieren → verlor, schliessen → schloss.\n\nMischverben haben -te, ändern aber den Vokal: bringen → brachte, denken → dachte, wissen → wusste.", bsp: [["schwimmen", "schwamm (nicht schwomm)"], ["bringen", "brachte"], ["wissen", "wusste"]], aufg: pv8(2) },
-    3: { regel: "Seltenere, aber wichtige Verben: schneiden → schnitt, streiten → stritt, greifen → griff, schweigen → schwieg, steigen → stieg, frieren → fror, riechen → roch, schieben → schob, bieten → bot, giessen → goss, stehlen → stahl, brechen → brach, schlagen → schlug, wachsen → wuchs, graben → grub, schmelzen → schmolz, blasen → blies, schleichen → schlich, leiden → litt, gelingen → gelang.", bsp: [["leiden", "litt"], ["schmelzen", "schmolz"], ["gelingen", "gelang"]], aufg: pv8(3) }
-  });
+  // Die Verbtabelle ergänzt «Präteritum 2: unregelmässige Verben» um 40 Aufgaben pro Niveau
+  {
+    const u2 = units.find(u => u.id === "sp-praet2");
+    [1, 2, 3].forEach(st => {
+      const extra = prep(pv8(st).filter(b => b.t === "luecke" || b.t === "wahl").map(b => Object.assign({}, b, { a: b.t === "luecke" ? "Training: Setze das Verb in Klammern im Präteritum ein." : "Training: Welche Präteritumform ist richtig?" })));
+      const ziel = st === 1 ? u2 : window.STUFEN["sp-praet2"][st];
+      ziel.aufg = ziel.aufg.concat(extra);
+      ziel.dauer = ziel.aufg.reduce((sum, b) => sum + b.i.length, 0) + " Aufgaben";
+    });
+  }
 
   // ======================================================= POLITISCHE BILDUNG: So regiert sich die Schweiz (10 Kapitel)
   const GEW = ["Legislative", "Exekutive", "Judikative"];
@@ -1986,7 +1991,7 @@
       bsp: [["Gemeinde", "Schulhaus, Feuerwehr"], ["Kanton", "Polizei, Spitäler"], ["Bund", "Armee, Franken"]],
       aufg: [
         { t: "zuordnen", a: "Wer ist zuständig?", o: EBENE, i: [
-          ["Bau eines neuen Schulhauses", 0], ["Armee", 2], ["Kantonspolizei", 1], ["Wasserversorgung im Dorf", 0], ["Schweizer Franken", 2], ["Kantonsspital", 1],
+          ["Bau eines neuen Schulhauses", 0], ["Armee", 2], ["Polizei, die nach einem Verkehrsunfall kommt", 1], ["Wasserversorgung im Dorf", 0], ["Schweizer Franken", 2], ["grosses Spital für die ganze Region", 1],
           ["Beziehungen zu anderen Ländern", 2], ["Feuerwehr", 0], ["Lehrplan der Volksschule", 1], ["Schwimmbad im Dorf", 0]
         ] },
         { t: "wahl", a: "Wähle die richtige Antwort.", i: [
@@ -2020,7 +2025,7 @@
           ["Was ist ein Budget?", ["eine Aufstellung der geplanten Einnahmen und Ausgaben", "ein Gesetz über die Polizei", "eine Abstimmung"], 0]
         ] },
         { t: "zuordnen", a: "Wer ist zuständig?", o: EBENE, i: [
-          ["Autobahnen (Nationalstrassen)", 2], ["Abfallentsorgung", 0], ["Universitäten", 1], ["AHV (Altersrente)", 2], ["Ortsplanung: Wo darf gebaut werden?", 0], ["Strafverfolgung durch die Staatsanwaltschaft", 1], ["Zoll an der Grenze", 2], ["Gemeindestrassen", 0]
+          ["Autobahnen (Nationalstrassen)", 2], ["Abfallentsorgung", 0], ["Universitäten", 1], ["AHV (Altersrente)", 2], ["Ortsplanung: Wo darf gebaut werden?", 0], ["Strafverfolgung durch die Staatsanwaltschaft", 1], ["Zoll an der Grenze", 2], ["Quartierstrasse vor dem Schulhaus", 0]
         ] }
       ]
     },
@@ -2103,7 +2108,7 @@
           ["wählt und beaufsichtigt die Regierung", 0], ["prüft, ob Gesetze richtig angewendet werden", 1], ["wählt es alle vier Jahre neu oder ergreift das Referendum", 2], ["berichten über Fehler und Skandale", 3]
         ] },
         { t: "zuordnen", a: "Welche Gewalt auf welcher Stufe? Ordne die Behörde der Stufe zu.", o: EBENE, i: [
-          ["Regierungsrat", 1], ["Bundesgericht", 2], ["Gemeinderat", 0], ["Obergericht", 1], ["Ständerat", 2], ["Gemeindeversammlung", 0], ["Kantonsrat", 1], ["Bundesrat", 2]
+          ["Regierungsrat", 1], ["Nationalrat", 2], ["Stadtrat", 0], ["Obergericht", 1], ["Ständerat", 2], ["Stadtpräsidentin", 0], ["Grosser Rat", 1], ["Bezirksgericht", 1]
         ] }
       ]
     }

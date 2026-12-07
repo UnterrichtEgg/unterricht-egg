@@ -278,7 +278,7 @@
       bsp: [["Raten", "960 Fr. in 12 Raten = 80 Fr. pro Monat"], ["Kreditzins", "5000 Fr. zu 10 % = 500 Fr. pro Jahr"]],
       aufg: [
         ["rechnen", "Rechne.", [["Ein Handy kostet 960 Fr. und wird in 12 gleichen Raten bezahlt. Wie gross ist eine Rate?", 80, "Fr."], ["Ein Kredit von 5000 Fr. kostet 10 % Zins pro Jahr. Zins für 1 Jahr?", 500, "Fr."], ["Wie viel muss man nach einem Jahr insgesamt zurückzahlen?", 5500, "Fr."], ["Eine Spielkonsole kostet 480 Fr. Ratenzahlung: 12 Raten à 45 Fr. Wie viel bezahlt man mehr?", 60, "Fr."]]],
-        ["paare", "Was ist was?", [["Man mietet ein Auto und zahlt jeden Monat. Es gehört der Leasingfirma.", 0], ["Man leiht Geld bei einer Bank und zahlt es mit Zins zurück.", 1], ["Man zahlt den ganzen Preis sofort.", 2]], ["Leasing", "Konsumkredit", "Barkauf"]]
+        ["paare", "Was ist was?", [["Man mietet ein Auto und zahlt jeden Monat. Es gehört weiterhin der Firma, die es vermietet.", 0], ["Man leiht Geld bei einer Bank und zahlt es mit Zins zurück.", 1], ["Man zahlt den ganzen Preis sofort.", 2]], ["Leasing", "Konsumkredit", "Barkauf"]]
       ] },
     2: { regel: "Gesamtkosten Leasing = Anzahlung + Anzahl Raten · Rate.\nMehrkosten = Gesamtkosten − Barpreis.\nMehrkosten in Prozent = Mehrkosten : Barpreis · 100.",
       bsp: [["Leasing", "3000 + 48 · 299 = 17 352 Fr."], ["Mehrkosten in %", "120 : 1200 = 10 %"]],
@@ -465,7 +465,7 @@
     1: { regel: "Auf einem Kontoauszug stehen alle Bewegungen:\nGutschrift: Geld kommt aufs Konto (z. B. Lohn, Zins).\nBelastung: Geld geht vom Konto weg (z. B. Rechnung, Bargeldbezug).\n\nNeuer Kontostand = alter Kontostand + Gutschriften − Belastungen.",
       bsp: [["Gutschrift", "Lohn + 900 Fr."], ["Belastung", "Handyrechnung − 35 Fr."], ["Kontostand", "500 + 900 − 35 = 1365 Fr."]],
       aufg: [
-        ["zuordnen", "Gutschrift oder Belastung?", [["Lohnzahlung", 0], ["Handyrechnung", 1], ["Zinsgutschrift der Bank", 0], ["Bargeldbezug am Automaten", 1], ["Kontoführungsgebühr", 1], ["Geldgeschenk von der Grossmutter (Überweisung)", 0]], ["Gutschrift", "Belastung"]],
+        ["zuordnen", "Gutschrift oder Belastung?", [["Lohnzahlung", 0], ["Handyrechnung", 1], ["Zinsertrag der Bank", 0], ["Bargeldbezug am Automaten", 1], ["Kontoführungsgebühr", 1], ["Geldgeschenk von der Grossmutter (Überweisung)", 0]], ["Gutschrift", "Belastung"]],
         ["rechnen", "Berechne den neuen Kontostand.", [["Kontostand 820 Fr. Einzahlung 250 Fr., Auszahlung 175 Fr.", 895, "Fr."], ["Kontostand 1240 Fr. Lohn 950 Fr., Miete Zimmer 400 Fr., Krankenkasse 110 Fr.", 1680, "Fr."], ["Kontostand 60 Fr. Belastung 85 Fr. Neuer Kontostand?", -25, "Fr.", 0, "Das Konto ist überzogen."]]],
         ["rechnen", "Sparziel.", [["Mia spart jeden Monat 40 Fr. Wie viele Monate braucht sie für Kopfhörer für 280 Fr.?", 7, "Monate"], ["Leon will 1200 Fr. in einem Jahr sparen. Wie viel muss er pro Monat sparen?", 100, "Fr."]]],
         ["wahl", "Wähle richtig.", [["Was bedeutet ein negativer Kontostand?", ["Man hat Geld gespart.", "Das Konto ist überzogen, man schuldet der Bank Geld.", "Die Bank hat einen Fehler gemacht."], 1]]]
