@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261214c"></script>
-<script src="themen2-hoeren.js?v=20261214c"></script>
-<script src="themen2-lesen.js?v=20261214c"></script>
-<script src="franz2.js?v=20261214c"></script>
-<script src="mathe.js?v=20261214c"></script>
-<script src="sprache.js?v=20261214c"></script>
-<script src="beruf-extra.js?v=20261214c"></script>
-<script src="beruf.js?v=20261214c"></script>
-<script src="mischen.js?v=20261214c"></script>
+<script src="stufen.js?v=20261214d"></script>
+<script src="themen2-hoeren.js?v=20261214d"></script>
+<script src="themen2-lesen.js?v=20261214d"></script>
+<script src="franz2.js?v=20261214d"></script>
+<script src="mathe.js?v=20261214d"></script>
+<script src="sprache.js?v=20261214d"></script>
+<script src="beruf-extra.js?v=20261214d"></script>
+<script src="beruf.js?v=20261214d"></script>
+<script src="mischen.js?v=20261214d"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -2370,7 +2370,7 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
 // Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
-const APP_V = "20261214c";
+const APP_V = "20261214d";
 (function updateCheck() {
   const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
     v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
@@ -2695,7 +2695,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214c" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214d" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3677,9 +3677,21 @@ function renderVerlauf() {
 }
 
 // ---------------------------------------------------------------- Dashboard
-function statsFor(m) {
-  const mine = S.ergebnisse.filter(e => e.email === m.email);
-  const bests = UNITS.map(u => bestOf(mine, u.id)).filter(Boolean);
+// Themenfilter (gilt für Dashboard und Tabelle)
+const themaPasst = r => { const t = S.tThema || "alle"; return t === "alle" || (t.startsWith("f:") ? fachVon(r) === t.slice(2) : r === t); };
+const themaName = () => { const t = S.tThema || "alle"; return t === "alle" ? "Alle Themen" : t.startsWith("f:") ? fachName(t.slice(2)) : rubrikName(t); };
+function themaSelectHtml() {
+  const t = S.tThema || "alle";
+  const rubMit = RUBRIKEN.filter(r => UNITS.some(u => u.r === r.key) || SPIELE.some(g => g.r === r.key));
+  return `<option value="alle" ${t === "alle" ? "selected" : ""}>Alle Fächer und Themen</option>` + FAECHER.map(f => {
+    const rs = rubMit.filter(r => r.fach === f.key); if (!rs.length) return "";
+    return `<optgroup label="${esc(f.name)}"><option value="f:${f.key}" ${t === "f:" + f.key ? "selected" : ""}>${esc(f.name)}: alle Themen</option>${rs.map(r => `<option value="${r.key}" ${t === r.key ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</optgroup>`;
+  }).join("");
+}
+function statsFor(m, TU = UNITS, TS = SPIELE) {
+  const ids = new Set([...TU.map(u => u.id), ...TS.map(g => g.id)]);
+  const mine = S.ergebnisse.filter(e => e.email === m.email && (TU === UNITS || ids.has(e.unit_id)));
+  const bests = TU.map(u => bestOf(mine, u.id)).filter(Boolean);
   const avg = bests.length ? Math.round(100 * bests.reduce((s, b) => s + b.punkte / b.total, 0) / bests.length) : null;
   const last = mine.length ? mine.reduce((a, b) => (a.created_at > b.created_at ? a : b)).created_at : null;
   return { mine, done: bests.length, avg, last, versuche: mine.length };
@@ -3701,7 +3713,8 @@ function groupSelectHtml() {
 function renderDashboard() {
   const body = document.getElementById("tabbody");
   const mem = membersInSel();
-  const rows = mem.map(m => ({ m, ...statsFor(m) }));
+  const TU = UNITS.filter(u => themaPasst(u.r)), TS = SPIELE.filter(g => themaPasst(g.r));
+  const rows = mem.map(m => ({ m, ...statsFor(m, TU, TS) }));
   const key = S.sort || "fortschritt";
   const cmp = {
     name: (a, b) => a.m.name.localeCompare(b.m.name, "de"),
@@ -3719,8 +3732,8 @@ function renderDashboard() {
   const woche = rows.filter(r => r.last && Date.now() - new Date(r.last).getTime() < 7 * 86400000).length;
   const nie = rows.filter(r => r.done === 0).length;
 
-  const rubrikBars = RUBRIKEN.filter(r => UNITS.some(u => u.r === r.key)).map(r => {
-    const units = UNITS.filter(u => u.r === r.key);
+  const rubrikBars = RUBRIKEN.filter(r => TU.some(u => u.r === r.key)).map(r => {
+    const units = TU.filter(u => u.r === r.key);
     const total = units.length * n;
     const done = rows.reduce((s, row) => s + units.filter(u => row.mine.some(e => e.unit_id === u.id)).length, 0);
     const p = total ? Math.round(100 * done / total) : 0;
@@ -3734,7 +3747,7 @@ function renderDashboard() {
   const gname = id => S.gruppen.find(g => g.id === id)?.name || "Ohne Gruppe";
 
   const list = rows.map(r => {
-    const p = Math.round(100 * r.done / UNITS.length);
+    const p = Math.round(100 * r.done / TU.length);
     const open = S.offen === r.m.email;
     return `
     <li class="prow ${r.done === 0 ? "idle" : ""}">
@@ -3742,21 +3755,21 @@ function renderDashboard() {
         <span class="pname">${esc(r.m.name)}<span>${esc(gname(r.m.gruppe_id))}</span></span>
         <span class="pprog">
           <span class="track"><span class="fill" style="width:${p}%"></span></span>
-          <span class="pnum">${r.done}/${UNITS.length}</span>
+          <span class="pnum">${r.done}/${TU.length}</span>
         </span>
         <span class="pavg ${pctClass(r.avg)}">${r.avg == null ? "–" : r.avg + " %"}</span>
         <span class="plast">${relDate(r.last)}</span>
       </button>
       ${open ? `<div class="pdetail">
-        ${RUBRIKEN.filter(rb => UNITS.some(u => u.r === rb.key)).map(rb => `
+        ${RUBRIKEN.filter(rb => TU.some(u => u.r === rb.key)).map(rb => `
           <div class="prub" style="--r: var(--${rb.key})"><span class="tag">${rb.name}</span>
-            <div class="chips">${UNITS.filter(u => u.r === rb.key).map(u => {
+            <div class="chips">${TU.filter(u => u.r === rb.key).map(u => {
               const b = bestOf(r.mine, u.id);
               return b
                 ? `<button class="cell ${pillClass(b)}" data-email="${esc(r.m.email)}" data-unit="${u.id}" title="${esc(u.titel)}">${KUERZEL[u.id]} · ${b.punkte}/${b.total}${sternTag(u, b)}</button>`
                 : `<span class="cell todo" title="${esc(u.titel)}">${KUERZEL[u.id]}</span>`;
             }).join("")}</div></div>`).join("")}
-        ${SPIELE.map(g => { const b = bestOf(r.mine, g.id), n = r.mine.filter(e => e.unit_id === g.id).length;
+        ${TS.map(g => { const b = bestOf(r.mine, g.id), n = r.mine.filter(e => e.unit_id === g.id).length;
           return `<div class="prub" style="--r: var(--${g.r})"><span class="tag">${esc(g.name)} (RZG)</span>
             <div class="chips">${b ? `<button class="cell ${pillClass(b)}" data-email="${esc(r.m.email)}" data-unit="${g.id}" title="${esc(g.titel)}">${g.kz} · ${b.punkte}/${b.total}</button><span class="hint">${n}× gespielt</span>` : `<span class="cell todo" title="${esc(g.titel)}">${g.kz}</span>`}</div></div>`; }).join("")}
         <p class="hint">Klicken Sie auf eine erledigte Station, um die Antworten zu sehen. ${r.versuche} Abgaben insgesamt.</p>
@@ -3768,12 +3781,14 @@ function renderDashboard() {
     <div class="toolbar">
       <label for="gsel">Gruppe</label>
       <select id="gsel">${groupSelectHtml()}</select>
+      <label for="tsel2">Thema</label>
+      <select id="tsel2">${themaSelectHtml()}</select>
       <button class="btn ghost" id="reload">Aktualisieren</button>
     </div>
     ${n ? `
     <div class="kpis">
       <div class="kpi"><span class="kv">${n}</span><span class="kl">Teilnehmende</span></div>
-      <div class="kpi"><span class="kv">${avgDone.toFixed(1).replace(".", ",")}<small> / ${UNITS.length}</small></span><span class="kl">Ø erledigte Stationen</span></div>
+      <div class="kpi"><span class="kv">${avgDone.toFixed(1).replace(".", ",")}<small> / ${TU.length}</small></span><span class="kl">Ø erledigte Stationen</span></div>
       <div class="kpi"><span class="kv ${pctClass(avgPct)}">${avgPct == null ? "–" : avgPct + " %"}</span><span class="kl">Ø Punkte</span></div>
       <div class="kpi"><span class="kv">${woche}</span><span class="kl">aktiv in den letzten 7 Tagen</span></div>
       <div class="kpi ${nie ? "warn" : ""}"><span class="kv">${nie}</span><span class="kl">noch nichts abgegeben</span></div>
@@ -3793,6 +3808,7 @@ function renderDashboard() {
     : `<p class="note">In dieser Auswahl gibt es noch keine Schülerinnen und Schüler. Sie erscheinen hier, sobald sie sich registriert haben oder Sie sie unter «Gruppen & Mitglieder» hinzufügen.</p>`}
     <div id="detail"></div>`;
 
+  document.getElementById("tsel2").onchange = e => { S.tThema = e.target.value; renderDashboard(); };
   document.getElementById("gsel").onchange = e => { S.gruppeSel = e.target.value; S.detail = null; S.offen = null; renderDashboard(); };
   document.getElementById("reload").onclick = () => renderTeacher();
   body.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { S.sort = b.dataset.sort; renderDashboard(); });
@@ -3807,7 +3823,7 @@ function renderFortschritt() {
   const mem = membersInSel();
   // Thema-Filter: alle, ein Fach oder ein Thema (Rubrik)
   const thema = S.tThema || "alle";
-  const passt = r => thema === "alle" || (thema.startsWith("f:") ? fachVon(r) === thema.slice(2) : r === thema);
+  const passt = themaPasst;
   const units = ORDERED.filter(u => passt(u.r)), spiele = SPIELE.filter(g => passt(g.r));
   const rubMit = RUBRIKEN.filter(r => UNITS.some(u => u.r === r.key) || SPIELE.some(g => g.r === r.key));
   const themaOpts = `<option value="alle" ${thema === "alle" ? "selected" : ""}>Alle Fächer und Themen</option>` + FAECHER.map(f => {
@@ -4063,6 +4079,6 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261214c"></script>
+<script src="duell.js?v=20261214d"></script>
 </body>
 </html>
