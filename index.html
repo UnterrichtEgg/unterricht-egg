@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261214e"></script>
-<script src="themen2-hoeren.js?v=20261214e"></script>
-<script src="themen2-lesen.js?v=20261214e"></script>
-<script src="franz2.js?v=20261214e"></script>
-<script src="mathe.js?v=20261214e"></script>
-<script src="sprache.js?v=20261214e"></script>
-<script src="beruf-extra.js?v=20261214e"></script>
-<script src="beruf.js?v=20261214e"></script>
-<script src="mischen.js?v=20261214e"></script>
+<script src="stufen.js?v=20261214f"></script>
+<script src="themen2-hoeren.js?v=20261214f"></script>
+<script src="themen2-lesen.js?v=20261214f"></script>
+<script src="franz2.js?v=20261214f"></script>
+<script src="mathe.js?v=20261214f"></script>
+<script src="sprache.js?v=20261214f"></script>
+<script src="beruf-extra.js?v=20261214f"></script>
+<script src="beruf.js?v=20261214f"></script>
+<script src="mischen.js?v=20261214f"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -400,6 +400,24 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
   .rbar .track { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } }
+
+/* Einstufungstest */
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.ebanner { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-left: 5px solid var(--franz); margin-bottom: 18px; }
+.ebanner > div { flex: 1 1 420px; }
+.ebanner h2 { margin: 4px 0 6px; font-size: 1.2rem; }
+.eliste li { margin: 6px 0; }
+.eprog { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.eprog span { display: block; height: 100%; background: var(--franz); border-radius: 99px; }
+.etext { font-size: 1.08rem; line-height: 1.6; }
+.egross { font-size: 1.25rem; margin: 0 0 14px; }
+.egross span { font-size: 2.4rem; font-weight: 800; color: var(--accent); }
+.eskala { position: relative; height: 46px; margin: 26px 0 2px; background: var(--line); border-radius: 8px; }
+.eband { position: absolute; top: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: .75rem; font-weight: 700; color: var(--muted); border-right: 1px solid var(--bg); }
+.ebereich { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--franz) 35%, transparent); border-radius: 6px; }
+.emarke { position: absolute; top: -22px; bottom: 0; width: 3px; margin-left: -1px; background: var(--accent); }
+.emarke b { position: absolute; top: -2px; left: 6px; font-size: .9rem; color: var(--accent); }
+.eachse { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -2370,7 +2388,7 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
 // Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
-const APP_V = "20261214e";
+const APP_V = "20261214f";
 (function updateCheck() {
   const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
     v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
@@ -2670,11 +2688,13 @@ function renderFach(k, komp) {
     </header>
     ${(() => { const alleR = rubrikenIn(k, kObj ? komp : null), ks = [...new Set(alleR.map(r => r.karten).filter(Boolean))], sk = [...new Set(alleR.map(r => r.seekarte).filter(Boolean))];
       return ks.length || sk.length ? `<div class="kartenlinks">${sk.map(x => `<a class="btn" href="#seekarte-${encodeURIComponent(x)}">${esc(spielVon(x).link)}</a>`).join("")}${ks.map(x => `<a class="btn ghost" href="#karten-${x}">Karteikarten mit ${KARTEN[x].karten.length} Fachbegriffen</a>`).join("")}</div>${sk.length && !S.isTeacher ? spielHinweis(sk) : ""}` : ""; })()}
+    ${k === "franz" && window.einstufungBanner ? einstufungBanner(komp) : ""}
     ${rubs.length ? `<div class="filters" role="group" aria-label="Rubrik wählen">${chips}</div>` : ""}
     ${sections}
     ${mixPanel(rubs)}`;
   bindTop();
   mixBind(rubs);
+  if (window.einstufungBind) einstufungBind();
   app.querySelectorAll(".chip").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderFach(k, komp); });
   app.querySelectorAll(".card").forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
 }
@@ -2695,7 +2715,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214e" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214f" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3597,7 +3617,7 @@ async function renderTeacher(msg = "") {
   bindTop();
   const err = await loadTeacherData();
   if (S.vTimer) { clearInterval(S.vTimer); S.vTimer = null; }
-  const tabs = [["dashboard", "Dashboard"], ["verlauf", "Verlauf"], ["fortschritt", "Tabelle"], ["gruppen", "Gruppen & Mitglieder"]]
+  const tabs = [["dashboard", "Dashboard"], ["verlauf", "Verlauf"], ["fortschritt", "Tabelle"], ["einstufung", "Einstufungstests"], ["gruppen", "Gruppen & Mitglieder"]]
     .map(([k, l]) => `<button class="chip" data-tab="${k}" aria-pressed="${S.tab === k}">${l}</button>`).join("");
   app.innerHTML = topbar() + `
     <header class="top">
@@ -3611,7 +3631,7 @@ async function renderTeacher(msg = "") {
     <div id="tabbody"></div>`;
   bindTop();
   app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.detail = null; renderTeacher(); });
-  if (S.tab === "dashboard") renderDashboard(); else if (S.tab === "verlauf") renderVerlauf(); else if (S.tab === "fortschritt") renderFortschritt(); else renderGruppen();
+  if (S.tab === "dashboard") renderDashboard(); else if (S.tab === "verlauf") renderVerlauf(); else if (S.tab === "fortschritt") renderFortschritt(); else if (S.tab === "einstufung" && window.renderEinstufungLP) renderEinstufungLP(document.getElementById("tabbody")); else renderGruppen();
 }
 
 function membersInSel() {
@@ -3635,6 +3655,7 @@ function renderVerlauf() {
   const info = e => {
     const u = UNITS.find(x => x.id === e.unit_id);
     if (u) return { fach: fachName(fachVon(u.r)), titel: (KUERZEL[u.id] ? KUERZEL[u.id] + " · " : "") + u.titel };
+    const ei = window.einstufungInfo && einstufungInfo(e); if (ei) return ei;
     if (e.unit_id === "duell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `gegen ${a.gegnerName || "?"} · ${a.themaName || ""}${a.stufe ? " " + "★".repeat(a.stufe) : ""} · ${a.spieler === 1 ? "Einzelrunde" : a.spieler > 2 ? `Platz ${a.platz} von ${a.spieler}` : a.ergebnis === "sieg" ? "gewonnen" : a.ergebnis === "niederlage" ? "verloren" : "unentschieden"}${a.zeit ? ` · ${Math.round(a.zeit / 1000)} s` : ""}` }; }
     if (e.unit_id === "klassenduell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `${a.themaName || ""} · Platz ${a.rang || "?"} von ${a.teilnehmende || "?"}` }; }
     const g = (typeof SPIELE !== "undefined" ? SPIELE : []).find(x => x.id === e.unit_id);
@@ -3649,7 +3670,7 @@ function renderVerlauf() {
     const leute = new Set(g.list.map(e => e.email)).size;
     const rows = g.list.map(e => {
       const m = byMail[e.email], i = info(e), st = e.antworten && e.antworten.stufe;
-      const pct = e.total ? Math.round(100 * e.punkte / e.total) : null;
+      const pct = e.total && !String(e.unit_id).startsWith("einst-") ? Math.round(100 * e.punkte / e.total) : null;
       return `<tr><td class="vz">${new Date(e.created_at).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}</td>
         <td>${esc(m.name)}</td><td class="vf">${esc(i.fach)}</td><td>${esc(i.titel)}${st ? ` <span class="hint">(${"★".repeat(st)})</span>` : ""}</td>
         <td class="vp ${pctClass(pct)}">${e.punkte}/${e.total}</td></tr>`;
@@ -4047,6 +4068,7 @@ function confirmed(btn, label, fn) {
 function route() {
   if (!S.email) return renderLogin();
   const id = location.hash.replace("#", "");
+  if (id.startsWith("einst-") && window.renderEinstufung && (S.isTeacher || S.member)) return renderEinstufung(id.slice(6));
   if (S.isTeacher) {
     const u = UNITS.find(x => x.id === id);
     if (u) return renderUnit(u);
@@ -4079,6 +4101,7 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261214e"></script>
+<script src="duell.js?v=20261214f"></script>
+<script src="einstufung.js?v=20261214f"></script>
 </body>
 </html>
