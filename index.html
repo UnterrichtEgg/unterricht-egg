@@ -10,14 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261207d"></script>
-<script src="themen2-hoeren.js?v=20261207d"></script>
-<script src="themen2-lesen.js?v=20261207d"></script>
-<script src="mathe.js?v=20261207d"></script>
-<script src="sprache.js?v=20261207d"></script>
-<script src="beruf-extra.js?v=20261207d"></script>
-<script src="beruf.js?v=20261207d"></script>
-<script src="mischen.js?v=20261207d"></script>
+<script src="stufen.js?v=20261214a"></script>
+<script src="themen2-hoeren.js?v=20261214a"></script>
+<script src="themen2-lesen.js?v=20261214a"></script>
+<script src="franz2.js?v=20261214a"></script>
+<script src="mathe.js?v=20261214a"></script>
+<script src="sprache.js?v=20261214a"></script>
+<script src="beruf-extra.js?v=20261214a"></script>
+<script src="beruf.js?v=20261214a"></script>
+<script src="mischen.js?v=20261214a"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -46,6 +47,7 @@
   --romandie: #c0392b;
   --decouvertes: #7a4fb5;
   --histoires: #0f7b6c;
+  --fquotidien: #b5541c; --fados: #7a3fb0; --ftravail: #2f7d32; --fpratique: #9a6b00;
   --lsport: #1f7a4d;
   --lberuf: #6a3fb0;
   --lgesell: #b3541e;
@@ -70,13 +72,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #12171d; --surface: #1b222a; --ink: #e8edf2; --muted: #9aa7b4; --line: #2e3843;
-    --accent: #8aa2ff; --sport: #5cc492; --gesellschaft: #f0965e; --geschichte: #e88a98; --biologie: #5ccbd4; --beruf: #b79cff; --welt: #e4b54a; --deutsch: #8aa2ff; --franz: #7fb8ff; --rzg: #7fd08c; --bv: #f0b44c; --blog: #f0b44c; --bfage: #5ccbd4; --expg: #7fd08c; --expe: #f08d4f; --polit: #ff6b7d; --frankreich: #7fb8ff; --romandie: #f29b8f; --decouvertes: #b79cff; --histoires: #5ccbb8; --lsport: #5cc492; --lberuf: #b79cff; --lgesell: #f0965e; --lnatur: #5ccbd4; --wsport: #f0857a; --wwelt: #e4b54a; --wstyle: #f08dbd; --wtech: #8aa2ff; --rrecht: #5ccbd4; --rgramm: #f08dbd; --rwort: #b79af0; --mathe: #5cc492; --mzv: #8aa2ff; --mfr: #f0965e; --mgf: #5cc492;
+    --accent: #8aa2ff; --sport: #5cc492; --gesellschaft: #f0965e; --geschichte: #e88a98; --biologie: #5ccbd4; --beruf: #b79cff; --welt: #e4b54a; --deutsch: #8aa2ff; --franz: #7fb8ff; --rzg: #7fd08c; --bv: #f0b44c; --blog: #f0b44c; --bfage: #5ccbd4; --expg: #7fd08c; --expe: #f08d4f; --polit: #ff6b7d; --frankreich: #7fb8ff; --romandie: #f29b8f; --decouvertes: #b79cff; --histoires: #5ccbb8; --fquotidien: #f29b6a; --fados: #c39af0; --ftravail: #7fd08c; --fpratique: #e4c15a; --lsport: #5cc492; --lberuf: #b79cff; --lgesell: #f0965e; --lnatur: #5ccbd4; --wsport: #f0857a; --wwelt: #e4b54a; --wstyle: #f08dbd; --wtech: #8aa2ff; --rrecht: #5ccbd4; --rgramm: #f08dbd; --rwort: #b79af0; --mathe: #5cc492; --mzv: #8aa2ff; --mfr: #f0965e; --mgf: #5cc492;
     --ok: #5cc492; --bad: #ff8a80; --okbg: #17332a; --badbg: #3a1f1d; --mid: #f0c060; --midbg: #3a2f14; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12171d; --surface: #1b222a; --ink: #e8edf2; --muted: #9aa7b4; --line: #2e3843;
-  --accent: #8aa2ff; --sport: #5cc492; --gesellschaft: #f0965e; --geschichte: #e88a98; --biologie: #5ccbd4; --beruf: #b79cff; --welt: #e4b54a; --deutsch: #8aa2ff; --franz: #7fb8ff; --rzg: #7fd08c; --bv: #f0b44c; --blog: #f0b44c; --bfage: #5ccbd4; --expg: #7fd08c; --expe: #f08d4f; --polit: #ff6b7d; --frankreich: #7fb8ff; --romandie: #f29b8f; --decouvertes: #b79cff; --histoires: #5ccbb8; --lsport: #5cc492; --lberuf: #b79cff; --lgesell: #f0965e; --lnatur: #5ccbd4; --wsport: #f0857a; --wwelt: #e4b54a; --wstyle: #f08dbd; --wtech: #8aa2ff; --rrecht: #5ccbd4; --rgramm: #f08dbd; --rwort: #b79af0; --mathe: #5cc492; --mzv: #8aa2ff; --mfr: #f0965e; --mgf: #5cc492;
+  --accent: #8aa2ff; --sport: #5cc492; --gesellschaft: #f0965e; --geschichte: #e88a98; --biologie: #5ccbd4; --beruf: #b79cff; --welt: #e4b54a; --deutsch: #8aa2ff; --franz: #7fb8ff; --rzg: #7fd08c; --bv: #f0b44c; --blog: #f0b44c; --bfage: #5ccbd4; --expg: #7fd08c; --expe: #f08d4f; --polit: #ff6b7d; --frankreich: #7fb8ff; --romandie: #f29b8f; --decouvertes: #b79cff; --histoires: #5ccbb8; --fquotidien: #f29b6a; --fados: #c39af0; --ftravail: #7fd08c; --fpratique: #e4c15a; --lsport: #5cc492; --lberuf: #b79cff; --lgesell: #f0965e; --lnatur: #5ccbd4; --wsport: #f0857a; --wwelt: #e4b54a; --wstyle: #f08dbd; --wtech: #8aa2ff; --rrecht: #5ccbd4; --rgramm: #f08dbd; --rwort: #b79af0; --mathe: #5cc492; --mzv: #8aa2ff; --mfr: #f0965e; --mgf: #5cc492;
   --ok: #5cc492; --bad: #ff8a80; --okbg: #17332a; --badbg: #3a1f1d; --mid: #f0c060; --midbg: #3a2f14; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -322,6 +324,11 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 .rbars { display: grid; gap: 10px; }
 .mixbox { margin-top: 26px; border: 2px dashed var(--line); }
 .mixbox h2 { margin-top: 0; }
+.aplayer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.aplayer .atempo { display: flex; gap: 6px; align-items: center; font-weight: 600; margin-left: auto; }
+.aprog { height: 8px; border-radius: 6px; background: color-mix(in srgb, var(--line) 60%, transparent); overflow: hidden; margin: 12px 0 6px; }
+.aprog span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.transkript { margin-top: 10px; }
 .duellbanner { display: flex; gap: 14px; align-items: center; padding: 14px 18px; margin: 0 0 18px; border-radius: 14px; border: 2px solid var(--accent); text-decoration: none; color: inherit; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .duellbanner > span:first-child { font-size: 1.8rem; }
 .duellbanner strong { display: block; font-size: 1.1rem; }
@@ -444,6 +451,10 @@ const RUBRIKEN = [
   { key: "romandie", name: "La Suisse romande · Westschweiz", fach: "franz", kompetenz: "hoeren", kuerzel: "WS" },
   { key: "decouvertes", name: "Découvertes · Spannendes entdecken", fach: "franz", kompetenz: "lesen", kuerzel: "LD" },
   { key: "histoires", name: "Histoires · Geschichten aus dem Alltag", fach: "franz", kompetenz: "lesen", kuerzel: "LH" },
+  { key: "fquotidien", name: "Au quotidien · Alltagsdialoge (Vorlesestimme)", fach: "franz", kompetenz: "hoeren", kuerzel: "AQ" },
+  { key: "fados", name: "Ma vie · Jugendliche erzählen (Vorlesestimme)", fach: "franz", kompetenz: "hoeren", kuerzel: "MV" },
+  { key: "ftravail", name: "Le monde du travail · Lehre und Beruf (Vorlesestimme)", fach: "franz", kompetenz: "hoeren", kuerzel: "MT" },
+  { key: "fpratique", name: "Textes pratiques · Alltagstexte", fach: "franz", kompetenz: "lesen", kuerzel: "TP" },
   { key: "lsport", name: "Sport & Freizeit", fach: "deutsch", kompetenz: "lesen", kuerzel: "LS" },
   { key: "lberuf", name: "Lehrstelle & Zukunft", fach: "deutsch", kompetenz: "lesen", kuerzel: "LB" },
   { key: "lgesell", name: "Gesellschaft & Medien", fach: "deutsch", kompetenz: "lesen", kuerzel: "LG" },
@@ -2348,6 +2359,7 @@ const KONFIGURIERT = CONFIG.SUPABASE_URL.startsWith("https://");
 const sb = KONFIGURIERT && window.supabase ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY) : null;
 
 if (window.THEMEN2_UNITS) UNITS.push(...window.THEMEN2_UNITS);
+if (window.FRANZ2_UNITS) UNITS.push(...window.FRANZ2_UNITS);
 if (window.SPRACHE_UNITS) UNITS.push(...window.SPRACHE_UNITS);
 if (window.MATHE_UNITS) UNITS.push(...window.MATHE_UNITS);
 if (window.BERUF_UNITS) UNITS.push(...window.BERUF_UNITS);
@@ -2669,7 +2681,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261207d" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214a" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3322,7 +3334,7 @@ function renderUnit(u0) {
       ${u.typ === "text" ? `<section class="block">
         <h3><span class="step">${esc(u.texttitel || "Zusammenfassung")}</span>${u.texttitel ? ` ${esc(u.titel)}` : ""}</h3>
         ${String(u.text).split("\n\n").map(p => `<p class="lesetext">${esc(p)}</p>`).join("")}
-      </section>` : `<section class="block">
+      </section>` : u.typ === "audio" ? audioHtml(u) : `<section class="block">
         <h3><span class="step">Während des Hörens</span></h3>
         <div class="video">${videoHtml(u)}</div>
         <span class="videolink">Video lädt nicht? <a href="https://www.youtube.com/watch?v=${u.yt}" target="_blank" rel="noopener">Auf YouTube öffnen</a></span>
@@ -3360,8 +3372,80 @@ function renderUnit(u0) {
   if (sub) sub.onclick = () => submit(u, sub);
   document.getElementById("pdf").onclick = () => makePdf(u, true);
   document.getElementById("pdfleer").onclick = () => makePdf(u, false);
+  if (u.typ === "audio") audioBind(u);
   window.scrollTo(0, 0);
 }
+// ---------------------------------------------------------------- Hörtexte mit Vorlesestimme (Sprachausgabe des Browsers, kostenlos)
+const AUDIO_TEMPO = { 1: 0.78, 2: 0.88, 3: 0.98 };
+function audioSaetze(text) {
+  const out = [];
+  String(text).split("\n").map(z => z.trim()).filter(Boolean).forEach(zeile => {
+    const m = /^([A-ZÀ-Ý][\wà-ÿ'.-]{0,20}(?: [A-ZÀ-Ý][\wà-ÿ'-]{1,20})?)\s?:\s+(.+)$/.exec(zeile);
+    const wer = m ? m[1] : null, inhalt = m ? m[2] : zeile;
+    inhalt.split(/(?<=[.!?…»])\s+(?=[«A-ZÀ-Ý0-9-])/).forEach(t => { if (/[a-zà-ÿ0-9]/i.test(t)) out.push({ wer, t: t.trim() }); });
+  });
+  return out;
+}
+function audioHtml(u) {
+  const st = u.stufe || 1;
+  return `<section class="block audio">
+    <h3><span class="step">Während des Hörens</span> 🔊 Vorlesestimme</h3>
+    <p class="hint" style="margin:0 0 10px">Eine Computerstimme liest den Text auf Französisch vor, im Tempo für dein Niveau. Höre ihn zuerst ganz, danach so oft du willst. Den Text zum Mitlesen siehst du erst nach dem Abgeben.</p>
+    <div class="aplayer">
+      <button class="btn" id="aplay" type="button">▶ Abspielen</button>
+      <button class="btn ghost" id="azurueck" type="button">⏮ Satz zurück</button>
+      <button class="btn ghost" id="awdh" type="button">🔁 Satz wiederholen</button>
+      <button class="btn ghost" id="astop" type="button">⏹ Stopp</button>
+      <label class="atempo">Tempo <select id="atempo"><option value="0.82">langsamer</option><option value="1" selected>normal</option><option value="1.12">schneller</option></select></label>
+    </div>
+    <div class="aprog"><span id="abar"></span></div>
+    <p class="hint" id="ainfo" aria-live="polite">Bereit · ${audioSaetze(u.text).length} Sätze</p>
+    <details class="loesung transkript" ${S.isTeacher ? "" : "hidden"}><summary>Hörtext anzeigen</summary>${String(u.text).split("\n\n").map(p => `<p class="lesetext">${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}</details>
+  </section>`;
+}
+function audioBind(u) {
+  const info = document.getElementById("ainfo"), bar = document.getElementById("abar"), play = document.getElementById("aplay");
+  if (!("speechSynthesis" in window)) { info.textContent = "Dieser Browser kann leider nicht vorlesen. Bitte Chrome, Edge oder Safari verwenden."; play.disabled = true; return; }
+  const synth = window.speechSynthesis, saetze = audioSaetze(u.text);
+  const sprecher = [...new Set(saetze.map(x => x.wer).filter(Boolean))];
+  let stimmen = [], i = 0, laeuft = false, pause = false, gen = 0;
+  const ladeStimmen = () => {
+    const rang = v => (/fr-CH/i.test(v.lang) ? 0 : /fr-FR/i.test(v.lang) ? 1 : 2) + (/google|amélie|amelie|thomas|audrey|aurélie|denise|hortense|julie|paul/i.test(v.name) ? 0 : 0.5);
+    stimmen = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => rang(a) - rang(b));
+    if (!stimmen.length && synth.getVoices().length) info.textContent = "Auf diesem Gerät ist keine französische Stimme installiert. Es wird eine andere Stimme verwendet.";
+  };
+  ladeStimmen(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = ladeStimmen;
+  const anzeigen = () => { bar.style.width = Math.round(100 * Math.min(i, saetze.length) / saetze.length) + "%"; };
+  const sprich = nurEiner => {
+    const g = ++gen; synth.cancel();
+    if (i >= saetze.length) { laeuft = false; i = 0; bar.style.width = "100%"; play.textContent = "▶ Nochmals abspielen"; info.textContent = "Fertig. Du kannst den Text nochmals anhören."; return; }
+    const x = saetze[i], ut = new SpeechSynthesisUtterance(x.t);
+    ut.lang = "fr-FR";
+    const si = x.wer ? sprecher.indexOf(x.wer) : 0;
+    if (stimmen.length) ut.voice = stimmen[si % stimmen.length];
+    if (x.wer && stimmen.length < 2) ut.pitch = si % 2 ? 1.25 : 0.9;
+    ut.rate = (AUDIO_TEMPO[u.stufe || 1] || 0.9) * +document.getElementById("atempo").value;
+    ut.onend = () => {
+      if (g !== gen) return;
+      i++; anzeigen();
+      if (nurEiner) { laeuft = false; play.textContent = "▶ Weiter"; return; }
+      setTimeout(() => { if (g === gen && laeuft && !pause) sprich(); }, x.wer ? 450 : 250);
+    };
+    info.textContent = `Satz ${i + 1} von ${saetze.length}${x.wer && sprecher.length > 1 ? " · spricht: " + x.wer : ""}`;
+    synth.speak(ut);
+  };
+  play.onclick = () => {
+    if (laeuft && !pause) { pause = true; synth.pause(); play.textContent = "▶ Weiter"; return; }
+    if (laeuft && pause) { pause = false; synth.resume(); play.textContent = "⏸ Pause"; return; }
+    laeuft = true; pause = false; play.textContent = "⏸ Pause"; sprich();
+  };
+  document.getElementById("astop").onclick = () => { gen++; synth.cancel(); laeuft = false; pause = false; i = 0; anzeigen(); play.textContent = "▶ Abspielen"; info.textContent = "Gestoppt."; };
+  document.getElementById("azurueck").onclick = () => { i = Math.max(0, i - 1); laeuft = false; pause = false; sprich(true); };
+  document.getElementById("awdh").onclick = () => { if (!laeuft) i = Math.max(0, i - 1); laeuft = false; pause = false; sprich(true); };
+  const weg = () => { gen++; synth.cancel(); window.removeEventListener("hashchange", weg); };
+  window.addEventListener("hashchange", weg);
+}
+
 function showLoesungen() { document.querySelectorAll(".loesung").forEach(d => d.hidden = false); }
 
 async function submit(u, btn) {
@@ -3446,7 +3530,7 @@ function makePdf(u, filled) {
   const lines = n => { for (let k = 0; k < n; k++) { need(9); y += 8; doc.setDrawColor(170); doc.line(M, y, M + CW, y); } y += 4; };
   text("Unterricht Egg · " + fachName(fachVon(u.r)) + " · " + rubrikName(u.r) + " · " + KUERZEL[u.id], 9);
   text(u.titel + (hatStufen(u) ? "  (Niveau " + (u.stufe || 1) + " von 3: " + STUFE_NAMEN[u.stufe || 1] + ")" : ""), 16, "bold");
-  text(u.kanal + (u.yt ? " · youtube.com/watch?v=" + u.yt : " · " + u.dauer), 9);
+  text(u.kanal + (u.yt ? " · youtube.com/watch?v=" + u.yt : " · " + u.dauer) + (u.typ === "audio" ? " · Den Hörtext auf der Plattform anhören." : ""), 9);
   y += 2;
   text("Name: " + (name || "______________________________") + "      Datum: " + (filled ? new Date().toLocaleDateString("de-CH") : "______________"), 11);
   y += 3;
@@ -3919,6 +4003,6 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261207d"></script>
+<script src="duell.js?v=20261214a"></script>
 </body>
 </html>
