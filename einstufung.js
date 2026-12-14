@@ -313,6 +313,7 @@
         const fr = frStimmen();
         const ut = new SpeechSynthesisUtterance("Bonjour ! Ceci est un test. Tu m'entends bien ?"); ut.lang = "fr-FR"; ut.rate = 0.9;
         if (fr.length) ut.voice = fr[0];
+        const wartezeit = STIMME.startZeit(fr[0]);
         let ok = false;
         ut.onstart = () => { ok = true; inf.textContent = "Du solltest jetzt eine französische Stimme hören." + (fr.length ? "" : " (Keine französische Stimme gefunden, es liest eine andere Stimme.)"); };
         inf.textContent = "…";
@@ -320,7 +321,7 @@
           if (ok) return;
           if (fr.length || !ohneT) { if (fr.length) sperre(fr[0]); else ohneT = true; inf.textContent = "Kein Ton – es wird eine andere Stimme versucht …"; versuch(); return; }
           inf.textContent = "Es kommt kein Ton. Lautstärke und Kopfhörer prüfen, beim iPad den Lautlos-Schalter ausschalten oder einen anderen Browser verwenden.";
-        }, 3500); }, 150);
+        }, wartezeit); }, 150);
       };
       versuch();
     };
@@ -371,23 +372,15 @@
 
   // ------------------------------------------------------------ Vorlesen (max. 2×)
   let stopp = () => {};
-  const GUT = ["thomas", "audrey", "aurélie", "aurelie", "marie", "daniel", "google", "denise", "henri", "julie", "paul", "hortense", "vivienne", "remy", "flo", "amélie", "amelie", "jacques", "eddy"];
-  const SPASS = /grandma|grandpa|rocko|shelley|sandy|reed|bubbles|albert|bahh|bells|boing|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox/;
-  const schlecht = () => { try { return JSON.parse(localStorage.getItem("einst:stumm") || "{}"); } catch (e) { return {}; } };
-  // Online-Stimmen (Edge «Natural») kommen übers Internet und sind im Schulnetz oft blockiert → dann nur lokale Stimmen
-  const sperre = v => { const b = schlecht(); if (v && v.localService === false) b.online = 1; else if (v) b[v.name] = 1; else b.alle = 1; try { localStorage.setItem("einst:stumm", JSON.stringify(b)); } catch (e) {} };
-  function frStimmen() {
-    const b = schlecht();
-    const rang = v => { const n = v.name.toLowerCase(); const i = GUT.findIndex(g => n.includes(g)); return (i < 0 ? 40 : i) + (SPASS.test(n) ? 100 : 0); };
-    return window.speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang) && !b[v.name] && !(b.online && v.localService === false)).sort((a, c) => rang(a) - rang(c));
-  }
+  const frStimmen = () => STIMME.liste();
+  const sperre = v => STIMME.sperre(v);
   function audioBinden(s, st, skill) {
     const play = document.getElementById("eplay"), info = document.getElementById("einfo"), bar = document.getElementById("ebar");
     if (!("speechSynthesis" in window)) { info.textContent = "Dieser Browser kann leider nicht vorlesen. Bitte Chrome, Edge oder Safari verwenden."; play.disabled = true; return; }
     const synth = window.speechSynthesis, saetze = audioSaetze(s.text);
     const sprecher = [...new Set(saetze.map(x => x.wer).filter(Boolean))];
-    const tempo = mb(s) < -1 ? 0.8 : mb(s) < 1 ? 0.9 : 1.0;
-    let stimmen = [], gen = 0, ohne = false;
+    const tempo = mb(s) < -1 ? 0.82 : mb(s) < 1 ? 0.92 : 1.0;
+    let stimmen = [], gen = 0, ohne = false, ersteStimme = null;
     const ladeStimmen = () => { stimmen = frStimmen(); };
     ladeStimmen(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = ladeStimmen;
     setTimeout(() => { if (!stimmen.length && document.getElementById("eplay") === play) { const w = document.createElement("p"); w.className = "hint"; w.textContent = "Hinweis: Auf diesem Gerät ist keine französische Stimme installiert. Der Text wird mit einer anderen Stimme gelesen. Besser Chrome oder Edge verwenden."; play.parentNode.after(w); } }, 1200);
@@ -407,7 +400,7 @@
       const fehler = () => {
         if (g !== gen) return; gen++; clearTimeout(wache); synth.cancel(); bar.style.width = "0%";
         // automatisch eine andere Stimme versuchen (zuerst lokale statt Online-Stimmen), Abspielen wird nicht gezählt
-        if (stimmen.length || !ohne) { if (stimmen.length) sperre(stimmen[0]); else ohne = true; ladeStimmen(); info.textContent = "Kein Ton – es wird eine andere Stimme versucht …"; play.disabled = false; setTimeout(() => play.click(), 200); return; }
+        if (stimmen.length || !ohne) { if (stimmen.length) sperre(ersteStimme || stimmen[0]); else ohne = true; ladeStimmen(); info.textContent = "Kein Ton – es wird eine andere Stimme versucht …"; play.disabled = false; setTimeout(() => play.click(), 200); return; }
         status(); info.textContent = HILFE; info.classList.add("err");
       };
       const sprich = () => {
@@ -416,9 +409,10 @@
         if (i >= saetze.length) { bar.style.width = "100%"; status(); return; }
         const x = saetze[i], ut = new SpeechSynthesisUtterance(x.t);
         ut.lang = "fr-FR";
-        const si = x.wer ? sprecher.indexOf(x.wer) : 0;
-        if (stimmen.length) ut.voice = stimmen[si % stimmen.length];
-        if (x.wer && stimmen.length < 2) ut.pitch = si % 2 ? 1.25 : 0.9;
+        const si = x.wer ? sprecher.indexOf(x.wer) : 0, stimme = STIMME.fuer(x.wer, sprecher);
+        if (stimme) ut.voice = stimme;
+        if (!gezaehlt) ersteStimme = stimme;
+        if (x.wer && STIMME.verschieden(sprecher) < Math.min(2, sprecher.length)) ut.pitch = si % 2 ? 1.2 : 0.92;
         ut.rate = tempo;
         let fertigSatz = false;
         const weiterSatz = () => { if (g !== gen || fertigSatz) return; fertigSatz = true; clearTimeout(wache); i++; bar.style.width = Math.round(100 * i / saetze.length) + "%"; setTimeout(sprich, x.wer ? 450 : 250); };
@@ -433,7 +427,7 @@
         ut.onerror = ev => { if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return; gezaehlt ? weiterSatz() : fehler(); };
         info.textContent = `Satz ${i + 1} von ${saetze.length}`;
         synth.speak(ut);
-        if (!gezaehlt) wache = setTimeout(fehler, 3500);   // startet die Stimme gar nicht: Fehler anzeigen, nicht zählen
+        if (!gezaehlt) wache = setTimeout(fehler, STIMME.startZeit(stimme));   // startet die Stimme gar nicht: Fehler anzeigen, nicht zählen
       };
       bar.style.width = "0%";
       setTimeout(sprich, 150);   // Chrome verschluckt sonst manchmal den ersten Satz direkt nach cancel()

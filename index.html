@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261214h"></script>
-<script src="themen2-hoeren.js?v=20261214h"></script>
-<script src="themen2-lesen.js?v=20261214h"></script>
-<script src="franz2.js?v=20261214h"></script>
-<script src="mathe.js?v=20261214h"></script>
-<script src="sprache.js?v=20261214h"></script>
-<script src="beruf-extra.js?v=20261214h"></script>
-<script src="beruf.js?v=20261214h"></script>
-<script src="mischen.js?v=20261214h"></script>
+<script src="stufen.js?v=20261214i"></script>
+<script src="themen2-hoeren.js?v=20261214i"></script>
+<script src="themen2-lesen.js?v=20261214i"></script>
+<script src="franz2.js?v=20261214i"></script>
+<script src="mathe.js?v=20261214i"></script>
+<script src="sprache.js?v=20261214i"></script>
+<script src="beruf-extra.js?v=20261214i"></script>
+<script src="beruf.js?v=20261214i"></script>
+<script src="mischen.js?v=20261214i"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -2388,7 +2388,7 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
 // Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
-const APP_V = "20261214h";
+const APP_V = "20261214i";
 (function updateCheck() {
   const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
     v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
@@ -2715,7 +2715,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214h" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214i" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3410,7 +3410,42 @@ function renderUnit(u0) {
   window.scrollTo(0, 0);
 }
 // ---------------------------------------------------------------- Hörtexte mit Vorlesestimme (Sprachausgabe des Browsers, kostenlos)
-const AUDIO_TEMPO = { 1: 0.78, 2: 0.88, 3: 0.98 };
+const AUDIO_TEMPO = { 1: 0.8, 2: 0.9, 3: 1.0 };
+// Stimmenwahl: natürliche Neuralstimmen (Edge «Natural», Google, Apple Premium) zuerst; Rollen nach Geschlecht
+const STIMME = (() => {
+  const SPASS = /grandma|grandpa|rocko|shelley|sandy|reed|bubbles|albert|bahh|bells|boing|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy/;
+  const FRAU_V = /denise|eloise|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|ariane|amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|google|charline|sylvie|caroline|virginie|chantal|manon|\bflo\b/;
+  const MANN_V = /henri|remy|rémy|alain|claude|jerome|jérôme|maurice|yves|fabrice|thomas|daniel|jacques|paul|antoine|gerard|guillaume|mathieu|nicolas|lucien|fabien/;
+  const FRAU_R = /^(marie|nina|julie|sara|mia|emma|in[eè]s|l[ée]a|clara|ana|chlo[ée]|zo[ée]|lina|camille|nathalie|sophie|mme|madame|dre|docteure|animatrice|vendeuse|cliente|passante|maman|m[eè]re|mamie|serveuse|secr[ée]taire|infirmi[eè]re|lisa|elena|sarah|laura|manon|jade|alice|lou)\b/i;
+  const guete = v => { const n = v.name.toLowerCase(); let q = 50;
+    if (/natural|neural|premium|enhanced|erweitert|amélioré|online/.test(n)) q = 0;
+    else if (/google/.test(n)) q = 8;
+    else if (/thomas|audrey|amélie|amelie|aurélie|aurelie|daniel|jacques/.test(n)) q = 15;
+    else if (/hortense|julie|paul/.test(n)) q = 30;
+    return q + (SPASS.test(n) ? 200 : 0); };
+  const gesperrt = () => { try { return JSON.parse(sessionStorage.getItem("stimme:stumm") || "{}"); } catch (e) { return {}; } };
+  const liste = () => { if (!("speechSynthesis" in window)) return []; const b = gesperrt();
+    return speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang) && !b[v.name] && !(b.__online && v.localService === false)).sort((a, c) => guete(a) - guete(c)); };
+  const geschlecht = v => FRAU_V.test(v.name.toLowerCase()) ? "f" : MANN_V.test(v.name.toLowerCase()) ? "m" : "?";
+  // Sprecher*in → Stimme: gleiche Person immer gleiche Stimme, verschiedene Personen möglichst verschiedene Stimmen
+  function fuer(wer, sprecher) {
+    const L = liste(); if (!L.length) return null;
+    if (!wer) return L[0];
+    const g = FRAU_R.test(wer) ? "f" : "m";
+    const gleich = (sprecher || []).filter(x => (FRAU_R.test(x) ? "f" : "m") === g);
+    const k = Math.max(0, gleich.indexOf(wer));
+    const beste = L.filter(v => guete(v) <= guete(L[0]) + 10);
+    const pool = [...beste.filter(v => geschlecht(v) === g), ...L.filter(v => geschlecht(v) === g && !beste.includes(v))];
+    if (pool.length) return pool[k % pool.length];
+    return L[(sprecher || []).indexOf(wer) % L.length] || L[0];
+  }
+  // bleibt eine Online-Stimme stumm, ist meist das Netz blockiert → alle Online-Stimmen für diese Sitzung auslassen
+  const sperre = v => { if (!v) return; const b = gesperrt(); b[v.name] = 1; if (v.localService === false) b.__online = 1; try { sessionStorage.setItem("stimme:stumm", JSON.stringify(b)); } catch (e) {} };
+  const startZeit = v => v && v.localService === false ? 7000 : 3500;   // Online-Stimmen brauchen beim ersten Mal etwas länger
+  const verschieden = (sprecher) => new Set((sprecher || []).map(w => (fuer(w, sprecher) || {}).name)).size;
+  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); }
+  return { liste, fuer, sperre, startZeit, verschieden, guete };
+})();
 function audioSaetze(text) {
   const out = [];
   String(text).split("\n").map(z => z.trim()).filter(Boolean).forEach(zeile => {
@@ -3443,11 +3478,9 @@ function audioBind(u) {
   const synth = window.speechSynthesis, saetze = audioSaetze(u.text);
   const sprecher = [...new Set(saetze.map(x => x.wer).filter(Boolean))];
   let stimmen = [], i = 0, laeuft = false, pause = false, gen = 0;
+  let gestartet = false, wache = null;
   const ladeStimmen = () => {
-    // natürliche Stimmen zuerst (Thomas, Audrey … , Microsoft, Google), Spassstimmen (Grandma, Rocko …) nur im Notfall
-    const GUT = ["thomas", "audrey", "aurélie", "aurelie", "marie", "daniel", "google", "denise", "henri", "julie", "paul", "hortense", "vivienne", "remy", "flo", "amélie", "amelie", "jacques", "eddy"];
-    const rang = v => { const n = v.name.toLowerCase(); const i = GUT.findIndex(g => n.includes(g)); return (i < 0 ? 40 : i) + (/grandma|grandpa|rocko|shelley|sandy|reed|bubbles|albert|bahh|bells|boing|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox/.test(n) ? 100 : 0) + (/fr-(FR|CH)/i.test(v.lang) ? 0 : 0.5); };
-    stimmen = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => rang(a) - rang(b));
+    stimmen = STIMME.liste();
     if (!stimmen.length && synth.getVoices().length) info.textContent = "Auf diesem Gerät ist keine französische Stimme installiert. Es wird eine andere Stimme verwendet.";
   };
   ladeStimmen(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = ladeStimmen;
@@ -3457,9 +3490,10 @@ function audioBind(u) {
     if (i >= saetze.length) { laeuft = false; i = 0; bar.style.width = "100%"; play.textContent = "▶ Nochmals abspielen"; info.textContent = "Fertig. Du kannst den Text nochmals anhören."; return; }
     const x = saetze[i], ut = new SpeechSynthesisUtterance(x.t);
     ut.lang = "fr-FR";
-    const si = x.wer ? sprecher.indexOf(x.wer) : 0;
-    if (stimmen.length) ut.voice = stimmen[si % stimmen.length];
-    if (x.wer && stimmen.length < 2) ut.pitch = si % 2 ? 1.25 : 0.9;
+    const si = x.wer ? sprecher.indexOf(x.wer) : 0, stimme = STIMME.fuer(x.wer, sprecher);
+    if (stimme) ut.voice = stimme;
+    if (x.wer && STIMME.verschieden(sprecher) < Math.min(2, sprecher.length)) ut.pitch = si % 2 ? 1.2 : 0.92;
+    ut.onstart = () => { if (g !== gen) return; gestartet = true; clearTimeout(wache); };
     ut.rate = (AUDIO_TEMPO[u.stufe || 1] || 0.9) * +document.getElementById("atempo").value;
     ut.onend = () => {
       if (g !== gen) return;
@@ -3469,6 +3503,12 @@ function audioBind(u) {
     };
     info.textContent = `Satz ${i + 1} von ${saetze.length}${x.wer && sprecher.length > 1 ? " · spricht: " + x.wer : ""}`;
     setTimeout(() => { if (g === gen) synth.speak(ut); }, 120);
+    if (!gestartet) { clearTimeout(wache); wache = setTimeout(() => {
+      if (g !== gen || gestartet) return;
+      // Stimme bleibt stumm (z. B. Online-Stimme im Schulnetz blockiert): andere Stimme versuchen
+      if (stimme) { STIMME.sperre(stimme); ladeStimmen(); info.textContent = "Kein Ton – es wird eine andere Stimme versucht …"; laeuft = true; pause = false; sprich(nurEiner); }
+      else { gen++; synth.cancel(); laeuft = false; play.textContent = "▶ Abspielen"; info.textContent = "Es kommt kein Ton. Lautstärke und Kopfhörer prüfen, beim iPad den Lautlos-Schalter ausschalten."; }
+    }, STIMME.startZeit(stimme) + 150); }
   };
   play.onclick = () => {
     if (laeuft && !pause) { pause = true; synth.pause(); play.textContent = "▶ Weiter"; return; }
@@ -4101,7 +4141,7 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261214h"></script>
-<script src="einstufung.js?v=20261214h"></script>
+<script src="duell.js?v=20261214i"></script>
+<script src="einstufung.js?v=20261214i"></script>
 </body>
 </html>
