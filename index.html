@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261214b"></script>
-<script src="themen2-hoeren.js?v=20261214b"></script>
-<script src="themen2-lesen.js?v=20261214b"></script>
-<script src="franz2.js?v=20261214b"></script>
-<script src="mathe.js?v=20261214b"></script>
-<script src="sprache.js?v=20261214b"></script>
-<script src="beruf-extra.js?v=20261214b"></script>
-<script src="beruf.js?v=20261214b"></script>
-<script src="mischen.js?v=20261214b"></script>
+<script src="stufen.js?v=20261214c"></script>
+<script src="themen2-hoeren.js?v=20261214c"></script>
+<script src="themen2-lesen.js?v=20261214c"></script>
+<script src="franz2.js?v=20261214c"></script>
+<script src="mathe.js?v=20261214c"></script>
+<script src="sprache.js?v=20261214c"></script>
+<script src="beruf-extra.js?v=20261214c"></script>
+<script src="beruf.js?v=20261214c"></script>
+<script src="mischen.js?v=20261214c"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -329,6 +329,7 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 .aprog { height: 8px; border-radius: 6px; background: color-mix(in srgb, var(--line) 60%, transparent); overflow: hidden; margin: 12px 0 6px; }
 .aprog span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 .transkript { margin-top: 10px; }
+.updbar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9999; background: var(--ink); color: var(--bg); padding: 10px 14px 10px 18px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); display: flex; gap: 14px; align-items: center; font-weight: 600; max-width: calc(100% - 24px); }
 .duellbanner { display: flex; gap: 14px; align-items: center; padding: 14px 18px; margin: 0 0 18px; border-radius: 14px; border: 2px solid var(--accent); text-decoration: none; color: inherit; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .duellbanner > span:first-child { font-size: 1.8rem; }
 .duellbanner strong { display: block; font-size: 1.1rem; }
@@ -2368,6 +2369,19 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 // Abgaben mit antworten.mv = 1 speichern die neue Reihenfolge; ältere Abgaben werden beim Anzeigen umgerechnet.
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
+// Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
+const APP_V = "20261214c";
+(function updateCheck() {
+  const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
+    v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
+    const d = document.createElement("div"); d.id = "updbar"; d.className = "updbar";
+    d.innerHTML = 'Es gibt eine neue Version der Plattform. <button class="btn" type="button">Jetzt neu laden</button>';
+    d.querySelector("button").onclick = () => { const u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); };
+    document.body.appendChild(d);
+  }).catch(() => {});
+  setTimeout(pruefe, 4000); setInterval(pruefe, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pruefe(); });
+})();
 // ältere Abgabe: gespeicherter Index (alte Reihenfolge) → Index in der neuen Reihenfolge
 const altIdx = (obj, v, a) => (a && a.mv) || !obj || !obj.perm || v == null ? v : Array.isArray(v) ? v.map(x => obj.perm.indexOf(x)) : typeof v === "number" ? obj.perm.indexOf(v) : v;
 // Kürzel pro Station, z. B. «SP1», «GE2»
@@ -2681,7 +2695,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214b" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214c" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -4049,6 +4063,6 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261214b"></script>
+<script src="duell.js?v=20261214c"></script>
 </body>
 </html>
