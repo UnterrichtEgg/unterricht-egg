@@ -296,11 +296,25 @@
           <li>Am Schluss bekommst du eine <strong>Punktzahl von 200 bis 800</strong> und dein Niveau nach dem Europäischen Referenzrahmen (A1.1 bis B1.2).${S.isTeacher ? "" : " Deine Lehrperson sieht das Ergebnis."}</li>
         </ul>
         ${skill === "hoeren" && !("speechSynthesis" in window) ? `<p class="err">Dieser Browser kann nicht vorlesen. Bitte Chrome, Edge oder Safari verwenden.</p>` : ""}
+        ${skill === "hoeren" ? `<div class="actions"><button class="btn ghost" id="etontest" type="button">🔈 Ton testen</button><span class="hint" id="etoninfo">Prüfe vor dem Start, ob du die Stimme hörst.</span></div>` : ""}
         <div class="actions"><button class="btn" id="estart">Test starten</button></div>
         ${S.isTeacher ? `<p class="hint">Als Lehrperson können Sie den Test ausprobieren. Ihr Ergebnis wird nicht gespeichert.</p>` : ""}
       </section>
       ${alt.length ? `<section class="block"><h3>Deine bisherigen Ergebnisse</h3>${alt.map(r => `<p style="margin:4px 0">${new Date(r.created_at).toLocaleDateString("de-CH")}: <strong>${r.punkte} Punkte · ${esc(stufeVon(r.punkte).ger)}</strong></p>`).join("")}</section>` : ""}`;
     bindTop();
+    const tt = document.getElementById("etontest");
+    if (tt) tt.onclick = () => {
+      const inf = document.getElementById("etoninfo");
+      if (!("speechSynthesis" in window)) { inf.textContent = "Dieser Browser kann nicht vorlesen. Bitte Chrome, Edge oder Safari verwenden."; return; }
+      const synth = window.speechSynthesis; synth.cancel();
+      const fr = synth.getVoices().filter(v => /^fr/i.test(v.lang));
+      const ut = new SpeechSynthesisUtterance("Bonjour ! Ceci est un test. Tu m'entends bien ?"); ut.lang = "fr-FR"; ut.rate = 0.9;
+      if (fr.length) ut.voice = fr.find(v => /thomas|audrey|amélie|amelie|google|denise|henri/i.test(v.name)) || fr[0];
+      let ok = false;
+      ut.onstart = () => { ok = true; inf.textContent = "Du solltest jetzt eine französische Stimme hören." + (fr.length ? "" : " (Keine französische Stimme installiert, es liest eine andere Stimme.)"); };
+      inf.textContent = "…";
+      setTimeout(() => { synth.speak(ut); setTimeout(() => { if (!ok) inf.textContent = "Es kommt kein Ton. Lautstärke und Kopfhörer prüfen, beim iPad den Lautlos-Schalter ausschalten oder einen anderen Browser (Chrome, Edge, Safari) verwenden."; }, 4000); }, 150);
+    };
     document.getElementById("estart").onclick = () => {
       const st = { skill, start: Date.now(), used: [], resp: [], cur: null };
       neueAufgabe(skill, st); sichern(skill, st); zeigeAufgabe(skill, st);
@@ -359,6 +373,7 @@
     const rang = v => { const n = v.name.toLowerCase(); const i = GUT.findIndex(g => n.includes(g)); return (i < 0 ? 40 : i) + (/grandma|grandpa|rocko|shelley|sandy|reed|bubbles|albert|bahh|bells|boing|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox/.test(n) ? 100 : 0); };
     const ladeStimmen = () => { stimmen = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => rang(a) - rang(b)); };
     ladeStimmen(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = ladeStimmen;
+    setTimeout(() => { if (!stimmen.length && document.getElementById("eplay") === play) { const w = document.createElement("p"); w.className = "hint"; w.textContent = "Hinweis: Auf diesem Gerät ist keine französische Stimme installiert. Der Text wird mit einer anderen Stimme gelesen. Besser Chrome oder Edge verwenden."; play.parentNode.after(w); } }, 1200);
     const status = () => {
       const rest = 2 - st.plays;
       play.disabled = rest <= 0;
@@ -367,13 +382,15 @@
     };
     status();
     stopp = () => { gen++; synth.cancel(); };
+    const HILFE = "Kein Ton? Lautstärke prüfen, Kopfhörer einstecken, beim iPad den Lautlos-Schalter ausschalten. Am besten Chrome, Edge oder Safari verwenden. Dein Abspielen wurde nicht gezählt.";
     play.onclick = () => {
       if (st.plays >= 2) return;
-      st.plays++; sichern(skill, st);
       const g = ++gen; synth.cancel(); play.disabled = true; play.textContent = "… wird abgespielt";
-      let i = 0;
+      let i = 0, gezaehlt = false, wache = null;
+      const fehler = () => { if (g !== gen) return; gen++; clearTimeout(wache); synth.cancel(); bar.style.width = "0%"; status(); info.textContent = HILFE; info.classList.add("err"); };
       const sprich = () => {
         if (g !== gen) return;
+        clearTimeout(wache);
         if (i >= saetze.length) { bar.style.width = "100%"; status(); return; }
         const x = saetze[i], ut = new SpeechSynthesisUtterance(x.t);
         ut.lang = "fr-FR";
@@ -381,11 +398,23 @@
         if (stimmen.length) ut.voice = stimmen[si % stimmen.length];
         if (x.wer && stimmen.length < 2) ut.pitch = si % 2 ? 1.25 : 0.9;
         ut.rate = tempo;
-        ut.onend = () => { if (g !== gen) return; i++; bar.style.width = Math.round(100 * i / saetze.length) + "%"; setTimeout(sprich, x.wer ? 450 : 250); };
+        let fertigSatz = false;
+        const weiterSatz = () => { if (g !== gen || fertigSatz) return; fertigSatz = true; clearTimeout(wache); i++; bar.style.width = Math.round(100 * i / saetze.length) + "%"; setTimeout(sprich, x.wer ? 450 : 250); };
+        ut.onstart = () => {
+          if (g !== gen) return;
+          if (!gezaehlt) { gezaehlt = true; st.plays++; sichern(skill, st); info.classList.remove("err"); }
+          clearTimeout(wache);
+          // Chrome bleibt manchmal mitten im Satz hängen: nach einer grosszügigen Zeit zum nächsten Satz
+          wache = setTimeout(() => { synth.cancel(); weiterSatz(); }, 4000 + x.t.length * 160 / tempo);
+        };
+        ut.onend = weiterSatz;
+        ut.onerror = ev => { if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return; gezaehlt ? weiterSatz() : fehler(); };
         info.textContent = `Satz ${i + 1} von ${saetze.length}`;
         synth.speak(ut);
+        if (!gezaehlt) wache = setTimeout(fehler, 5000);   // startet die Stimme gar nicht: Fehler anzeigen, nicht zählen
       };
-      bar.style.width = "0%"; sprich();
+      bar.style.width = "0%";
+      setTimeout(sprich, 150);   // Chrome verschluckt sonst manchmal den ersten Satz direkt nach cancel()
     };
     const weg = () => { stopp(); window.removeEventListener("hashchange", weg); };
     window.addEventListener("hashchange", weg);
