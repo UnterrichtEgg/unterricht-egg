@@ -1052,5 +1052,525 @@
         { q: "Erkläre den Ausdruck «avoir un plan B» in Lucas Situation.", l: "Eine zweite Möglichkeit haben: eine Berufslehre, falls die Hockeykarriere nicht klappt." },
         { q: "Écris en français : Quel est ton sport préféré et pourquoi ?", l: "Zum Beispiel: Mon sport préféré, c'est le basket, parce que c'est rapide." }] }
   });
+  // ======================= HÖREN · LE MONDE DU TRAVAIL =======================
+  F("mt-cuisinier", "ftravail", "audio", "Apprenti cuisinier", "Kevin macht eine Lehre als Koch in Montreux.", {
+    1: { vor: "Was macht ein Koch den ganzen Tag?",
+      text: "Bonjour, je m'appelle Kevin. J'ai dix-sept ans. Je suis apprenti cuisinier dans un hôtel à Montreux. L'apprentissage dure trois ans. Je commence à huit heures. D'abord, je coupe les légumes. Après, je prépare les sauces. À midi, il y a beaucoup de clients. C'est stressant ! J'aime mon métier, parce que j'adore cuisiner.",
+      wort: [["l'apprenti","der Lehrling"],["le cuisinier","der Koch"],["couper","schneiden"],["les légumes","das Gemüse"],["stressant","stressig"]],
+      mc: [
+        { q: "Wo arbeitet Kevin?", o: ["In einem Hotel in Montreux","In einer Bäckerei","In einem Spital"], a: 0 },
+        { q: "Wie lange dauert die Lehre?", o: ["Zwei Jahre","Drei Jahre","Vier Jahre"], a: 1 },
+        { q: "Was macht Kevin zuerst?", o: ["Er schneidet Gemüse","Er macht Saucen","Er putzt"], a: 0 }
+      ],
+      rf: [
+        { s: "Kevin ist 17 Jahre alt.", a: true },
+        { s: "Am Mittag ist es ruhig.", a: false, x: "Es hat viele Gäste, es ist stressig." },
+        { s: "Kevin kocht sehr gern.", a: true }
+      ],
+      offen: [{ q: "Wie heisst «der Lehrling» auf Französisch?", l: "l'apprenti" }] },
+    2: { vor: "Welche Vor- und Nachteile hat der Beruf Koch/Köchin?",
+      text: "Je suis en deuxième année d'apprentissage de cuisinier dans un grand hôtel à Montreux. Mes horaires sont un peu spéciaux : je travaille souvent de dix heures à quatorze heures, puis de dix-sept heures à vingt-deux heures. Entre les deux, j'ai une pause de trois heures. Je travaille aussi le week-end, mais j'ai deux jours de congé pendant la semaine.\nUn jour par semaine, je vais à l'école professionnelle à Vevey. Là, j'apprends la théorie : l'hygiène, la nutrition, le calcul des prix et aussi un peu d'anglais.\nCe que j'aime, c'est le travail en équipe et la créativité. Le mois dernier, le chef m'a permis de créer un dessert pour la carte : une mousse aux framboises avec du basilic. Les clients l'ont adorée ! Ce que j'aime moins, c'est la chaleur dans la cuisine en été et le stress quand il y a deux cents repas à servir.",
+      wort: [["les horaires","die Arbeitszeiten"],["le jour de congé","der freie Tag"],["l'école professionnelle","die Berufsschule"],["l'hygiène","die Hygiene"],["permettre","erlauben"],["la framboise","die Himbeere"],["la chaleur","die Hitze"]],
+      mc: [
+        { q: "Im wievielten Lehrjahr ist Kevin?", o: ["Im ersten","Im zweiten","Im dritten","Im vierten"], a: 1 },
+        { q: "Wie lange ist seine Pause zwischen Mittag und Abend?", o: ["Eine Stunde","Zwei Stunden","Drei Stunden","Vier Stunden"], a: 2 },
+        { q: "Wo besucht Kevin die Berufsschule?", o: ["In Montreux","In Vevey","In Lausanne","In Genf"], a: 1 },
+        { q: "Was hat Kevin kreiert?", o: ["Eine Suppe","Ein Dessert mit Himbeeren und Basilikum","Eine Pizza","Eine Sauce"], a: 1 }
+      ],
+      rf: [
+        { s: "Kevin arbeitet auch am Wochenende.", a: true },
+        { s: "Kevin hat keinen freien Tag in der Woche.", a: false, x: "Er hat zwei freie Tage unter der Woche." },
+        { s: "In der Berufsschule lernt Kevin auch etwas Englisch.", a: true },
+        { s: "Kevin mag die Hitze in der Küche im Sommer.", a: false, x: "Das mag er weniger." }
+      ],
+      offen: [{ q: "Was gefällt Kevin an seinem Beruf? Nenne zwei Dinge auf Deutsch.", l: "Die Teamarbeit und die Kreativität." },
+        { q: "Was bedeutet «Les clients l'ont adorée»?", l: "Die Gäste haben sie (die Mousse) geliebt." }] },
+    3: { vor: "Was passiert in einer grossen Hotelküche, wenn etwas schiefgeht?",
+      text: "Samedi dernier, nous avions un mariage de cent quatre-vingts personnes à l'hôtel. Toute l'équipe était sous pression depuis le matin. Le menu était prévu depuis des semaines : une entrée de saumon fumé, un filet de bœuf avec des légumes de saison, et un gâteau de mariage à trois étages.\nÀ seize heures, catastrophe : le frigo de la chambre froide est tombé en panne. Personne ne l'a remarqué tout de suite, et quand mon collègue est entré, il faisait déjà douze degrés à l'intérieur. Pour des raisons d'hygiène, le chef a décidé de jeter tout le saumon. C'est la règle : si la chaîne du froid est interrompue, on ne prend aucun risque.\nIl fallait trouver une solution en deux heures. Le chef a appelé un fournisseur, mais il n'avait plus de saumon. Alors, il a changé l'entrée : une soupe froide de petits pois à la menthe, avec des croûtons. Moi, j'étais responsable des croûtons et de la décoration. Mes mains tremblaient, mais j'ai réussi.\nLe soir, la mariée est venue en cuisine pour nous remercier. Elle a dit que la soupe était son plat préféré. Personne n'a su qu'il y avait eu un problème. Ce jour-là, j'ai compris deux choses : dans une cuisine, il faut savoir improviser, et l'hygiène est plus importante que tout.",
+      wort: [["sous pression","unter Druck"],["le saumon fumé","der Räucherlachs"],["la chambre froide","der Kühlraum"],["tomber en panne","ausfallen"],["jeter","wegwerfen"],["la chaîne du froid","die Kühlkette"],["le fournisseur","der Lieferant"],["trembler","zittern"],["improviser","improvisieren"]],
+      mc: [
+        { q: "Was für ein Anlass war am Samstag?", o: ["Ein Geburtstag","Eine Hochzeit mit 180 Personen","Ein Firmenfest","Ein Kongress"], a: 1 },
+        { q: "Was ist um 16 Uhr passiert?", o: ["Der Strom fiel aus","Der Kühlraum ist ausgefallen","Ein Koch wurde krank","Der Lieferant kam nicht"], a: 1 },
+        { q: "Warum wurde der Lachs weggeworfen?", o: ["Er schmeckte schlecht","Die Kühlkette war unterbrochen, aus Hygienegründen","Er war verbrannt","Die Braut wollte keinen Fisch"], a: 1 },
+        { q: "Was war Kevins Aufgabe für die neue Vorspeise?", o: ["Die Suppe kochen","Die Croûtons und die Dekoration","Den Lieferanten anrufen","Die Gäste informieren"], a: 1 }
+      ],
+      rf: [
+        { s: "Im Kühlraum war es schon 12 Grad.", a: true },
+        { s: "Der Lieferant konnte neuen Lachs liefern.", a: false, x: "Er hatte keinen Lachs mehr." },
+        { s: "Die neue Vorspeise war eine kalte Erbsensuppe mit Minze.", a: true },
+        { s: "Die Gäste haben bemerkt, dass es ein Problem gab.", a: false, x: "«Personne n'a su qu'il y avait eu un problème.»" }
+      ],
+      offen: [{ q: "Welche zwei Dinge hat Kevin an diesem Tag gelernt? Antworte auf Deutsch.", l: "In der Küche muss man improvisieren können, und Hygiene ist wichtiger als alles andere." },
+        { q: "Erkläre auf Deutsch, was «la chaîne du froid» ist und warum sie wichtig ist.", l: "Die Kühlkette: Lebensmittel müssen ohne Unterbruch gekühlt bleiben; sonst können sich Bakterien vermehren und Gäste krank werden." },
+        { q: "Écris en français : Le frigo est tombé en panne. Qu'est-ce qu'on fait ? (une phrase)", l: "Zum Beispiel: On jette les produits et on cherche une autre solution." }] }
+  });
+
+  F("mt-coiffeuse", "ftravail", "audio", "Apprentie coiffeuse", "Lina erzählt von ihrer Lehre als Coiffeuse.", {
+    1: { vor: "Was braucht eine Coiffeuse für ihre Arbeit?",
+      text: "Salut ! Je m'appelle Lina et je suis apprentie coiffeuse à Neuchâtel. J'aime beaucoup mon travail. Je lave les cheveux des clients. Je fais aussi des brushings. Le mercredi, je coupe les cheveux d'une poupée pour m'entraîner. Les clients sont gentils. Je suis debout toute la journée, alors j'ai souvent mal aux pieds.",
+      wort: [["la coiffeuse","die Coiffeuse"],["laver","waschen"],["les cheveux","die Haare"],["la poupée","die Puppe (hier: Übungskopf)"],["s'entraîner","üben"],["être debout","stehen"]],
+      mc: [
+        { q: "Wo macht Lina ihre Lehre?", o: ["In Neuchâtel","In Genf","In Sion"], a: 0 },
+        { q: "Woran übt Lina am Mittwoch?", o: ["An ihrer Mutter","An einem Übungskopf","An einer Kollegin"], a: 1 },
+        { q: "Was tut Lina oft weh?", o: ["Der Rücken","Die Füsse","Der Kopf"], a: 1 }
+      ],
+      rf: [
+        { s: "Lina wäscht den Kundinnen und Kunden die Haare.", a: true },
+        { s: "Lina sitzt den ganzen Tag.", a: false, x: "Sie steht den ganzen Tag." },
+        { s: "Die Kundschaft ist nett.", a: true }
+      ],
+      offen: [{ q: "Wie heisst «die Haare» auf Französisch?", l: "les cheveux" }] },
+    2: { vor: "Was macht eine gute Coiffeuse aus? Nur die Technik?",
+      text: "Dans mon métier, la technique est importante, mais le contact avec les clients l'est encore plus. Les gens viennent souvent chez le coiffeur pour se détendre et pour parler. Certaines clientes me racontent toute leur vie !\nAu début de mon apprentissage, j'étais très timide. Je ne savais pas quoi dire. Ma patronne m'a conseillé de poser des questions simples : « Vous avez des projets pour le week-end ? » ou « Vous partez en vacances bientôt ? ». Maintenant, c'est plus facile.\nIl faut aussi bien écouter. Une fois, une cliente m'a demandé de couper « juste un peu ». J'ai coupé cinq centimètres, mais pour elle, « un peu », c'était un centimètre ! Elle n'était pas contente. Depuis, je montre toujours avec mes doigts combien je vais couper avant de commencer.\nL'apprentissage dure trois ans. Après, je voudrais me spécialiser dans les coiffures de mariage.",
+      wort: [["le contact","der Kontakt"],["se détendre","sich entspannen"],["timide","schüchtern"],["la patronne","die Chefin"],["poser des questions","Fragen stellen"],["les doigts","die Finger"],["se spécialiser","sich spezialisieren"]],
+      mc: [
+        { q: "Was ist laut Lina noch wichtiger als die Technik?", o: ["Schnell arbeiten","Der Kontakt mit der Kundschaft","Teure Produkte","Gute Werbung"], a: 1 },
+        { q: "Wie war Lina am Anfang der Lehre?", o: ["Sehr gesprächig","Sehr schüchtern","Ungeduldig","Unordentlich"], a: 1 },
+        { q: "Was ist mit der unzufriedenen Kundin passiert?", o: ["Lina hat die falsche Farbe gemacht","Lina hat zu viel abgeschnitten","Lina war zu spät","Lina hat zu viel geredet"], a: 1 },
+        { q: "Worauf möchte sich Lina spezialisieren?", o: ["Auf Herrenschnitte","Auf Hochzeitsfrisuren","Auf Haarfarben","Auf Kinderfrisuren"], a: 1 }
+      ],
+      rf: [
+        { s: "Viele Leute kommen zum Coiffeur, um sich zu entspannen und zu plaudern.", a: true },
+        { s: "Die Chefin hat Lina geraten, einfache Fragen zu stellen.", a: true },
+        { s: "Für die Kundin bedeutete «ein bisschen» fünf Zentimeter.", a: false, x: "Für sie war es ein Zentimeter; Lina schnitt fünf." },
+        { s: "Die Lehre dauert vier Jahre.", a: false, x: "Drei Jahre." }
+      ],
+      offen: [{ q: "Was macht Lina heute immer, bevor sie schneidet? Antworte auf Deutsch.", l: "Sie zeigt mit den Fingern, wie viel sie schneiden wird." },
+        { q: "Schreibe eine Frage auf Französisch, die man einer Kundin stellen kann.", l: "Zum Beispiel: Vous avez des projets pour le week-end ? / Vous partez en vacances bientôt ?" }] },
+    3: { vor: "Welche Gesundheitsrisiken gibt es in Berufen, in denen man mit Chemie arbeitet?",
+      text: "On pense souvent que le métier de coiffeuse est facile et propre. En réalité, c'est un métier physique et il y a aussi des risques pour la santé. Pendant ma première année, j'ai eu un gros problème : mes mains étaient rouges, sèches et elles me faisaient mal. Le médecin a diagnostiqué un eczéma de contact, causé par l'eau, les shampoings et surtout les produits de coloration.\nPendant quelques semaines, j'ai eu peur de devoir arrêter mon apprentissage. Ma patronne a été très compréhensive. Ensemble, nous avons changé plusieurs choses : maintenant, je porte toujours des gants pour laver les cheveux et pour les colorations. Après le travail, j'utilise une crème spéciale. Et le salon a choisi des produits avec moins de substances chimiques.\nÀ l'école professionnelle, nous avons appris que beaucoup d'apprenties coiffeuses ont ce problème. C'est même une des raisons pour lesquelles certaines abandonnent le métier. Mais avec une bonne protection, on peut éviter la plupart des problèmes. Il faut aussi faire attention au dos : nous sommes debout huit heures par jour, souvent penchées. J'ai appris à régler la hauteur des chaises des clients pour ne pas me faire mal.\nAujourd'hui, mes mains vont beaucoup mieux. Je suis en troisième année et je prépare mon examen final. Mon conseil aux futures apprenties : protégez votre corps dès le premier jour, parce que vous allez travailler avec lui pendant toute votre carrière.",
+      wort: [["propre","sauber"],["sec, sèche","trocken"],["l'eczéma de contact","das Kontaktekzem"],["la coloration","das Färben, die Haarfarbe"],["compréhensif, -ive","verständnisvoll"],["abandonner","aufgeben"],["penché","vornübergebeugt"],["régler la hauteur","die Höhe einstellen"]],
+      mc: [
+        { q: "Welches Problem hatte Lina im ersten Lehrjahr?", o: ["Rückenschmerzen","Ein Kontaktekzem an den Händen","Eine Allergie gegen Tiere","Kopfschmerzen"], a: 1 },
+        { q: "Was hat das Ekzem vor allem verursacht?", o: ["Kaltes Wetter","Wasser, Shampoos und vor allem Haarfarben","Die Scheren","Zu wenig Schlaf"], a: 1 },
+        { q: "Was hat der Salon geändert?", o: ["Weniger Kundinnen","Produkte mit weniger Chemie","Kürzere Arbeitszeiten","Neue Scheren"], a: 1 },
+        { q: "Wie schützt Lina ihren Rücken?", o: ["Sie macht Sport","Sie stellt die Höhe der Kundenstühle ein","Sie sitzt beim Arbeiten","Sie trägt ein Korsett"], a: 1 }
+      ],
+      rf: [
+        { s: "Lina hatte Angst, die Lehre abbrechen zu müssen.", a: true },
+        { s: "Die Chefin hatte kein Verständnis.", a: false, x: "Sie war sehr verständnisvoll («très compréhensive»)." },
+        { s: "Hautprobleme sind ein Grund, warum manche Lernende den Beruf aufgeben.", a: true },
+        { s: "Lina ist im zweiten Lehrjahr.", a: false, x: "Sie ist im dritten Jahr und bereitet die Abschlussprüfung vor." }
+      ],
+      offen: [{ q: "Nenne drei Massnahmen gegen die Hautprobleme auf Deutsch.", l: "Handschuhe tragen (Haare waschen, Färben), nach der Arbeit eine Spezialcreme, Produkte mit weniger Chemie." },
+        { q: "Erkläre Linas Rat an zukünftige Lernende in eigenen Worten.", l: "Man soll den eigenen Körper von Anfang an schützen, weil man ihn das ganze Berufsleben lang braucht." },
+        { q: "Écris en français : Pour protéger mes mains, je porte …", l: "Pour protéger mes mains, je porte des gants." }] }
+  });
+
+  F("mt-electricien", "ftravail", "audio", "Installateur-électricien", "Arben arbeitet auf Baustellen als Elektroinstallateur in Ausbildung.", {
+    1: { vor: "Wo braucht es überall Elektrizität?",
+      text: "Je m'appelle Arben. Je suis apprenti installateur-électricien à Sion. Mon apprentissage dure quatre ans. Je travaille souvent sur des chantiers. J'installe des câbles, des prises et des lampes. Il faut être précis et prudent, parce que l'électricité est dangereuse. Je porte des chaussures de sécurité et un casque. J'aime travailler dehors et avec mes mains.",
+      wort: [["le chantier","die Baustelle"],["le câble","das Kabel"],["la prise","die Steckdose"],["précis","genau"],["prudent","vorsichtig"],["dangereux","gefährlich"]],
+      mc: [
+        { q: "Wie lange dauert Arbens Lehre?", o: ["Drei Jahre","Vier Jahre","Zwei Jahre"], a: 1 },
+        { q: "Was installiert Arben?", o: ["Kabel, Steckdosen und Lampen","Fenster","Heizungen"], a: 0 },
+        { q: "Warum muss man vorsichtig sein?", o: ["Strom ist gefährlich","Der Chef ist streng","Es ist teuer"], a: 0 }
+      ],
+      rf: [
+        { s: "Arben arbeitet oft auf Baustellen.", a: true },
+        { s: "Arben trägt keine Schutzkleidung.", a: false, x: "Er trägt Sicherheitsschuhe und einen Helm." },
+        { s: "Arben arbeitet gern mit den Händen.", a: true }
+      ],
+      offen: [{ q: "Was heisst «la prise»?", l: "die Steckdose" }] },
+    2: { vor: "Elektroinstallateur/in oder Montage-Elektriker/in: Kennst du den Unterschied?",
+      text: "Avant de choisir mon métier, j'ai fait des stages comme électricien de montage et comme installateur-électricien. Les deux métiers se ressemblent, mais il y a des différences. L'apprentissage d'électricien de montage dure trois ans. On installe surtout les câbles et les appareils. L'installateur-électricien, c'est quatre ans. On apprend aussi à contrôler les installations, à chercher les pannes et à lire des plans compliqués. Comme j'étais bon en maths, j'ai choisi la formation de quatre ans.\nUne journée typique commence à sept heures sur le chantier. Cette semaine, nous travaillons dans un nouvel immeuble de vingt appartements. Je pose les câbles dans les murs avant que les peintres arrivent. L'après-midi, j'aide mon formateur à installer le tableau électrique.\nLe plus important, c'est la sécurité. Avant de toucher un câble, on coupe toujours le courant et on vérifie avec un appareil de mesure. Mon formateur répète toujours : « Le courant ne pardonne pas. »",
+      wort: [["se ressembler","sich ähneln"],["l'appareil","das Gerät"],["la panne","die Störung, der Defekt"],["le plan","der Plan"],["l'immeuble","das Mehrfamilienhaus"],["le formateur","der Berufsbildner"],["le tableau électrique","der Sicherungskasten"],["couper le courant","den Strom abschalten"]],
+      mc: [
+        { q: "Wie lange dauert die Lehre als Montage-Elektriker?", o: ["Zwei Jahre","Drei Jahre","Vier Jahre","Fünf Jahre"], a: 1 },
+        { q: "Warum hat Arben die vierjährige Ausbildung gewählt?", o: ["Weil sie besser bezahlt ist","Weil er gut in Mathe war","Weil sein Vater es wollte","Weil es keine andere Stelle gab"], a: 1 },
+        { q: "Wo arbeitet Arben diese Woche?", o: ["In einer Fabrik","In einem neuen Wohnhaus mit 20 Wohnungen","In einer Schule","In einem Spital"], a: 1 },
+        { q: "Was macht man immer, bevor man ein Kabel berührt?", o: ["Handschuhe anziehen","Den Strom abschalten und mit einem Messgerät prüfen","Den Chef anrufen","Ein Foto machen"], a: 1 }
+      ],
+      rf: [
+        { s: "Arben hat zwei Schnupperlehren gemacht.", a: true },
+        { s: "Elektroinstallateure lernen auch, Störungen zu suchen.", a: true },
+        { s: "Arben legt die Kabel, nachdem die Maler fertig sind.", a: false, x: "Bevor die Maler kommen." },
+        { s: "Der Arbeitstag auf der Baustelle beginnt um 8 Uhr.", a: false, x: "Um 7 Uhr." }
+      ],
+      offen: [{ q: "Was bedeutet der Satz «Le courant ne pardonne pas»?", l: "Der Strom verzeiht nicht: Ein Fehler kann lebensgefährlich sein." },
+        { q: "Nenne einen Unterschied zwischen den beiden Berufen auf Deutsch.", l: "Elektroinstallateur: 4 Jahre, lernt zusätzlich Installationen kontrollieren, Störungen suchen und komplizierte Pläne lesen; Montage-Elektriker: 3 Jahre, vor allem Kabel und Geräte installieren." }] },
+    3: { vor: "Wie verändert die Energiewende (Solaranlagen, Elektroautos) die Arbeit von Elektrikerinnen und Elektrikern?",
+      text: "Quand mon grand-père était électricien, il installait surtout des lampes et des prises. Aujourd'hui, notre métier a beaucoup changé, et c'est en grande partie à cause de la transition énergétique.\nDe plus en plus de propriétaires installent des panneaux solaires sur leur toit. Mais produire de l'électricité ne suffit pas : il faut la stocker dans des batteries, la distribuer dans la maison et, parfois, la renvoyer dans le réseau. Tout ça, c'est nous qui l'installons. Et avec les voitures électriques, beaucoup de gens veulent une borne de recharge dans leur garage. Ce n'est pas juste une prise : il faut calculer si l'installation de la maison supporte la puissance nécessaire.\nIl y a aussi les maisons intelligentes. Avec une application, on peut contrôler le chauffage, les stores et les lampes depuis son téléphone. Pour installer ces systèmes, il faut des connaissances en informatique. Dans mon entreprise, nous avons des formations régulières, parce que la technique change très vite.\nLe problème, c'est qu'il manque des électriciens en Suisse. Beaucoup d'entreprises cherchent du personnel et refusent même des commandes. Pour les jeunes, c'est une bonne nouvelle : après l'apprentissage, on trouve facilement du travail, et il existe beaucoup de possibilités de formation continue, jusqu'au brevet ou même à la haute école spécialisée.\nPour moi, c'est un métier d'avenir : sans électriciens, pas de transition énergétique.",
+      wort: [["la transition énergétique","die Energiewende"],["le propriétaire","der Eigentümer"],["les panneaux solaires","die Solarpanels"],["stocker","speichern"],["le réseau","das Stromnetz"],["la borne de recharge","die Ladestation"],["la puissance","die Leistung"],["manquer","fehlen"],["la formation continue","die Weiterbildung"]],
+      mc: [
+        { q: "Was installierte Arbens Grossvater vor allem?", o: ["Solaranlagen","Lampen und Steckdosen","Ladestationen","Computer"], a: 1 },
+        { q: "Warum ist eine Ladestation mehr als eine Steckdose?", o: ["Sie ist grösser","Man muss berechnen, ob die Hausinstallation die Leistung aushält","Sie braucht eine App","Sie ist teurer"], a: 1 },
+        { q: "Was braucht man für «intelligente Häuser»?", o: ["Kenntnisse in Informatik","Einen Führerschein","Kenntnisse in Chemie","Eine Lehre als Maler"], a: 0 },
+        { q: "Welches Problem gibt es in der Schweiz?", o: ["Zu viele Elektriker","Es fehlen Elektriker","Zu wenig Aufträge","Zu hohe Strompreise"], a: 1 }
+      ],
+      rf: [
+        { s: "Elektriker installieren auch Batterien für Solarstrom.", a: true },
+        { s: "Arbens Firma bietet keine Weiterbildungen an.", a: false, x: "Es gibt regelmässige Weiterbildungen." },
+        { s: "Manche Firmen lehnen Aufträge ab, weil Personal fehlt.", a: true },
+        { s: "Nach der Lehre ist es schwierig, Arbeit zu finden.", a: false, x: "Man findet leicht Arbeit." }
+      ],
+      offen: [{ q: "Nennt Arben drei neue Aufgaben von Elektrikerinnen und Elektrikern (auf Deutsch).", l: "Solaranlagen mit Batterien anschliessen, Ladestationen für Elektroautos installieren, Smart-Home-Systeme einrichten." },
+        { q: "Erkläre den letzten Satz: «sans électriciens, pas de transition énergétique».", l: "Ohne Elektriker kann niemand Solaranlagen, Batterien und Ladestationen installieren; die Energiewende wäre also nicht möglich." },
+        { q: "Écris en français : Je trouve ce métier intéressant parce que …", l: "Zum Beispiel: Je trouve ce métier intéressant parce qu'on travaille pour l'environnement." }] }
+  });
+
+  F("mt-mpa", "ftravail", "audio", "Assistante médicale", "Jessica arbeitet in einer Arztpraxis.", {
+    1: { vor: "Was macht eine MPA (medizinische Praxisassistentin)?",
+      text: "Bonjour, je suis Jessica. Je suis apprentie assistante médicale dans un cabinet à Bienne. Le matin, j'ouvre le cabinet et je réponds au téléphone. Je donne des rendez-vous aux patients. Je fais aussi des prises de sang et des radios. J'aime aider les gens. Il faut être calme et gentille, parce que les patients sont souvent malades ou inquiets.",
+      wort: [["le cabinet","die Praxis"],["répondre au téléphone","das Telefon beantworten"],["le patient","der Patient"],["la prise de sang","die Blutentnahme"],["inquiet","besorgt"]],
+      mc: [
+        { q: "Wo arbeitet Jessica?", o: ["In einer Arztpraxis in Biel","In einem Spital in Bern","In einer Apotheke"], a: 0 },
+        { q: "Was macht Jessica am Morgen?", o: ["Sie öffnet die Praxis und beantwortet Anrufe","Sie operiert","Sie putzt"], a: 0 },
+        { q: "Wie muss eine MPA sein?", o: ["Ruhig und freundlich","Schnell und laut","Streng"], a: 0 }
+      ],
+      rf: [
+        { s: "Jessica vergibt Termine.", a: true },
+        { s: "Jessica macht keine Blutentnahmen.", a: false, x: "Sie macht «des prises de sang»." },
+        { s: "Jessica hilft gern Menschen.", a: true }
+      ],
+      offen: [{ q: "Was heisst «le cabinet» in diesem Text?", l: "die Arztpraxis" }] },
+    2: { vor: "Welche Aufgaben in einer Arztpraxis sind medizinisch, welche administrativ?",
+      text: "Le métier d'assistante médicale est très varié. Je fais trois types de travail. D'abord, l'administration : je m'occupe de l'agenda, j'accueille les patients, je prépare les factures pour les assurances maladie. Ensuite, le laboratoire : j'analyse le sang et l'urine. Et enfin, les soins : je fais des pansements, des injections et des radiographies.\nAu début, j'avais peur des prises de sang. La première fois, mes mains tremblaient et j'ai dû piquer deux fois. Heureusement, le patient était très patient ! Aujourd'hui, j'en fais plus de dix par jour.\nCe qui est difficile, c'est le secret médical. Je connais les maladies de beaucoup de gens de ma ville, mais je ne peux en parler à personne, même pas à ma famille. Une fois, une voisine m'a demandé pourquoi son mari venait si souvent chez le médecin. J'ai répondu : « Je ne peux pas vous le dire, il faut lui demander. »\nL'apprentissage dure trois ans et après, on peut se spécialiser, par exemple dans la radiologie.",
+      wort: [["varié","abwechslungsreich"],["accueillir","empfangen"],["la facture","die Rechnung"],["l'assurance maladie","die Krankenkasse"],["le pansement","der Verband"],["piquer","stechen"],["le secret médical","die ärztliche Schweigepflicht"]],
+      mc: [
+        { q: "Welche drei Arbeitsbereiche nennt Jessica?", o: ["Verwaltung, Labor, Behandlungen","Putzen, Kochen, Telefonieren","Operationen, Verwaltung, Verkauf","Labor, Apotheke, Empfang"], a: 0 },
+        { q: "Was ist bei Jessicas erster Blutentnahme passiert?", o: ["Der Patient ist ohnmächtig geworden","Sie musste zweimal stechen","Sie hat es nicht geschafft","Alles ging perfekt"], a: 1 },
+        { q: "Wie viele Blutentnahmen macht Jessica heute pro Tag?", o: ["Etwa zwei","Mehr als zehn","Keine","Fünfzig"], a: 1 },
+        { q: "Was antwortete Jessica der Nachbarin?", o: ["Sie erzählte alles","Sie könne es nicht sagen, sie solle ihren Mann fragen","Sie rief den Arzt","Sie lachte"], a: 1 }
+      ],
+      rf: [
+        { s: "Jessica erstellt Rechnungen für die Krankenkassen.", a: true },
+        { s: "Jessica macht auch Röntgenbilder.", a: true },
+        { s: "Jessica darf mit ihrer Familie über die Patienten sprechen.", a: false, x: "Wegen der Schweigepflicht nicht einmal mit der Familie." },
+        { s: "Die Lehre dauert vier Jahre.", a: false, x: "Drei Jahre." }
+      ],
+      offen: [{ q: "Was ist «le secret médical»? Erkläre auf Deutsch.", l: "Die ärztliche Schweigepflicht: Man darf mit niemandem über die Krankheiten der Patienten sprechen." },
+        { q: "Nenne zwei Behandlungen, die Jessica macht, auf Französisch.", l: "des pansements, des injections, des radiographies (prises de sang)" }] },
+    3: { vor: "Was tut man in einer Praxis, wenn ein Notfall eintrifft?",
+      text: "Mardi matin, il y avait beaucoup de monde dans la salle d'attente. Vers dix heures, un homme d'environ soixante ans est entré. Il était très pâle, il transpirait et il se tenait la poitrine. Il a dit qu'il avait une forte douleur qui allait jusque dans le bras gauche.\nPendant ma formation, nous avons appris que ces signes peuvent indiquer un infarctus. Je n'ai pas attendu : je l'ai fait asseoir tout de suite dans une salle de traitement et j'ai appelé le médecin, qui était avec un autre patient. Pendant ce temps, ma collègue a fait un électrocardiogramme. Le résultat a confirmé nos craintes. Le médecin a donné un médicament et a demandé d'appeler le cent quarante-quatre.\nL'ambulance est arrivée en huit minutes. Pendant l'attente, je suis restée à côté du patient. Il avait très peur et il voulait appeler sa femme. Je l'ai fait pour lui, avec des mots calmes pour ne pas l'inquiéter trop.\nEnsuite, il a fallu continuer comme si de rien n'était : la salle d'attente était pleine, et certains patients étaient fâchés à cause du retard. Ce n'était pas facile de rester aimable.\nDeux semaines plus tard, le patient est revenu au cabinet avec une boîte de chocolats. Il nous a dit que les médecins de l'hôpital lui avaient expliqué que chaque minute avait compté. Ce jour-là, j'ai compris pourquoi notre formation est si importante.",
+      wort: [["la salle d'attente","das Wartezimmer"],["pâle","bleich"],["transpirer","schwitzen"],["la poitrine","die Brust"],["l'infarctus","der Herzinfarkt"],["l'électrocardiogramme (ECG)","das EKG"],["les craintes","die Befürchtungen"],["comme si de rien n'était","als ob nichts gewesen wäre"]],
+      mc: [
+        { q: "Welche Anzeichen hatte der Mann?", o: ["Fieber und Husten","Bleich, schwitzend, Schmerzen in der Brust bis in den linken Arm","Kopfweh und Schwindel","Bauchschmerzen"], a: 1 },
+        { q: "Was hat Jessica zuerst gemacht?", o: ["Den Mann warten lassen","Den Mann sofort in einen Behandlungsraum gebracht und den Arzt gerufen","Seine Frau angerufen","Ein Röntgenbild gemacht"], a: 1 },
+        { q: "Wie schnell kam der Krankenwagen?", o: ["In 3 Minuten","In 8 Minuten","In 18 Minuten","In einer halben Stunde"], a: 1 },
+        { q: "Was war danach schwierig für Jessica?", o: ["Freundlich zu bleiben, obwohl Patienten wegen der Verspätung wütend waren","Die Rechnung zu schreiben","Den Arzt zu finden","Nach Hause zu gehen"], a: 0 }
+      ],
+      rf: [
+        { s: "Der Mann war etwa 60 Jahre alt.", a: true },
+        { s: "Das EKG hat die Befürchtungen bestätigt.", a: true },
+        { s: "Jessica liess den Patienten allein, um weiterzuarbeiten.", a: false, x: "Sie blieb während des Wartens bei ihm." },
+        { s: "Der Patient kam später mit Blumen zurück.", a: false, x: "Mit einer Schachtel Pralinen." }
+      ],
+      offen: [{ q: "Warum war es richtig, dass Jessica nicht gewartet hat? Antworte auf Deutsch.", l: "Bei einem Herzinfarkt zählt jede Minute; schnelles Handeln kann Leben retten." },
+        { q: "Wie hat Jessica dem Patienten geholfen, ausser medizinisch?", l: "Sie blieb bei ihm, beruhigte ihn und rief für ihn seine Frau an, mit ruhigen Worten." },
+        { q: "Écris en français : En cas d'urgence, on appelle le …", l: "En cas d'urgence, on appelle le 144 (cent quarante-quatre)." }] }
+  });
+
+  F("mt-logistique", "ftravail", "audio", "Logisticien", "Dario arbeitet im Lager eines Onlineshops.", {
+    1: { vor: "Was passiert mit einem Paket, bevor es zu dir nach Hause kommt?",
+      text: "Salut, je m'appelle Dario. Je suis apprenti logisticien dans un grand entrepôt près de Lausanne. Ici, il y a des milliers de produits. Je reçois les marchandises. Je contrôle les colis. Je range les produits sur les étagères. Je conduis aussi un chariot élévateur. C'est un travail physique, mais j'aime bouger.",
+      wort: [["le logisticien","der Logistiker"],["l'entrepôt","das Lager"],["la marchandise","die Ware"],["ranger","einräumen"],["l'étagère","das Regal"],["le chariot élévateur","der Gabelstapler"]],
+      mc: [
+        { q: "Wo arbeitet Dario?", o: ["In einem grossen Lager","In einem Laden","In einem Büro"], a: 0 },
+        { q: "Was fährt Dario?", o: ["Einen Lastwagen","Einen Gabelstapler","Einen Bus"], a: 1 },
+        { q: "Wie ist die Arbeit?", o: ["Körperlich","Sehr ruhig","Nur am Computer"], a: 0 }
+      ],
+      rf: [
+        { s: "Im Lager gibt es Tausende von Produkten.", a: true },
+        { s: "Dario kontrolliert die Pakete.", a: true },
+        { s: "Dario bewegt sich nicht gern.", a: false, x: "«J'aime bouger.»" }
+      ],
+      offen: [{ q: "Was heisst «l'entrepôt»?", l: "das Lager" }] },
+    2: { vor: "Wie funktioniert ein grosses Lager für einen Onlineshop?",
+      text: "Je travaille dans l'entrepôt d'un magasin en ligne qui vend des articles de sport. Chaque jour, des camions arrivent avec des palettes. Ma première tâche, c'est la réception : je compare la livraison avec le bon de commande et je scanne chaque carton. S'il manque quelque chose ou si un carton est abîmé, je le note dans le système.\nEnsuite, je range les produits. Chaque place sur les étagères a un code, et l'ordinateur me dit où mettre chaque article. L'après-midi, je prépare les commandes des clients : avec un scanner à la main, je vais chercher les articles dans l'entrepôt. En une journée, je marche parfois quinze kilomètres !\nPour conduire le chariot élévateur, il faut un permis spécial. Je l'ai passé l'année dernière, à dix-sept ans. J'en suis fier. La période la plus stressante, c'est avant Noël et pendant le « Black Friday » : nous préparons trois fois plus de commandes que d'habitude.",
+      wort: [["la palette","die Palette"],["la réception","der Wareneingang"],["le bon de commande","der Bestellschein"],["abîmé","beschädigt"],["préparer les commandes","Bestellungen rüsten"],["le permis","der Ausweis, die Bewilligung"],["être fier","stolz sein"]],
+      mc: [
+        { q: "Was verkauft der Onlineshop?", o: ["Kleider","Sportartikel","Elektronik","Lebensmittel"], a: 1 },
+        { q: "Was macht Dario beim Wareneingang?", o: ["Er vergleicht die Lieferung mit dem Bestellschein und scannt jeden Karton","Er packt Geschenke ein","Er fährt Lastwagen","Er schreibt Rechnungen"], a: 0 },
+        { q: "Wie viele Kilometer läuft Dario manchmal an einem Tag?", o: ["5","10","15","25"], a: 2 },
+        { q: "Wann ist es am stressigsten?", o: ["Im Sommer","Vor Weihnachten und am Black Friday","Am Montag","In den Ferien"], a: 1 }
+      ],
+      rf: [
+        { s: "Jeder Platz im Regal hat einen Code.", a: true },
+        { s: "Beschädigte Kartons wirft Dario einfach weg.", a: false, x: "Er notiert es im System." },
+        { s: "Für den Gabelstapler braucht man einen speziellen Ausweis.", a: true },
+        { s: "Vor Weihnachten gibt es doppelt so viele Bestellungen.", a: false, x: "Dreimal so viele." }
+      ],
+      offen: [{ q: "Was zeigt der Computer Dario beim Einräumen? Antworte auf Deutsch.", l: "Wo er jeden Artikel hinlegen soll (welcher Regalplatz)." },
+        { q: "Worauf ist Dario stolz?", l: "Dass er letztes Jahr mit 17 den Gabelstaplerausweis bestanden hat." }] },
+    3: { vor: "Werden Roboter in Zukunft die Arbeit im Lager übernehmen?",
+      text: "L'année dernière, notre entrepôt a beaucoup changé : la direction a installé un système automatique. Maintenant, des petits robots transportent les étagères jusqu'à nous. Nous ne devons plus marcher dans tout l'entrepôt pour chercher les articles : nous restons à un poste fixe, et l'article arrive devant nous. Une lumière indique quel produit prendre et dans quelle boîte le mettre.\nAu début, beaucoup de collègues avaient peur de perdre leur travail. Certains disaient : « Bientôt, les robots feront tout et on n'aura plus besoin de nous. » En réalité, personne n'a été licencié. Par contre, notre travail a changé. Nous faisons moins de travail physique, mais plus de contrôle et de surveillance. Quand un robot tombe en panne ou qu'un article est mal placé, c'est nous qui intervenons. Il faut comprendre les écrans, les messages d'erreur et parfois communiquer avec les techniciens en anglais.\nPour moi, c'est positif. Je marche moins, j'ai moins mal au dos, et j'apprends des choses nouvelles. Mais il y a aussi des inconvénients : le rythme est imposé par la machine, et parfois on a l'impression d'être une partie de la machine. Après quatre heures au même poste, c'est monotone.\nMon formateur me conseille de continuer à me former. Avec un brevet fédéral de spécialiste en logistique, je pourrais un jour gérer une équipe ou planifier les flux de marchandises. La logistique ne disparaîtra pas : elle devient simplement plus technique.",
+      wort: [["le poste fixe","der feste Arbeitsplatz"],["indiquer","anzeigen"],["licencier","entlassen"],["la surveillance","die Überwachung"],["intervenir","eingreifen"],["le message d'erreur","die Fehlermeldung"],["imposé","vorgegeben"],["monotone","eintönig"],["les flux de marchandises","die Warenflüsse"]],
+      mc: [
+        { q: "Was machen die kleinen Roboter?", o: ["Sie fahren Lastwagen","Sie bringen die Regale zu den Mitarbeitenden","Sie verpacken Geschenke","Sie putzen das Lager"], a: 1 },
+        { q: "Was befürchteten viele Kollegen?", o: ["Mehr Arbeit","Ihre Stelle zu verlieren","Unfälle","Weniger Lohn"], a: 1 },
+        { q: "Wie hat sich die Arbeit verändert?", o: ["Mehr körperliche Arbeit","Weniger körperliche Arbeit, mehr Kontrolle und Überwachung","Gar nicht","Nur noch Büroarbeit"], a: 1 },
+        { q: "Welcher Nachteil wird genannt?", o: ["Der Lohn ist tiefer","Das Tempo bestimmt die Maschine, die Arbeit wird eintönig","Es ist zu laut","Die Roboter sind gefährlich"], a: 1 }
+      ],
+      rf: [
+        { s: "Wegen der Roboter wurde niemand entlassen.", a: true },
+        { s: "Manchmal muss Dario mit Technikern Englisch sprechen.", a: true },
+        { s: "Dario hat seit den Robotern mehr Rückenschmerzen.", a: false, x: "Er hat weniger Rückenschmerzen." },
+        { s: "Laut Dario wird die Logistik verschwinden.", a: false, x: "Sie wird nur technischer." }
+      ],
+      offen: [{ q: "Nenne zwei Vorteile und einen Nachteil des neuen Systems für Dario.", l: "Vorteile: weniger laufen, weniger Rückenschmerzen, Neues lernen. Nachteil: Tempo von der Maschine vorgegeben, eintönig, man fühlt sich wie ein Teil der Maschine." },
+        { q: "Welche Weiterbildung empfiehlt der Berufsbildner und wozu?", l: "Den eidgenössischen Fachausweis als Logistikfachmann: damit kann man ein Team leiten oder Warenflüsse planen." },
+        { q: "Écris ton avis en français : Les robots au travail, c'est bien ou pas ? (deux phrases)", l: "Zum Beispiel: C'est bien, parce que le travail est moins dur. Mais c'est parfois monotone." }] }
+  });
+
+  F("mt-entretien", "ftravail", "audio", "L'entretien d'embauche", "Ein Vorstellungsgespräch für eine Lehrstelle als Kauffrau.", {
+    1: { vor: "Welche Fragen stellt man in einem Vorstellungsgespräch?",
+      text: "Madame Blanc : Bonjour, Alina. Asseyez-vous. Vous avez quel âge ?\nAlina : J'ai quinze ans.\nMadame Blanc : Pourquoi voulez-vous être employée de commerce ?\nAlina : J'aime travailler avec l'ordinateur et j'aime le contact avec les gens.\nMadame Blanc : Quelles langues parlez-vous ?\nAlina : Je parle allemand, albanais et un peu français et anglais.\nMadame Blanc : Très bien. Quelles sont vos qualités ?\nAlina : Je suis ponctuelle et organisée.\nMadame Blanc : Merci, Alina. Nous vous appelons la semaine prochaine.",
+      wort: [["Asseyez-vous.","Setzen Sie sich."],["l'employée de commerce","die Kauffrau"],["les langues","die Sprachen"],["les qualités","die Stärken"],["ponctuel(le)","pünktlich"]],
+      mc: [
+        { q: "Wie alt ist Alina?", o: ["14","15","16"], a: 1 },
+        { q: "Welche Lehre möchte Alina machen?", o: ["Kauffrau","Coiffeuse","Köchin"], a: 0 },
+        { q: "Was sind Alinas Stärken?", o: ["Pünktlich und organisiert","Lustig und laut","Sportlich"], a: 0 }
+      ],
+      rf: [
+        { s: "Alina spricht Albanisch.", a: true },
+        { s: "Alina arbeitet nicht gern am Computer.", a: false, x: "Sie arbeitet gern mit dem Computer." },
+        { s: "Frau Blanc ruft nächste Woche an.", a: true }
+      ],
+      offen: [{ q: "Wie sagst du auf Französisch «Ich bin pünktlich»?", l: "Je suis ponctuel(le)." }] },
+    2: { vor: "Wie bereitest du dich auf ein Vorstellungsgespräch vor?",
+      text: "Monsieur Rey : Bonjour, mademoiselle Krasniqi. Merci d'être venue. Vous avez trouvé facilement ?\nAlina : Oui, merci. J'ai pris le bus et je suis arrivée un peu en avance.\nMonsieur Rey : Parfait. Racontez-moi un peu : pourquoi est-ce que vous avez choisi notre entreprise ?\nAlina : J'ai visité votre site Internet. Vous travaillez avec des clients en Suisse et en France, et j'aime les langues. En plus, j'ai fait un stage de trois jours dans une banque, et le travail de bureau m'a beaucoup plu.\nMonsieur Rey : Qu'est-ce qui vous a plu exactement ?\nAlina : J'ai aidé à répondre aux e-mails des clients et à organiser des documents. J'aime quand tout est bien rangé.\nMonsieur Rey : Et vos points faibles ?\nAlina : Parfois, je suis trop perfectionniste. Je vérifie tout deux fois, alors je suis un peu lente.\nMonsieur Rey : Ce n'est pas si mal dans notre métier ! Vous avez des questions ?\nAlina : Oui. Combien d'apprentis travaillent ici, et est-ce que je pourrais changer de service pendant l'apprentissage ?\nMonsieur Rey : Nous avons quatre apprentis, et chaque année, vous travaillez dans un autre service.",
+      wort: [["en avance","zu früh, vor der Zeit"],["l'entreprise","die Firma"],["le travail de bureau","die Büroarbeit"],["bien rangé","ordentlich aufgeräumt"],["le point faible","die Schwäche"],["vérifier","kontrollieren"],["le service","die Abteilung"]],
+      mc: [
+        { q: "Wie ist Alina zum Gespräch gekommen?", o: ["Mit dem Velo","Mit dem Bus, etwas zu früh","Mit dem Auto ihrer Mutter","Zu Fuss, zu spät"], a: 1 },
+        { q: "Warum hat Alina diese Firma gewählt?", o: ["Weil sie nahe ist","Weil die Firma Kunden in der Schweiz und Frankreich hat und sie Sprachen mag","Weil ihr Vater dort arbeitet","Weil der Lohn hoch ist"], a: 1 },
+        { q: "Wo hat Alina geschnuppert?", o: ["In einer Bank","In einer Versicherung","In einem Hotel","In einer Schule"], a: 0 },
+        { q: "Was nennt Alina als Schwäche?", o: ["Sie ist oft zu spät","Sie ist zu perfektionistisch und darum etwas langsam","Sie spricht kein Englisch","Sie ist unordentlich"], a: 1 }
+      ],
+      rf: [
+        { s: "Die Schnupperlehre dauerte drei Tage.", a: true },
+        { s: "Alina hat keine Fragen an Herrn Rey.", a: false, x: "Sie stellt zwei Fragen." },
+        { s: "In der Firma gibt es vier Lernende.", a: true },
+        { s: "Während der Lehre bleibt man immer in derselben Abteilung.", a: false, x: "Jedes Jahr arbeitet man in einer anderen Abteilung." }
+      ],
+      offen: [{ q: "Warum ist es gut, am Ende selbst Fragen zu stellen? Antworte auf Deutsch.", l: "Man zeigt Interesse an der Firma und an der Lehrstelle und bekommt wichtige Informationen." },
+        { q: "Wie sagt Alina auf Französisch, dass sie zu perfektionistisch ist?", l: "Parfois, je suis trop perfectionniste." }] },
+    3: { vor: "Was kann man tun, wenn ein Gespräch nicht gut läuft oder man eine Absage bekommt?",
+      text: "Voici le témoignage d'Alina, publié dans le journal de l'école.\n« J'ai envoyé vingt-trois candidatures pour une place d'apprentissage d'employée de commerce. J'ai reçu dix-huit réponses négatives, souvent sans explication. Au bout d'un moment, j'ai commencé à douter de moi. Est-ce que c'était à cause de mes notes ? De mon nom étranger ?\nMa conseillère en orientation m'a aidée à analyser la situation. Elle m'a dit d'appeler les entreprises pour demander pourquoi elles avaient refusé. J'avais peur, mais je l'ai fait. Deux entreprises m'ont répondu honnêtement : ma lettre de motivation était trop générale. J'avais écrit la même lettre pour tout le monde, et ça se voyait.\nAlors j'ai changé de stratégie. Pour chaque entreprise, j'ai écrit une lettre personnelle, avec des informations sur leurs produits et une raison précise pour laquelle je voulais travailler chez eux. J'ai aussi demandé un stage avant d'envoyer ma candidature, pour que l'entreprise puisse me connaître.\nLors de mon dernier entretien, j'étais beaucoup plus détendue. Quand le responsable m'a demandé ce que je savais de l'entreprise, j'ai pu répondre en détail. Une semaine plus tard, il m'a appelée pour m'offrir la place. J'ai pleuré de joie !\nMon conseil : ne prenez pas les refus personnellement. Demandez des retours, améliorez votre dossier, et surtout, n'abandonnez pas. »",
+      wort: [["le témoignage","der Erfahrungsbericht"],["la candidature","die Bewerbung"],["douter de soi","an sich zweifeln"],["la conseillère en orientation","die Berufsberaterin"],["honnêtement","ehrlich"],["ça se voyait","das sah man"],["détendu","entspannt"],["le refus","die Absage"],["le retour","die Rückmeldung"]],
+      mc: [
+        { q: "Wie viele Bewerbungen hat Alina geschickt?", o: ["13","18","23","32"], a: 2 },
+        { q: "Was hat die Berufsberaterin vorgeschlagen?", o: ["Einen anderen Beruf wählen","Bei den Firmen nachfragen, warum sie abgesagt haben","Bessere Noten machen","Ein Jahr warten"], a: 1 },
+        { q: "Was war das Problem mit ihrem Motivationsschreiben?", o: ["Es war zu lang","Es war zu allgemein, für alle gleich","Es hatte viele Fehler","Es war auf Deutsch"], a: 1 },
+        { q: "Was hat Alina zusätzlich gemacht, bevor sie sich bewarb?", o: ["Einen Sprachkurs","Eine Schnupperlehre angefragt","Ein Video gedreht","Ihre Noten verbessert"], a: 1 }
+      ],
+      rf: [
+        { s: "Alina hat 18 Absagen bekommen.", a: true },
+        { s: "Alle Firmen haben ihre Absage erklärt.", a: false, x: "Oft ohne Erklärung; nur zwei Firmen antworteten ehrlich auf ihre Nachfrage." },
+        { s: "Im letzten Gespräch war Alina entspannter.", a: true },
+        { s: "Alina hat die Stelle am Ende nicht bekommen.", a: false, x: "Sie bekam die Stelle angeboten." }
+      ],
+      offen: [{ q: "Was hat Alina an ihrer Strategie geändert? Nenne zwei Punkte auf Deutsch.", l: "Für jede Firma ein persönliches Motivationsschreiben mit Infos zur Firma und einem konkreten Grund; vor der Bewerbung eine Schnupperlehre anfragen." },
+        { q: "Erkläre Alinas Rat am Schluss in eigenen Worten.", l: "Absagen nicht persönlich nehmen, Rückmeldungen einholen, die Bewerbung verbessern und nicht aufgeben." },
+        { q: "Écris en français une phrase pour ta lettre de motivation : Je voudrais faire mon apprentissage chez vous parce que …", l: "Zum Beispiel: Je voudrais faire mon apprentissage chez vous parce que j'aime le contact avec les clients." }] }
+  });
+
+  F("mt-garage", "ftravail", "audio", "Au garage", "Mehdi lernt Automobil-Fachmann in einer Garage.", {
+    1: { vor: "Welche Teile eines Autos kennst du?",
+      text: "Je m'appelle Mehdi. Je suis apprenti dans un garage à Yverdon. Mon métier, c'est mécanicien en maintenance d'automobiles. Je change les pneus et l'huile. Je contrôle les freins et les phares. En automne, il y a beaucoup de travail, parce que les clients veulent leurs pneus d'hiver. Mes mains sont souvent sales, mais j'adore les voitures !",
+      wort: [["le garage","die Garage"],["les pneus","die Reifen"],["l'huile","das Öl"],["les freins","die Bremsen"],["les phares","die Scheinwerfer"],["sale","schmutzig"]],
+      mc: [
+        { q: "Wo arbeitet Mehdi?", o: ["In einer Garage in Yverdon","In einer Fabrik","In einem Velogeschäft"], a: 0 },
+        { q: "Was wechselt Mehdi?", o: ["Reifen und Öl","Fenster","Sitze"], a: 0 },
+        { q: "Wann gibt es viel Arbeit?", o: ["Im Herbst","Im Frühling","Im Sommer"], a: 0 }
+      ],
+      rf: [
+        { s: "Mehdi kontrolliert die Bremsen.", a: true },
+        { s: "Mehdis Hände sind immer sauber.", a: false, x: "Sie sind oft schmutzig." },
+        { s: "Mehdi liebt Autos.", a: true }
+      ],
+      offen: [{ q: "Wie heissen «die Reifen» auf Französisch?", l: "les pneus" }] },
+    2: { vor: "Elektroautos: Was ändert sich für eine Garage?",
+      text: "Mon apprentissage de mécanicien en maintenance d'automobiles dure trois ans. Après, je veux peut-être faire une formation de mécatronicien, qui dure quatre ans. Les mécatroniciens s'occupent surtout de l'électronique des voitures.\nAujourd'hui, une voiture moderne est presque un ordinateur sur roues. Quand un client arrive avec une lampe orange sur le tableau de bord, je branche d'abord un appareil de diagnostic. L'appareil lit les codes d'erreur et me dit où est le problème.\nAvec les voitures électriques, notre travail change aussi. Il n'y a plus de vidange d'huile, mais il faut contrôler la batterie et les câbles à haute tension. Attention : on ne peut pas travailler sur ces voitures sans formation spéciale, c'est dangereux ! Dans notre garage, seulement deux mécaniciens ont le droit de le faire. J'aimerais beaucoup suivre cette formation l'année prochaine.",
+      wort: [["sur roues","auf Rädern"],["le tableau de bord","das Armaturenbrett"],["brancher","anschliessen"],["le code d'erreur","der Fehlercode"],["la vidange","der Ölwechsel"],["la haute tension","die Hochspannung"],["avoir le droit de","dürfen"]],
+      mc: [
+        { q: "Wie lange dauert Mehdis Lehre?", o: ["Zwei Jahre","Drei Jahre","Vier Jahre","Fünf Jahre"], a: 1 },
+        { q: "Womit beschäftigen sich Mechatroniker vor allem?", o: ["Mit Karosserie","Mit der Elektronik der Autos","Mit dem Verkauf","Mit Reifen"], a: 1 },
+        { q: "Was macht Mehdi bei einer orangen Warnlampe zuerst?", o: ["Er wechselt das Öl","Er schliesst ein Diagnosegerät an","Er ruft den Hersteller an","Er macht eine Probefahrt"], a: 1 },
+        { q: "Was fällt bei Elektroautos weg?", o: ["Die Bremsen","Der Ölwechsel","Die Reifen","Die Lichter"], a: 1 }
+      ],
+      rf: [
+        { s: "Ein modernes Auto ist fast ein Computer auf Rädern.", a: true },
+        { s: "An Elektroautos darf jeder Mechaniker arbeiten.", a: false, x: "Nur mit spezieller Ausbildung; in der Garage dürfen es nur zwei." },
+        { s: "Die Mechatroniker-Ausbildung dauert vier Jahre.", a: true },
+        { s: "Mehdi will diese Spezialausbildung nicht machen.", a: false, x: "Er möchte sie nächstes Jahr machen." }
+      ],
+      offen: [{ q: "Warum ist die Arbeit an Elektroautos gefährlich? Antworte auf Deutsch.", l: "Wegen der Batterie und der Kabel mit Hochspannung." },
+        { q: "Was liest das Diagnosegerät?", l: "Die Fehlercodes (les codes d'erreur)." }] },
+    3: { vor: "Wie wichtig ist Ehrlichkeit gegenüber der Kundschaft in einem Handwerksberuf?",
+      text: "La semaine dernière, une cliente âgée est venue au garage avec sa vieille voiture. Elle a dit : « Elle fait un bruit bizarre quand je freine. Un autre garage m'a dit qu'il faut changer tout le système de freins, ça coûte mille deux cents francs. Je voudrais un deuxième avis. »\nMon formateur m'a demandé de faire le diagnostic avec lui. Nous avons démonté les roues et contrôlé les disques et les plaquettes. Les plaquettes avant étaient usées, c'est vrai, mais les disques étaient encore en bon état. Il suffisait de changer les plaquettes. Prix total : deux cent quatre-vingts francs.\nLa cliente était très surprise et très reconnaissante. Elle a dit qu'elle allait recommander notre garage à toutes ses amies. Après son départ, j'ai demandé à mon formateur : « Pourquoi est-ce que l'autre garage a proposé de tout changer ? » Il a répondu qu'il ne voulait pas juger ses collègues. Parfois, un mécanicien est simplement très prudent. Mais il a ajouté une phrase que je n'oublierai pas : « Un client trompé ne revient jamais. Un client bien conseillé revient toute sa vie. »\nDans notre métier, les clients ne peuvent souvent pas contrôler ce que nous faisons. Ils doivent nous faire confiance. Pour moi, c'est une grande responsabilité, mais c'est aussi ce qui rend ce travail intéressant : on aide vraiment les gens.",
+      wort: [["le bruit bizarre","das komische Geräusch"],["freiner","bremsen"],["le deuxième avis","die Zweitmeinung"],["démonter","demontieren"],["les plaquettes de frein","die Bremsbeläge"],["usé","abgenutzt"],["reconnaissant","dankbar"],["tromper","betrügen, täuschen"],["faire confiance","vertrauen"]],
+      mc: [
+        { q: "Warum kam die Kundin in Mehdis Garage?", o: ["Für einen Ölwechsel","Für eine Zweitmeinung zu den Bremsen","Um ein Auto zu kaufen","Wegen eines Unfalls"], a: 1 },
+        { q: "Was haben Mehdi und sein Berufsbildner festgestellt?", o: ["Alles musste ersetzt werden","Nur die vorderen Bremsbeläge waren abgenutzt","Es war kein Problem","Die Reifen waren kaputt"], a: 1 },
+        { q: "Wie viel kostete die Reparatur?", o: ["120 Franken","280 Franken","1200 Franken","820 Franken"], a: 1 },
+        { q: "Was sagte der Berufsbildner über die andere Garage?", o: ["Sie sind Betrüger","Er wollte die Kollegen nicht verurteilen","Sie sind sehr gut","Er kennt sie nicht"], a: 1 }
+      ],
+      rf: [
+        { s: "Die Kundin war älter.", a: true },
+        { s: "Die Bremsscheiben waren noch in gutem Zustand.", a: true },
+        { s: "Die Kundin war enttäuscht.", a: false, x: "Sie war überrascht und dankbar." },
+        { s: "Laut Mehdi müssen Kunden ihrem Mechaniker oft vertrauen.", a: true }
+      ],
+      offen: [{ q: "Erkläre den Satz des Berufsbildners auf Deutsch: «Un client trompé ne revient jamais. Un client bien conseillé revient toute sa vie.»", l: "Ein betrogener Kunde kommt nie wieder; ein gut beratener Kunde kommt sein ganzes Leben lang wieder." },
+        { q: "Warum ist Ehrlichkeit in diesem Beruf besonders wichtig?", l: "Die Kundschaft kann die Arbeit oft nicht selbst kontrollieren und muss dem Mechaniker vertrauen." },
+        { q: "Écris en français : Ma voiture fait un bruit bizarre. Vous pouvez la contrôler ?", l: "Ma voiture fait un bruit bizarre. Vous pouvez la contrôler ?" }] }
+  });
+
+  F("mt-assc", "ftravail", "audio", "Dans un home pour personnes âgées", "Fatima macht eine Lehre als Fachfrau Gesundheit (ASSC).", {
+    1: { vor: "Was braucht ein alter Mensch im Alltag?",
+      text: "Bonjour, je m'appelle Fatima. Je suis apprentie assistante en soins et santé communautaire. On dit aussi ASSC. Je travaille dans un home pour personnes âgées à Fribourg. Le matin, j'aide les résidents à se laver et à s'habiller. Je sers le petit-déjeuner. Je prends la tension. L'après-midi, je joue aux cartes avec eux. Ils me racontent des histoires de leur vie.",
+      wort: [["les personnes âgées","die älteren Menschen"],["le home","das Alters- und Pflegeheim"],["le résident","der Bewohner"],["se laver","sich waschen"],["la tension","der Blutdruck"]],
+      mc: [
+        { q: "Wo arbeitet Fatima?", o: ["In einem Altersheim","In einer Schule","In einer Apotheke"], a: 0 },
+        { q: "Was misst Fatima?", o: ["Den Blutdruck","Die Grösse","Das Gewicht"], a: 0 },
+        { q: "Was macht Fatima am Nachmittag?", o: ["Karten spielen","Kochen","Einkaufen"], a: 0 }
+      ],
+      rf: [
+        { s: "Fatima hilft den Bewohnern beim Waschen.", a: true },
+        { s: "Das Heim ist in Lausanne.", a: false, x: "In Freiburg." },
+        { s: "Die Bewohner erzählen Geschichten aus ihrem Leben.", a: true }
+      ],
+      offen: [{ q: "Was heisst «les personnes âgées»?", l: "die älteren Menschen" }] },
+    2: { vor: "Was ist schön und was ist schwierig, wenn man mit alten Menschen arbeitet?",
+      text: "Je suis en deuxième année d'apprentissage d'ASSC. L'apprentissage dure trois ans. J'ai choisi ce métier parce que j'ai vécu avec ma grand-mère quand j'étais petite et j'ai aimé m'occuper d'elle.\nMa journée commence à sept heures. Avec l'équipe, nous faisons d'abord le « rapport » : l'infirmière nous explique comment s'est passée la nuit. Ensuite, chacun s'occupe de quatre ou cinq résidents. Je les aide pour la toilette, je prépare les médicaments sous le contrôle de l'infirmière et je note tout dans le dossier informatique.\nCe que j'aime le plus, ce sont les relations humaines. Monsieur Jordan, par exemple, a quatre-vingt-quatorze ans. Il a été pilote et il me raconte ses voyages. Ce qui est difficile, c'est quand un résident décède. La première fois, j'ai beaucoup pleuré. Mon équipe m'a soutenue et nous en avons parlé ensemble. Maintenant, je comprends que la fin de vie fait aussi partie de notre travail.",
+      wort: [["vivre avec","zusammenleben mit"],["le rapport","der Rapport, die Übergabe"],["la toilette","die Körperpflege"],["sous le contrôle de","unter Aufsicht von"],["les relations humaines","die menschlichen Beziehungen"],["décéder","sterben"],["soutenir","unterstützen"]],
+      mc: [
+        { q: "Warum hat Fatima diesen Beruf gewählt?", o: ["Weil der Lohn gut ist","Weil sie als Kind mit ihrer Grossmutter lebte und sie gern betreute","Weil ihre Mutter Ärztin ist","Weil es nahe ist"], a: 1 },
+        { q: "Was passiert beim Rapport am Morgen?", o: ["Die Pflegefachfrau erzählt, wie die Nacht war","Man frühstückt zusammen","Man putzt die Zimmer","Man plant die Ferien"], a: 0 },
+        { q: "Um wie viele Bewohner kümmert sich jede Person?", o: ["Um ein bis zwei","Um vier oder fünf","Um zehn","Um zwanzig"], a: 1 },
+        { q: "Was war Monsieur Jordan von Beruf?", o: ["Arzt","Pilot","Lehrer","Koch"], a: 1 }
+      ],
+      rf: [
+        { s: "Die ASSC-Lehre dauert drei Jahre.", a: true },
+        { s: "Fatima bereitet die Medikamente allein und ohne Kontrolle vor.", a: false, x: "Unter Kontrolle der Pflegefachfrau." },
+        { s: "Monsieur Jordan ist 94 Jahre alt.", a: true },
+        { s: "Beim ersten Todesfall hat das Team Fatima allein gelassen.", a: false, x: "Das Team hat sie unterstützt." }
+      ],
+      offen: [{ q: "Was gefällt Fatima am meisten an ihrem Beruf?", l: "Die menschlichen Beziehungen (der Kontakt mit den Bewohnern)." },
+        { q: "Was hat Fatima über das Lebensende gelernt? Antworte auf Deutsch.", l: "Dass das Lebensende auch zu ihrer Arbeit gehört." }] },
+    3: { vor: "In der Pflege fehlt Personal. Was könnte man tun, damit mehr junge Leute diesen Beruf wählen?",
+      text: "On entend souvent à la radio que la Suisse manque de personnel soignant. Je le vois tous les jours dans notre home. Quand une collègue est malade, il est difficile de la remplacer, et les autres doivent travailler plus. Parfois, je n'ai que dix minutes pour aider un résident à se lever et à s'habiller, alors qu'il en faudrait vingt. Ça me frustre, parce que je n'ai pas le temps de discuter avec lui.\nPourtant, je ne regrette pas mon choix. Ce métier offre beaucoup de possibilités. Après mon CFC d'ASSC, je pourrai travailler dans un hôpital, dans les soins à domicile ou dans une clinique. Je peux aussi continuer mes études et devenir infirmière dans une école supérieure. Et on trouve du travail partout, même dans d'autres pays.\nRécemment, notre direction a pris plusieurs mesures pour garder le personnel : des horaires plus flexibles pour les parents, une crèche pour les enfants des employés et plus de temps pour la formation des apprentis. Le peuple suisse a aussi accepté une initiative pour de meilleurs soins en 2021, et les cantons investissent maintenant dans la formation.\nMais pour moi, la vraie raison de rester, ce sont les moments simples : quand Madame Rossier, qui a la maladie d'Alzheimer et ne reconnaît plus sa propre fille, me sourit et chante avec moi une chanson de son enfance. Ces moments, aucun salaire ne peut les payer.",
+      wort: [["le personnel soignant","das Pflegepersonal"],["remplacer","ersetzen"],["frustrer","frustrieren"],["regretter","bereuen"],["les soins à domicile","die Spitex"],["l'école supérieure","die höhere Fachschule"],["la crèche","die Kita"],["investir","investieren"],["reconnaître","erkennen"]],
+      mc: [
+        { q: "Welches Problem beschreibt Fatima?", o: ["Zu viele Lernende","Es fehlt Pflegepersonal","Die Bewohner sind unfreundlich","Das Heim ist zu gross"], a: 1 },
+        { q: "Was frustriert Fatima?", o: ["Der Lohn","Dass sie oft keine Zeit hat, mit den Bewohnern zu reden","Die frühen Arbeitszeiten","Die Berufsschule"], a: 1 },
+        { q: "Welche Massnahme hat die Heimleitung ergriffen?", o: ["Höhere Löhne für alle","Flexiblere Arbeitszeiten für Eltern und eine Kita","Weniger Bewohner","Längere Ferien"], a: 1 },
+        { q: "Was hat das Schweizer Volk 2021 angenommen?", o: ["Eine Initiative für eine bessere Pflege","Ein Gesetz gegen Pflegeheime","Höhere Krankenkassenprämien","Eine neue Spitalfinanzierung"], a: 0 }
+      ],
+      rf: [
+        { s: "Fatima bereut ihre Berufswahl.", a: false, x: "«je ne regrette pas mon choix»." },
+        { s: "Nach dem Abschluss kann Fatima auch bei der Spitex arbeiten.", a: true },
+        { s: "Mit einer Weiterbildung kann sie Pflegefachfrau werden.", a: true },
+        { s: "Madame Rossier erkennt ihre Tochter nicht mehr.", a: true }
+      ],
+      offen: [{ q: "Nenne zwei Möglichkeiten nach dem Abschluss als ASSC (auf Deutsch).", l: "Arbeit im Spital, bei der Spitex oder in einer Klinik; Weiterbildung zur Pflegefachfrau an einer höheren Fachschule; Arbeit auch im Ausland." },
+        { q: "Was meint Fatima mit «Ces moments, aucun salaire ne peut les payer»?", l: "Die schönen menschlichen Momente sind wertvoller als Geld; sie sind der eigentliche Grund, warum sie im Beruf bleibt." },
+        { q: "Écris en français : Je voudrais / Je ne voudrais pas travailler dans les soins parce que …", l: "Zum Beispiel: Je voudrais travailler dans les soins parce que j'aime aider les gens." }] }
+  });
+
+  F("mt-paysagiste", "ftravail", "audio", "Horticulteur-paysagiste", "Nora arbeitet als Gärtnerin, Fachrichtung Garten- und Landschaftsbau.", {
+    1: { vor: "Was macht eine Landschaftsgärtnerin?",
+      text: "Salut ! Je m'appelle Nora. Je fais un apprentissage d'horticultrice, orientation paysagisme. Je travaille dehors, dans des jardins. Je plante des arbres et des fleurs. Je construis des murs en pierre et des chemins. En été, il fait chaud. En hiver, il fait froid. Mais j'aime la nature et le travail physique. À la fin de la journée, je vois le résultat !",
+      wort: [["l'horticultrice","die Gärtnerin"],["le paysagisme","der Garten- und Landschaftsbau"],["dehors","draussen"],["planter","pflanzen"],["le mur en pierre","die Steinmauer"],["le chemin","der Weg"]],
+      mc: [
+        { q: "Wo arbeitet Nora?", o: ["Draussen, in Gärten","In einem Büro","In einem Blumenladen"], a: 0 },
+        { q: "Was baut Nora?", o: ["Steinmauern und Wege","Häuser","Strassen"], a: 0 },
+        { q: "Was gefällt Nora am Ende des Tages?", o: ["Sie sieht das Resultat","Sie kann schlafen","Sie bekommt Geld"], a: 0 }
+      ],
+      rf: [
+        { s: "Nora pflanzt Bäume und Blumen.", a: true },
+        { s: "Nora mag körperliche Arbeit nicht.", a: false, x: "Sie mag die Natur und die körperliche Arbeit." },
+        { s: "Im Winter ist es kalt bei der Arbeit.", a: true }
+      ],
+      offen: [{ q: "Wie heisst «draussen» auf Französisch?", l: "dehors" }] },
+    2: { vor: "Welche Maschinen und Materialien braucht man im Gartenbau?",
+      text: "Mon apprentissage d'horticultrice paysagiste dure trois ans. Notre entreprise crée et entretient des jardins pour des particuliers, mais aussi des parcs pour la commune.\nCe mois-ci, nous construisons un nouveau jardin pour une famille à Morges. D'abord, nous avons regardé le plan avec l'architecte paysagiste. Ensuite, avec une petite pelleteuse, nous avons préparé le terrain. J'ai le droit de conduire la pelleteuse depuis cet hiver, sous la surveillance de mon chef d'équipe. Maintenant, nous posons des dalles pour une terrasse et nous construisons un petit étang.\nÀ l'école professionnelle, nous apprenons les noms des plantes, en français et en latin. Il faut en connaître des centaines ! C'est la partie la plus difficile pour moi. Mais je fais des fiches avec des photos, et ça m'aide.\nLe printemps est la saison la plus chargée : tout le monde veut un beau jardin pour l'été.",
+      wort: [["entretenir","pflegen, unterhalten"],["le particulier","die Privatperson"],["la commune","die Gemeinde"],["la pelleteuse","der Bagger"],["les dalles","die Platten"],["l'étang","der Teich"],["la fiche","die Lernkarte"],["chargé","voll, streng"]],
+      mc: [
+        { q: "Für wen arbeitet Noras Firma?", o: ["Nur für Privatpersonen","Für Privatpersonen und für die Gemeinde","Nur für Bauern","Nur für Hotels"], a: 1 },
+        { q: "Was haben sie zuerst mit der Landschaftsarchitektin gemacht?", o: ["Pflanzen gekauft","Den Plan angeschaut","Den Teich gebaut","Bäume gefällt"], a: 1 },
+        { q: "Was findet Nora in der Berufsschule am schwierigsten?", o: ["Mathematik","Die Namen der Pflanzen auf Französisch und Latein","Das Zeichnen","Den Sport"], a: 1 },
+        { q: "Welche Jahreszeit ist am strengsten?", o: ["Der Winter","Der Frühling","Der Sommer","Der Herbst"], a: 1 }
+      ],
+      rf: [
+        { s: "Nora darf seit diesem Winter den Bagger fahren.", a: true },
+        { s: "Nora fährt den Bagger ganz ohne Aufsicht.", a: false, x: "Unter Aufsicht ihres Teamchefs." },
+        { s: "Sie bauen eine Terrasse und einen kleinen Teich.", a: true },
+        { s: "Nora lernt mit Lernkarten mit Fotos.", a: true }
+      ],
+      offen: [{ q: "Wie lernt Nora die Pflanzennamen? Antworte auf Deutsch.", l: "Mit Lernkarten mit Fotos." },
+        { q: "Was heisst «la pelleteuse»?", l: "der Bagger" }] },
+    3: { vor: "Wie können Gärten der Natur helfen, zum Beispiel Insekten und Vögeln?",
+      text: "Quand j'ai commencé mon apprentissage, je pensais qu'un beau jardin, c'était une pelouse parfaitement verte, des haies bien coupées et des fleurs exotiques. Aujourd'hui, je vois les choses autrement.\nDans notre entreprise, nous proposons de plus en plus de « jardins naturels ». Au lieu d'une grande pelouse, nous semons une prairie fleurie, qu'on ne tond que deux fois par an. Nous plantons des arbustes indigènes, comme le noisetier ou le sureau, parce que les oiseaux et les insectes les connaissent et s'en nourrissent. Avec les pierres qui restent après un chantier, nous construisons des murs de pierres sèches. Les lézards et les abeilles sauvages y trouvent un abri.\nAu début, certains clients sont sceptiques. Une cliente m'a dit : « Ça a l'air un peu sauvage, non ? » C'est vrai, un jardin naturel est moins « propre ». Mais il demande moins d'eau, moins de travail et pas de produits chimiques. Au bout d'un an, la même cliente m'a envoyé des photos de papillons et d'un hérisson dans son jardin. Elle était ravie.\nLa biodiversité recule en Suisse, et les jardins privés représentent une grande surface. Si chaque propriétaire laissait un coin sauvage, cela ferait une vraie différence. Pour moi, c'est la plus belle partie de mon métier : je ne crée pas seulement de beaux jardins, je crée aussi des espaces de vie pour les animaux.",
+      wort: [["la pelouse","der Rasen"],["la haie","die Hecke"],["semer","säen"],["la prairie fleurie","die Blumenwiese"],["tondre","mähen"],["indigène","einheimisch"],["le mur de pierres sèches","die Trockensteinmauer"],["le hérisson","der Igel"],["la biodiversité","die Artenvielfalt"]],
+      mc: [
+        { q: "Wie stellte sich Nora früher einen schönen Garten vor?", o: ["Wild und natürlich","Perfekter Rasen, geschnittene Hecken, exotische Blumen","Nur Gemüse","Nur Steine"], a: 1 },
+        { q: "Wie oft wird eine Blumenwiese gemäht?", o: ["Jede Woche","Zweimal pro Jahr","Jeden Monat","Nie"], a: 1 },
+        { q: "Warum pflanzt man einheimische Sträucher?", o: ["Sie sind billiger","Vögel und Insekten kennen sie und ernähren sich davon","Sie wachsen schneller","Sie brauchen keine Erde"], a: 1 },
+        { q: "Was schickte die skeptische Kundin nach einem Jahr?", o: ["Eine Beschwerde","Fotos von Schmetterlingen und einem Igel","Eine Rechnung","Blumen"], a: 1 }
+      ],
+      rf: [
+        { s: "Trockensteinmauern bieten Eidechsen und Wildbienen Unterschlupf.", a: true },
+        { s: "Ein Naturgarten braucht mehr Wasser.", a: false, x: "Er braucht weniger Wasser, weniger Arbeit und keine Chemie." },
+        { s: "Laut Text nimmt die Artenvielfalt in der Schweiz ab.", a: true },
+        { s: "Alle Kundinnen und Kunden sind sofort begeistert.", a: false, x: "Einige sind am Anfang skeptisch." }
+      ],
+      offen: [{ q: "Nenne drei Elemente eines Naturgartens auf Deutsch.", l: "Blumenwiese statt Rasen, einheimische Sträucher (Haselnuss, Holunder), Trockensteinmauern." },
+        { q: "Warum können private Gärten laut Nora «einen echten Unterschied» machen?", l: "Private Gärten bedecken zusammen eine grosse Fläche; wenn jeder eine wilde Ecke lässt, hilft das der Artenvielfalt." },
+        { q: "Écris en français : Dans mon jardin idéal, il y a …", l: "Zum Beispiel: Dans mon jardin idéal, il y a des fleurs, un arbre et un petit étang." }] }
+  });
+
+  F("mt-stage", "ftravail", "audio", "Conseils pour le stage", "Tipps für die Schnupperlehre: eine Berufsberaterin erklärt.", {
+    1: { vor: "Was ist wichtig in einer Schnupperlehre?",
+      text: "Bonjour à tous ! Je suis conseillère en orientation. Voici mes conseils pour votre stage. Un : soyez à l'heure. Deux : dites bonjour à tout le monde. Trois : posez des questions. Quatre : laissez votre téléphone dans votre sac. Cinq : notez ce que vous faites chaque jour. Et le plus important : soyez motivés ! Bonne chance !",
+      wort: [["le conseil","der Rat, der Tipp"],["être à l'heure","pünktlich sein"],["tout le monde","alle"],["poser des questions","Fragen stellen"],["noter","aufschreiben"]],
+      mc: [
+        { q: "Wer spricht?", o: ["Eine Berufsberaterin","Eine Lehrerin","Eine Chefin"], a: 0 },
+        { q: "Wohin soll das Handy?", o: ["In die Tasche","Auf den Tisch","In die Hand"], a: 0 },
+        { q: "Was ist am wichtigsten?", o: ["Motiviert sein","Schön angezogen sein","Viel reden"], a: 0 }
+      ],
+      rf: [
+        { s: "Man soll pünktlich sein.", a: true },
+        { s: "Man soll keine Fragen stellen.", a: false, x: "«Posez des questions» – Fragen stellen." },
+        { s: "Man soll jeden Tag aufschreiben, was man macht.", a: true }
+      ],
+      offen: [{ q: "Wie heisst «pünktlich sein» auf Französisch?", l: "être à l'heure" }] },
+    2: { vor: "Was kann in einer Schnupperlehre schiefgehen?",
+      text: "Pendant le stage, vous découvrez un métier, mais l'entreprise vous découvre aussi. Souvent, les entreprises choisissent leurs futurs apprentis parmi les jeunes qui ont fait un stage chez eux. Le stage, c'est donc un peu un examen.\nPréparez-vous bien. La veille, regardez le trajet et calculez le temps. Le premier jour, arrivez dix minutes en avance. Prenez de quoi écrire et, si on vous le demande, des vêtements adaptés : des chaussures de sécurité pour un chantier, par exemple.\nPendant la journée, montrez de l'intérêt. Si vous n'avez rien à faire, ne restez pas sur votre téléphone : demandez « Est-ce que je peux vous aider ? ». Si vous ne comprenez pas quelque chose, demandez une deuxième fois. C'est mieux que de faire une erreur.\nÀ la fin du stage, remerciez votre formateur. Et demandez-lui un retour : qu'est-ce que vous avez bien fait ? Qu'est-ce que vous pouvez améliorer ? Beaucoup d'entreprises remplissent aussi une évaluation. Gardez-la pour votre dossier de candidature !",
+      wort: [["découvrir","entdecken, kennenlernen"],["parmi","unter (von mehreren)"],["la veille","am Vortag"],["de quoi écrire","etwas zum Schreiben"],["adapté","passend"],["l'intérêt","das Interesse"],["remercier","danken"],["l'évaluation","die Beurteilung"]],
+      mc: [
+        { q: "Warum ist die Schnupperlehre «ein bisschen eine Prüfung»?", o: ["Weil es Noten gibt","Weil Firmen ihre Lernenden oft unter den Schnupperlernenden auswählen","Weil man eine Prüfung schreiben muss","Weil die Schule es verlangt"], a: 1 },
+        { q: "Was soll man am Vortag machen?", o: ["Früh schlafen","Den Weg anschauen und die Zeit berechnen","Neue Kleider kaufen","Den Chef anrufen"], a: 1 },
+        { q: "Was soll man tun, wenn man nichts zu tun hat?", o: ["Am Handy warten","Fragen, ob man helfen kann","Nach Hause gehen","Eine Pause machen"], a: 1 },
+        { q: "Was soll man am Ende der Schnupperlehre verlangen?", o: ["Geld","Eine Rückmeldung","Ein Geschenk","Einen Lehrvertrag"], a: 1 }
+      ],
+      rf: [
+        { s: "Man soll am ersten Tag zehn Minuten zu früh kommen.", a: true },
+        { s: "Auf einer Baustelle braucht man vielleicht Sicherheitsschuhe.", a: true },
+        { s: "Wenn man etwas nicht versteht, soll man nicht nochmals fragen.", a: false, x: "Lieber nochmals fragen als einen Fehler machen." },
+        { s: "Die Beurteilung soll man für die Bewerbung aufbewahren.", a: true }
+      ],
+      offen: [{ q: "Wie fragst du auf Französisch, ob du helfen kannst?", l: "Est-ce que je peux vous aider ?" },
+        { q: "Warum ist die Beurteilung nützlich? Antworte auf Deutsch.", l: "Man kann sie den Bewerbungsunterlagen beilegen." }] },
+    3: { vor: "Was sagt eine Schnupperlehre über dich aus, auch wenn der Beruf nicht passt?",
+      text: "Dans cette émission, nous écoutons trois jeunes qui racontent leur stage.\nYasmine, quinze ans : « J'ai fait un stage de laborantine. Je pensais que c'était mon métier de rêve, mais j'ai vite compris que ce n'était pas pour moi : on reste seul devant des machines pendant des heures, et moi, j'ai besoin de parler avec les gens. Au début, j'étais déçue. Mais ma conseillère m'a dit qu'un stage négatif est aussi utile : maintenant je sais ce que je ne veux pas. Mon prochain stage sera dans une pharmacie. »\nLeandro, seize ans : « Mon stage de menuisier a été génial. Le troisième jour, le patron m'a laissé construire un petit tabouret tout seul. À la fin de la semaine, il m'a dit que je pouvais postuler pour la place d'apprentissage. J'ai envoyé mon dossier le soir même ! »\nJulie, quinze ans : « Moi, j'ai fait une erreur. Pendant mon stage dans un bureau, je suis arrivée en retard deux jours sur cinq, parce que j'avais mal calculé les horaires de bus. Je n'ai pas prévenu, et la responsable était fâchée. Dans l'évaluation, elle a écrit que j'étais peu fiable. J'ai eu honte. Pour mon stage suivant, j'ai pris un bus plus tôt, et j'ai appelé tout de suite le jour où il y avait un problème de train. Cette fois, l'évaluation était excellente. »\nLa conseillère en orientation résume : « Chaque stage vous apprend quelque chose, sur le métier, mais aussi sur vous-mêmes. »",
+      wort: [["la laborantine","die Laborantin"],["déçu(e)","enttäuscht"],["le menuisier","der Schreiner"],["le tabouret","der Hocker"],["postuler","sich bewerben"],["prévenir","Bescheid geben"],["fiable","zuverlässig"],["avoir honte","sich schämen"]],
+      mc: [
+        { q: "Warum passt der Beruf Laborantin nicht zu Yasmine?", o: ["Er ist zu schmutzig","Man ist stundenlang allein an Maschinen, sie braucht Kontakt","Der Lohn ist zu tief","Sie mag keine Chemie"], a: 1 },
+        { q: "Wo wird Yasmine als Nächstes schnuppern?", o: ["In einem Labor","In einer Apotheke","In einer Bäckerei","In einem Spital"], a: 1 },
+        { q: "Was durfte Leandro am dritten Tag machen?", o: ["Allein einen kleinen Hocker bauen","Den Chef vertreten","Mit Kunden sprechen","Früher nach Hause gehen"], a: 0 },
+        { q: "Was war Julies Fehler?", o: ["Sie war unfreundlich","Sie kam zweimal zu spät, ohne Bescheid zu geben","Sie hat etwas kaputt gemacht","Sie hat ihr Handy benutzt"], a: 1 }
+      ],
+      rf: [
+        { s: "Laut der Beraterin ist auch eine negative Schnupperlehre nützlich.", a: true },
+        { s: "Leandro hat seine Bewerbung erst eine Woche später geschickt.", a: false, x: "Er schickte sie noch am selben Abend." },
+        { s: "In Julies erster Beurteilung stand, dass sie wenig zuverlässig sei.", a: true },
+        { s: "Julies zweite Schnupperlehre wurde schlecht beurteilt.", a: false, x: "Die Beurteilung war ausgezeichnet." }
+      ],
+      offen: [{ q: "Was hat Julie in ihrer zweiten Schnupperlehre anders gemacht? Antworte auf Deutsch.", l: "Sie nahm einen früheren Bus und rief sofort an, als es ein Zugproblem gab." },
+        { q: "Erkläre den letzten Satz der Beraterin mit einem Beispiel aus dem Text.", l: "Jede Schnupperlehre zeigt etwas über den Beruf und über sich selbst, z. B. merkte Yasmine, dass sie Kontakt mit Menschen braucht; Julie lernte, zuverlässig zu sein." },
+        { q: "Écris en français : Pendant mon stage, j'ai appris que …", l: "Zum Beispiel: Pendant mon stage, j'ai appris que j'aime travailler en équipe." }] }
+  });
   window.FRANZ2_UNITS = UNITS;
 })();

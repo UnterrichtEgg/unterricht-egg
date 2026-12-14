@@ -3410,7 +3410,9 @@ function audioBind(u) {
   const sprecher = [...new Set(saetze.map(x => x.wer).filter(Boolean))];
   let stimmen = [], i = 0, laeuft = false, pause = false, gen = 0;
   const ladeStimmen = () => {
-    const rang = v => (/fr-CH/i.test(v.lang) ? 0 : /fr-FR/i.test(v.lang) ? 1 : 2) + (/google|amélie|amelie|thomas|audrey|aurélie|denise|hortense|julie|paul/i.test(v.name) ? 0 : 0.5);
+    // natürliche Stimmen zuerst (Thomas, Audrey … , Microsoft, Google), Spassstimmen (Grandma, Rocko …) nur im Notfall
+    const GUT = ["thomas", "audrey", "aurélie", "aurelie", "marie", "daniel", "google", "denise", "henri", "julie", "paul", "hortense", "vivienne", "remy", "flo", "amélie", "amelie", "jacques", "eddy"];
+    const rang = v => { const n = v.name.toLowerCase(); const i = GUT.findIndex(g => n.includes(g)); return (i < 0 ? 40 : i) + (/grandma|grandpa|rocko|shelley|sandy|reed|bubbles|albert|bahh|bells|boing|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox/.test(n) ? 100 : 0) + (/fr-(FR|CH)/i.test(v.lang) ? 0 : 0.5); };
     stimmen = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => rang(a) - rang(b));
     if (!stimmen.length && synth.getVoices().length) info.textContent = "Auf diesem Gerät ist keine französische Stimme installiert. Es wird eine andere Stimme verwendet.";
   };
