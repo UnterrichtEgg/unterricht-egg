@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261214a"></script>
-<script src="themen2-hoeren.js?v=20261214a"></script>
-<script src="themen2-lesen.js?v=20261214a"></script>
-<script src="franz2.js?v=20261214a"></script>
-<script src="mathe.js?v=20261214a"></script>
-<script src="sprache.js?v=20261214a"></script>
-<script src="beruf-extra.js?v=20261214a"></script>
-<script src="beruf.js?v=20261214a"></script>
-<script src="mischen.js?v=20261214a"></script>
+<script src="stufen.js?v=20261214b"></script>
+<script src="themen2-hoeren.js?v=20261214b"></script>
+<script src="themen2-lesen.js?v=20261214b"></script>
+<script src="franz2.js?v=20261214b"></script>
+<script src="mathe.js?v=20261214b"></script>
+<script src="sprache.js?v=20261214b"></script>
+<script src="beruf-extra.js?v=20261214b"></script>
+<script src="beruf.js?v=20261214b"></script>
+<script src="mischen.js?v=20261214b"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -2681,7 +2681,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214a" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214b" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3791,36 +3791,80 @@ function renderFortschritt() {
   const body = document.getElementById("tabbody");
   const opts = groupSelectHtml();
   const mem = membersInSel();
-  const head = ORDERED.map(u => `<th title="${esc(u.titel)}" style="--r: var(--${u.r})"><span class="colk">${KUERZEL[u.id]}</span></th>`).join("") + SPIELE.map(g => `<th title="${esc(g.name)}" style="--r: var(--${g.r})"><span class="colk">${g.kz}</span></th>`).join("");
-  const rows = mem.map(m => {
-    const mine = S.ergebnisse.filter(e => e.email === m.email);
-    const done = UNITS.filter(u => mine.some(e => e.unit_id === u.id)).length;
-    const cells = ORDERED.map(u => {
-      const b = bestOf(mine, u.id);
-      if (!b) return `<td class="empty">–</td>`;
-      return `<td><button class="cell ${pillClass(b)}" data-email="${esc(m.email)}" data-unit="${u.id}" title="${esc(u.titel)}">${b.punkte}/${b.total}${sternTag(u, b)}</button></td>`;
-    }).join("") + SPIELE.map(g => (b => b ? `<td><button class="cell ${pillClass(b)}" data-email="${esc(m.email)}" data-unit="${g.id}" title="${esc(g.name)}">${b.punkte}/${b.total}</button></td>` : `<td class="empty">–</td>`)(bestOf(mine, g.id))).join("");
-    return `<tr><th scope="row" class="sname">${esc(m.name)}<span>${esc(m.email)}</span></th><td class="sum">${done}/${UNITS.length}</td>${cells}</tr>`;
+  // Thema-Filter: alle, ein Fach oder ein Thema (Rubrik)
+  const thema = S.tThema || "alle";
+  const passt = r => thema === "alle" || (thema.startsWith("f:") ? fachVon(r) === thema.slice(2) : r === thema);
+  const units = ORDERED.filter(u => passt(u.r)), spiele = SPIELE.filter(g => passt(g.r));
+  const rubMit = RUBRIKEN.filter(r => UNITS.some(u => u.r === r.key) || SPIELE.some(g => g.r === r.key));
+  const themaOpts = `<option value="alle" ${thema === "alle" ? "selected" : ""}>Alle Fächer und Themen</option>` + FAECHER.map(f => {
+    const rs = rubMit.filter(r => r.fach === f.key); if (!rs.length) return "";
+    return `<optgroup label="${esc(f.name)}"><option value="f:${f.key}" ${thema === "f:" + f.key ? "selected" : ""}>${esc(f.name)}: alle Themen</option>${rs.map(r => `<option value="${r.key}" ${thema === r.key ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</optgroup>`;
   }).join("");
+  const pct = b => b && b.total ? Math.round(100 * b.punkte / b.total) : null;
+  const ids = new Set([...units.map(u => u.id), ...spiele.map(g => g.id)]);
+  const stat = mem.map(m => {
+    const mine = S.ergebnisse.filter(e => e.email === m.email && ids.has(e.unit_id));
+    const besten = [...units, ...spiele].map(u => bestOf(mine, u.id)).filter(Boolean);
+    const ps = besten.map(pct).filter(x => x !== null);
+    const zuletzt = mine.reduce((z, e) => !z || e.created_at > z ? e.created_at : z, null);
+    return { m, mine, done: units.filter(u => mine.some(e => e.unit_id === u.id)).length, spielDone: spiele.filter(g => mine.some(e => e.unit_id === g.id)).length,
+      avg: ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : null, abgaben: mine.length, zuletzt };
+  });
+  const sort = S.tSort || "name";
+  stat.sort((a, b) => sort === "avg" ? (b.avg ?? -1) - (a.avg ?? -1) : sort === "done" ? (b.done + b.spielDone) - (a.done + a.spielDone) || (b.avg ?? -1) - (a.avg ?? -1) : sort === "zuletzt" ? String(b.zuletzt || "").localeCompare(String(a.zuletzt || "")) : String(a.m.name).localeCompare(String(b.m.name), "de"));
+  const head = units.map(u => `<th title="${esc(u.titel)}" style="--r: var(--${u.r})"><span class="colk">${KUERZEL[u.id]}</span></th>`).join("") + spiele.map(g => `<th title="${esc(g.name)}" style="--r: var(--${g.r})"><span class="colk">${g.kz}</span></th>`).join("");
+  const datum = d => d ? new Date(d).toLocaleDateString("de-CH", { day: "numeric", month: "numeric" }) : "–";
+  const avgTd = a => a === null ? `<td class="sum">–</td>` : `<td class="sum"><span class="cell ${a >= 80 ? "good" : a >= 50 ? "mid" : "low"}" style="cursor:default">${a} %</span></td>`;
+  const rows = stat.map(s => {
+    const cells = units.map(u => {
+      const b = bestOf(s.mine, u.id);
+      if (!b) return `<td class="empty">–</td>`;
+      const n = s.mine.filter(e => e.unit_id === u.id).length;
+      return `<td><button class="cell ${pillClass(b)}" data-email="${esc(s.m.email)}" data-unit="${u.id}" title="${esc(u.titel)}${n > 1 ? ` · ${n} Abgaben` : ""}">${b.punkte}/${b.total}${sternTag(u, b)}</button></td>`;
+    }).join("") + spiele.map(g => (b => b ? `<td><button class="cell ${pillClass(b)}" data-email="${esc(s.m.email)}" data-unit="${g.id}" title="${esc(g.name)}">${b.punkte}/${b.total}</button></td>` : `<td class="empty">–</td>`)(bestOf(s.mine, g.id))).join("");
+    return `<tr><th scope="row" class="sname">${esc(s.m.name)}<span>${esc(s.m.email)}</span></th><td class="sum">${s.done}/${units.length}${spiele.length ? `<span class="hint"> + ${s.spielDone}/${spiele.length} Spiele</span>` : ""}</td>${avgTd(s.avg)}<td class="sum">${s.abgaben}</td><td class="sum">${datum(s.zuletzt)}</td>${cells}</tr>`;
+  }).join("");
+  // Klassenschnitt pro Übung
+  const fuss = [...units, ...spiele].map(u => { const ps = stat.map(s => pct(bestOf(s.mine, u.id))).filter(x => x !== null); return ps.length ? `<td class="sum" title="${ps.length} Personen">${Math.round(ps.reduce((a, b) => a + b, 0) / ps.length)} %<span class="hint"> (${ps.length})</span></td>` : `<td class="empty">–</td>`; }).join("");
+  const aktiv = stat.filter(s => s.abgaben).length, alleP = stat.map(s => s.avg).filter(x => x !== null);
   body.innerHTML = `
     <div class="toolbar">
       <label for="gsel">Gruppe</label>
       <select id="gsel">${opts}</select>
+      <label for="tsel">Thema</label>
+      <select id="tsel">${themaOpts}</select>
+      <label for="ssel">Sortieren</label>
+      <select id="ssel">${[["name", "nach Name"], ["done", "nach Anzahl erledigt"], ["avg", "nach Ergebnis"], ["zuletzt", "nach letzter Aktivität"]].map(([k, t]) => `<option value="${k}" ${sort === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <button class="btn ghost" id="csv">Als Tabelle (Excel) herunterladen</button>
       <button class="btn ghost" id="reload">Aktualisieren</button>
     </div>
     ${mem.length ? `
+    <p class="lead" style="margin:6px 0 12px">${thema === "alle" ? "Alle Themen" : esc(thema.startsWith("f:") ? fachName(thema.slice(2)) : rubrikName(thema))}: <strong>${aktiv}</strong> von ${mem.length} Schülerinnen und Schülern haben schon etwas abgegeben${alleP.length ? `, durchschnittliches Ergebnis <strong>${Math.round(alleP.reduce((a, b) => a + b, 0) / alleP.length)} %</strong>` : ""}.</p>
     <div class="tablewrap"><table class="matrix">
-      <thead><tr><th>Name</th><th>Erledigt</th>${head}</tr></thead>
+      <thead><tr><th>Name</th><th>Erledigt</th><th>Ø Ergebnis</th><th>Abgaben</th><th>Zuletzt</th>${head}</tr></thead>
       <tbody>${rows}</tbody>
+      <tfoot><tr><th scope="row">Klassenschnitt</th><td></td><td></td><td></td><td></td>${fuss}</tr></tfoot>
     </table></div>
-    <p class="hint">Angezeigt wird die beste Abgabe pro Station. Die Sterne zeigen das gewählte Niveau (★ einfach, ★★ mittel, ★★★ schwierig). Klicken Sie auf eine Zelle, um die Antworten zu sehen.</p>
-    <details class="legend"><summary>Kürzel der Stationen</summary>
-      <ul>${ORDERED.map(u => `<li><strong>${KUERZEL[u.id]}</strong> ${esc(u.titel)}</li>`).join("")}${SPIELE.map(g => `<li><strong>${g.kz}</strong> ${esc(g.name)} (RZG, beste Runde)</li>`).join("")}</ul></details>`
+    <p class="hint">«Erledigt»: wie viele Übungen dieses Themas mindestens einmal abgegeben wurden. «Ø Ergebnis»: Durchschnitt der besten Abgabe pro Übung (in Prozent). «Abgaben»: alle Abgaben, auch Wiederholungen. In den Zellen steht die beste Abgabe; die Sterne zeigen das Niveau. Klicken Sie auf eine Zelle, um die Antworten zu sehen.</p>
+    <details class="legend"><summary>Kürzel der Übungen</summary>
+      <ul>${units.map(u => `<li><strong>${KUERZEL[u.id]}</strong> ${esc(u.titel)}</li>`).join("")}${spiele.map(g => `<li><strong>${g.kz}</strong> ${esc(g.name)} (Spiel, beste Runde)</li>`).join("")}</ul></details>`
     : `<p class="note">In dieser Auswahl gibt es noch keine Schülerinnen und Schüler. Unter «Gruppen & Mitglieder» können Sie welche hinzufügen, oder sie melden sich selbst an.</p>`}
     <div id="detail"></div>`;
   document.getElementById("gsel").onchange = e => { S.gruppeSel = e.target.value; S.detail = null; renderFortschritt(); };
+  document.getElementById("tsel").onchange = e => { S.tThema = e.target.value; S.detail = null; renderFortschritt(); };
+  document.getElementById("ssel").onchange = e => { S.tSort = e.target.value; renderFortschritt(); };
   document.getElementById("reload").onclick = () => renderTeacher();
-  body.querySelectorAll(".cell").forEach(c => c.onclick = () => { S.detail = { email: c.dataset.email, unit: c.dataset.unit }; renderDetail(); });
+  document.getElementById("csv").onclick = () => {
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const kopf = ["Name", "E-Mail", "Erledigt", "von", "Ø Ergebnis %", "Abgaben", "Zuletzt", ...units.map(u => KUERZEL[u.id] + " " + u.titel), ...spiele.map(g => g.name)];
+    const zeilen = stat.map(s => [s.m.name, s.m.email, s.done, units.length, s.avg ?? "", s.abgaben, s.zuletzt ? new Date(s.zuletzt).toLocaleDateString("de-CH") : "",
+      ...[...units, ...spiele].map(u => { const b = bestOf(s.mine, u.id); return b ? `${b.punkte}/${b.total}` : ""; })]);
+    const csv = "﻿" + [kopf, ...zeilen].map(z => z.map(q).join(";")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "Auswertung_" + (thema === "alle" ? "alle" : (thema.startsWith("f:") ? fachName(thema.slice(2)) : rubrikName(thema))).replace(/[^\wäöüÄÖÜ-]+/g, "_") + "_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  body.querySelectorAll("button.cell").forEach(c => c.onclick = () => { S.detail = { email: c.dataset.email, unit: c.dataset.unit }; renderDetail(); });
   if (S.detail) renderDetail();
 }
 
@@ -4005,6 +4049,6 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261214a"></script>
+<script src="duell.js?v=20261214b"></script>
 </body>
 </html>
