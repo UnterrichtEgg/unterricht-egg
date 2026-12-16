@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261214j"></script>
-<script src="themen2-hoeren.js?v=20261214j"></script>
-<script src="themen2-lesen.js?v=20261214j"></script>
-<script src="franz2.js?v=20261214j"></script>
-<script src="mathe.js?v=20261214j"></script>
-<script src="sprache.js?v=20261214j"></script>
-<script src="beruf-extra.js?v=20261214j"></script>
-<script src="beruf.js?v=20261214j"></script>
-<script src="mischen.js?v=20261214j"></script>
+<script src="stufen.js?v=20261216a"></script>
+<script src="themen2-hoeren.js?v=20261216a"></script>
+<script src="themen2-lesen.js?v=20261216a"></script>
+<script src="franz2.js?v=20261216a"></script>
+<script src="mathe.js?v=20261216a"></script>
+<script src="sprache.js?v=20261216a"></script>
+<script src="beruf-extra.js?v=20261216a"></script>
+<script src="beruf.js?v=20261216a"></script>
+<script src="mischen.js?v=20261216a"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -196,6 +196,12 @@ details p { margin: 6px 0 0; color: var(--muted); }
 .spin { font: inherit; width: 8.5em; max-width: 60%; padding: 2px 6px; margin: 0 4px; border: 1px solid var(--line); border-bottom: 2px solid var(--muted); border-radius: 6px; background: var(--surface); color: var(--ink); }
 .spline { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
 .spin.right, .spline.right { border-color: var(--ok); background: var(--okbg); }
+.kjtab { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 6px 18px; margin: 6px 0 2px; max-width: 580px; }
+.kjz { display: flex; align-items: center; gap: 10px; }
+.kjtab .kjp { flex: 0 0 5.2em; font-weight: 600; color: var(--muted); text-align: right; }
+.kjtab .spin { width: 100%; max-width: none; margin: 0; }
+.kjtab .spin[readonly] { border-style: dashed; color: var(--muted); font-style: italic; }
+@media (max-width: 520px) { .kjtab { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
 .spin.wrong, .spline.wrong { border-color: var(--bad); background: var(--badbg); }
 .sptoks { line-height: 2.5; margin: 2px 0 4px; font-size: 1.05rem; }
 .tok { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 1px 6px; border-radius: 6px; cursor: pointer; }
@@ -2388,7 +2394,7 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
 // Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
-const APP_V = "20261214j";
+const APP_V = "20261216a";
 (function updateCheck() {
   const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
     v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
@@ -2715,7 +2721,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261214j" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261216a" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -2788,11 +2794,12 @@ const pillClass = r => { const p = r.punkte / r.total; return p >= .8 ? "good" :
 
 // ---------------------------------------------------------------- Station
 // ---------------------------------------------------------------- Sprache im Fokus (Übungen)
-const SP_ANL = { wahl: "Wähle das richtige Wort.", luecke: "Setze richtig ein.", fehler: "In jedem Satz ist ein Wort falsch. Tippe es an.", zuordnen: "Ordne zu.", umformen: "Schreibe den Satz um.", komma: "Tippe zwischen die Wörter, wo ein Komma fehlt.", reihe: "Bringe die Schritte in die richtige Reihenfolge. Tippe sie nacheinander an.", paare: "Wähle zu jedem Begriff die passende Erklärung.", rechnen: "Rechne und schreibe nur die Zahl ins Feld.", offen: "Schreibe deine Antwort in ganzen Sätzen.", mehrfach: "Hier sind mehrere Antworten richtig. Kreuze alle richtigen an.", markieren: "Tippe im Text alle passenden Stellen an." };
+const SP_ANL = { wahl: "Wähle das richtige Wort.", luecke: "Setze richtig ein.", fehler: "In jedem Satz ist ein Wort falsch. Tippe es an.", zuordnen: "Ordne zu.", umformen: "Schreibe den Satz um.", komma: "Tippe zwischen die Wörter, wo ein Komma fehlt.", reihe: "Bringe die Schritte in die richtige Reihenfolge. Tippe sie nacheinander an.", paare: "Wähle zu jedem Begriff die passende Erklärung.", rechnen: "Rechne und schreibe nur die Zahl ins Feld.", offen: "Schreibe deine Antwort in ganzen Sätzen.", mehrfach: "Hier sind mehrere Antworten richtig. Kreuze alle richtigen an.", markieren: "Tippe im Text alle passenden Stellen an.", tabelle: "Fülle die Tabelle aus." };
 const spZahl = v => { const m = String(v ?? "").replace(/'/g, "").replace(/(\d)\s+(?=\d{3}\b)/g, "$1").replace(",", ".").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
 const spTok = s => String(s).split(/\s+/).filter(Boolean);
 const spNorm = s => String(s ?? "").replace(/ß/g, "ss").replace(/[„“”"«»‹›]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").replace(/\s+([,.!?:;])/g, "$1").trim().replace(/[.!?]+$/, "").trim();
-const spLeer = (b, v) => v == null || v === "" || (Array.isArray(v) && !v.length);
+const spLeer = (b, v) => v == null || v === "" || (Array.isArray(v) && !v.length) || (b && b.t === "tabelle" && Array.isArray(v) && v.every(x => !String(x ?? "").trim()));
+const spKjOk = (it, v, j) => it.k[j].some(k => spNorm(k) === spNorm(v && v[j]));
 const spPlain = s => String(s).replace(/\*/g, "");
 const spMark = s => esc(s).replace(/\*(.+?)\*/g, '<span class="spword">$1</span>');
 const spWort = w => String(w ?? "").replace(/[.,!?:;]+$/, "");
@@ -2808,6 +2815,7 @@ function spOk(b, it, v) {
   if (b.t === "rechnen") { const z = spZahl(v); return !isNaN(z) && Math.abs(z - it.k) <= (it.tol || 0) + 1e-9; }
   if (b.t === "offen") return String(v).trim().length >= 10;
   if (b.t === "mehrfach" || b.t === "markieren") return v.length === it.k.length && it.k.every(k => v.includes(k));
+  if (b.t === "tabelle") return Array.isArray(v) && it.k.every((_, j) => spKjOk(it, v, j));
   return false;
 }
 function spFrage(b, it) {
@@ -2818,6 +2826,7 @@ function spFrage(b, it) {
   if (b.t === "reihe") return it.s + " (" + it.m.map(j => it.o[j]).join(" / ") + ")";
   if (b.t === "mehrfach") return it.s + " (" + it.o.join(" / ") + ")";
   if (b.t === "markieren") return it.seg.map(g => g.t).join("");
+  if (b.t === "tabelle") return it.s + (it.h ? " (" + it.h + ")" : "") + ": " + it.p.join(", ");
   return it.s;
 }
 function spRichtig(b, it) {
@@ -2833,6 +2842,7 @@ function spRichtig(b, it) {
   if (b.t === "offen") return it.l || "eigene Antwort, deine Lehrperson schaut sie an";
   if (b.t === "mehrfach") return it.k.map(k => it.o[k]).join(" · ");
   if (b.t === "markieren") return it.k.map(k => "«" + it.seg[k].t + "»").join(" · ");
+  if (b.t === "tabelle") return it.p.map((p, j) => p + " " + it.k[j].join(" / ")).join(" · ");
   return "";
 }
 function spGegeben(b, it, v) {
@@ -2848,6 +2858,7 @@ function spGegeben(b, it, v) {
   if (b.t === "rechnen" || b.t === "offen") return String(v);
   if (b.t === "mehrfach") return v.map(k => it.o[k]).join(" · ");
   if (b.t === "markieren") return v.map(k => "«" + it.seg[k].t + "»").join(" · ");
+  if (b.t === "tabelle") return it.p.map((p, j) => p + " " + (String(v[j] ?? "").trim() || "–")).join(" · ");
   return "";
 }
 function spItemHtml(u, b, bi, it, ii, n) {
@@ -2906,6 +2917,11 @@ function spItemHtml0(u, b, bi, it, ii, n) {
     return `<fieldset class="q sp" data-sp="${key}"><legend>${n}. ${esc(it.titel || "Text")}</legend>
       <p class="mtext">${it.seg.map((g, j) => g.m == null ? esc(g.t) : `<button type="button" class="mtok" data-j="${j}" aria-pressed="false">${esc(g.t)}</button>`).join("")}</p>${fb}</fieldset>`;
   }
+  if (b.t === "tabelle") {
+    const zelle = j => `<div class="kjz"><span class="kjp">${esc(it.p[j])}</span>${it.g.includes(j) ? `<input type="text" class="spin kjin" data-j="${j}" value="${esc(it.k[j][0])}" readonly aria-label="${esc(it.p[j])}: Beispiel">` : `<input type="text" class="spin kjin" data-j="${j}" id="${id}-${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(it.s)}, ${esc(it.p[j])}">`}</div>`;
+    const reihen = it.p.map((_, j) => zelle(j)).join("");
+    return `<fieldset class="q sp" data-sp="${key}"><legend>${n}. <strong>${esc(it.s)}</strong>${it.h ? ` <span class="sphint">(${esc(it.h)})</span>` : ""}</legend><div class="kjtab">${reihen}</div>${fb}</fieldset>`;
+  }
   if (b.t === "offen") {
     return `<div class="q sp" data-sp="${key}"><label for="${id}"><strong>${n}. ${esc(it.s)}</strong></label>
       ${it.h ? `<p class="sphint">${esc(it.h)}</p>` : ""}<textarea class="sptext" id="${id}"></textarea>${fb}</div>`;
@@ -2926,6 +2942,7 @@ function spRead(u) {
     if (b.t === "offen") return q.querySelector("textarea").value.trim();
     if (b.t === "mehrfach") return [...q.querySelectorAll("input:checked")].map(x => +x.value);
     if (b.t === "markieren") return [...q.querySelectorAll('.mtok[aria-pressed="true"]')].map(x => +x.dataset.j);
+    if (b.t === "tabelle") { const w = it.p.map(() => ""); q.querySelectorAll(".kjin").forEach(x => { w[+x.dataset.j] = x.readOnly ? it.k[+x.dataset.j][0] : x.value.trim(); }); return w.some((x, j) => x && !it.g.includes(j)) ? w : null; }
     return null;
   }));
 }
@@ -2951,6 +2968,7 @@ function spCheck(u) {
     if (b.t === "offen") { const el = q.querySelector("textarea"); el.classList.toggle("right", ok); }
     if (b.t === "mehrfach") q.querySelectorAll(".opt").forEach((l, j) => { l.classList.remove("right", "wrong"); const soll = it.k.includes(j), ist = (v || []).includes(j); if (soll) l.classList.add("right"); else if (ist) l.classList.add("wrong"); });
     if (b.t === "markieren") q.querySelectorAll(".mtok").forEach(t => { const j = +t.dataset.j, soll = it.k.includes(j), ist = (v || []).includes(j); t.classList.remove("right", "wrong", "fehlt"); if (soll && ist) t.classList.add("right"); else if (soll) t.classList.add("fehlt"); else if (ist) t.classList.add("wrong"); });
+    if (b.t === "tabelle") q.querySelectorAll(".kjin").forEach(x => { const j = +x.dataset.j; x.classList.remove("right", "wrong"); if (!x.readOnly) x.classList.add(spKjOk(it, v, j) ? "right" : "wrong"); });
     if (b.t === "reihe") q.querySelectorAll(".rstep").forEach(t => { t.classList.remove("right", "wrong"); if (t.dataset.pos) t.classList.add(+t.dataset.pos === +t.dataset.j + 1 ? "right" : "wrong"); });
     const fb = q.querySelector(".feedback");
     fb.textContent = b.t === "offen" ? (ok ? "Danke für deine Antwort." : "Bitte schreibe eine Antwort (mindestens ein ganzer Satz).") + (it.x ? " Tipp: " + it.x : "")
@@ -3217,6 +3235,10 @@ function spPdf(u, filled, loes) {
         nummer(n, 10 + it.m.length * 7); satz(it.s);
         if (!loes && !filled) { font(9); farbe(GRAU); doc.text("Schreibe die richtige Nummer (1, 2, 3 …) in die Kästchen.", M + IN, y + 3); y += 5; }
         if (!loes) it.m.forEach(j => { need(7); farbe([120, 126, 138], "draw"); doc.roundedRect(M + IN, y + 0.5, 6, 5, 0.8, 0.8, "S"); font(10.5); farbe(DUNKEL); const l = zeilen(it.o[j], 10.5, "normal", CW - IN - 10); l.forEach((z, i) => doc.text(z, M + IN + 9, y + 4.3 + i * lh(10.5) * 1.25)); y += Math.max(7, l.length * lh(10.5) * 1.25 + 2.5); });
+      } else if (b.t === "tabelle") {
+        const h = Math.ceil(it.p.length / 2), titel = it.s + (it.h ? " (" + it.h + ")" : "");
+        nummer(n, schaetz(titel, 6) + (loes || filled ? 0 : h * 8)); satz(titel);
+        if (!loes && !filled) for (let r = 0; r < h; r++) { need(8); y += 6.5; font(10.5); [r, r + h].forEach((j, c) => { if (j >= it.p.length) return; const x0 = M + IN + c * 82; farbe(GRAU); doc.text(pdfSafe(it.p[j]), x0, y); if (it.g.includes(j)) { farbe(DUNKEL); doc.text(pdfSafe(it.k[j][0]), x0 + 20, y); } else { farbe(LINIE, "draw"); doc.setLineWidth(0.3); doc.line(x0 + 20, y + 0.8, x0 + 75, y + 0.8); } }); y += 1.5; }
       } else if (b.t === "markieren") {
         const s = spFrage(b, it); nummer(n, schaetz(s, 4)); satz(s, 11, 1.75);
         if (!loes && !filled) { font(8.5); farbe(GRAU); doc.text("Unterstreiche oder markiere im Text.", M + IN, y + 1); y += 3; }
@@ -3299,7 +3321,7 @@ function mixBlatt(rubs, quelle, stufe, anzahl) {
     for (const x of kandidaten) {
       if (rest <= 0) break;
       if (runde === 0 && gew.some(g => g.u.id === x.u.id && g.b.t === x.b.t)) continue;
-      const n = Math.min(rest, x.b.i.length, x.b.t === "markieren" || x.b.t === "reihe" ? 1 : 2 + Math.floor(Math.random() * 3));
+      const n = Math.min(rest, x.b.i.length, x.b.t === "markieren" || x.b.t === "reihe" ? 1 : x.b.t === "tabelle" ? 2 : 2 + Math.floor(Math.random() * 3));
       gew.push(Object.assign(x, { n })); rest -= n; proUnit[x.u.id] = (proUnit[x.u.id] || 0) + 1;
     }
   }
@@ -4141,7 +4163,7 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261214j"></script>
-<script src="einstufung.js?v=20261214j"></script>
+<script src="duell.js?v=20261216a"></script>
+<script src="einstufung.js?v=20261216a"></script>
 </body>
 </html>

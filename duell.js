@@ -5,6 +5,7 @@
     { key: "de-gramm", name: "Deutsch: Grammatik", r: ["rgramm"], sek: 15 },
     { key: "de-sprache", name: "Deutsch: Rechtschreibung und Grammatik", r: ["rrecht", "rgramm"], sek: 15 },
     { key: "pb", name: "Politische Bildung: So regiert sich die Schweiz", r: ["polit"], sek: 20 },
+    { key: "de-praet", name: "Deutsch: Präteritum", r: ["rgramm"], u: "sp-praet", sek: 15 },
     { key: "de-rw", name: "Deutsch: Redewendungen", r: ["rwort"], sek: 15 },
     { key: "ma-zv", name: "Mathe: Zahl und Variable", r: ["mzv"], sek: 25 },
     { key: "ma-fr", name: "Mathe: Form und Raum", r: ["mfr"], sek: 25 },
@@ -31,6 +32,13 @@
       let o = b.o.map((x, i) => ({ x, i }));
       if (o.length > 4) o = [o[it.k], ...mische(o.filter(z => z.i !== it.k)).slice(0, 3)];
       return { a: aufgabe, q: text(it.s), o: o.map(z => z.x), k: o.findIndex(z => z.i === it.k), bild: null };
+    }
+    if (b.t === "tabelle" && Array.isArray(it.k) && it.k.length) {
+      const frei = it.k.map((_, j) => j).filter(j => !(it.g || []).includes(j)), j = frei[Math.floor(Math.random() * frei.length)];
+      if (j == null) return null;
+      const richtig = it.k[j][0], andere = mische([...new Set(it.k.map(f => f[0]))].filter(f => !it.k[j].includes(f))).slice(0, 3);
+      if (andere.length < 2) return null;
+      return { a: "Welche Präteritumform passt?", q: `${it.s} · ${it.p[j]} ___`, o: [richtig, ...andere], k: 0, bild: null };
     }
     if (b.t === "fehler" && it.s && it.f >= 0) {
       const tok = String(it.s).split(/\s+/).filter(Boolean), sauber = w => w.replace(/[.,!?;:«»"()]/g, "");
@@ -186,7 +194,7 @@
   }
   function pool(themaKey) {
     const t = themaVon(themaKey), out = [];
-    UNITS.filter(u => u.typ === "sprache" && t.r.includes(u.r)).forEach(u => [1, 2, 3].forEach(st => {
+    UNITS.filter(u => u.typ === "sprache" && t.r.includes(u.r) && (!t.u || u.id.startsWith(t.u))).forEach(u => [1, 2, 3].forEach(st => {
       const L = st === 1 ? u : (window.STUFEN && window.STUFEN[u.id] || {})[st];
       if (!L || !L.aufg) return;
       L.aufg.forEach((b, bi) => b.i.forEach(it => { const f = frageAus(b, it); if (f && f.k >= 0 && (f.q || f.bild || f.a)) { f.st = st; f.u = u.id; f.b = u.id + "|" + (b.a || b.t + bi); out.push(f); } }));
