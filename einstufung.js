@@ -240,6 +240,8 @@
   const norm = t => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const codeOk = () => { try { return localStorage.getItem("einst:code") === heute() + ":" + tagescode(); } catch (e) { return false; } };
   window.einstufungCode = tagescode;
+  window.einstufungCodeOk = codeOk;
+  window.einstufungCodePruefen = v => { if (norm(v) !== tagescode()) return false; try { localStorage.setItem("einst:code", heute() + ":" + tagescode()); } catch (e) {} return true; };
 
   // ------------------------------------------------------------ Ergebnisse
   const ergebnisse = skill => (S.myResults || []).filter(e => e.unit_id === "einst-" + skill).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));

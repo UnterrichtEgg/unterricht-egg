@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261220b"></script>
-<script src="themen2-hoeren.js?v=20261220b"></script>
-<script src="themen2-lesen.js?v=20261220b"></script>
-<script src="franz2.js?v=20261220b"></script>
-<script src="mathe.js?v=20261220b"></script>
-<script src="sprache.js?v=20261220b"></script>
-<script src="beruf-extra.js?v=20261220b"></script>
-<script src="beruf.js?v=20261220b"></script>
-<script src="mischen.js?v=20261220b"></script>
+<script src="stufen.js?v=20261220c"></script>
+<script src="themen2-hoeren.js?v=20261220c"></script>
+<script src="themen2-lesen.js?v=20261220c"></script>
+<script src="franz2.js?v=20261220c"></script>
+<script src="mathe.js?v=20261220c"></script>
+<script src="sprache.js?v=20261220c"></script>
+<script src="beruf-extra.js?v=20261220c"></script>
+<script src="beruf.js?v=20261220c"></script>
+<script src="mischen.js?v=20261220c"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -407,6 +407,20 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } }
 
+/* Tests */
+.tbanner { border-left: 5px solid var(--deutsch); margin-bottom: 18px; }
+.tbanner h2 { margin: 4px 0 10px; font-size: 1.2rem; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.tkachel { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--card, transparent); color: inherit; font: inherit; cursor: pointer; }
+.tkachel:hover, .tkachel:focus-visible { border-color: var(--deutsch); }
+.tkachel strong { font-size: 1.1rem; }
+.tstatus { margin-top: 6px; font-weight: 700; color: var(--accent); }
+.tnr { display: inline-block; min-width: 1.7em; padding: 0 6px; margin-right: 4px; border-radius: 6px; background: var(--line); font-weight: 700; text-align: center; }
+.ttext { max-height: none; }
+.tin { display: block; margin: 14px 0; line-height: 2.4; }
+.tin .tnr { margin-right: 8px; }
+.tinh { font-weight: 600; }
+.tin input { width: 9em; padding: 4px 8px; font: inherit; border: 2px solid var(--line); border-radius: 8px; }
 /* Einstufungstest */
 .efreibox { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .ecodegross { font-family: ui-monospace, monospace; background: var(--line); padding: 2px 10px; border-radius: 8px; }
@@ -2399,7 +2413,7 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
 // Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
-const APP_V = "20261220b";
+const APP_V = "20261220c";
 (function updateCheck() {
   const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
     v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
@@ -2638,9 +2652,11 @@ function renderFach(k, komp) {
         <h1>${esc(f.name)}</h1>
         <p class="lead">Wähle ${f.ebene ? "ein Thema" : "eine Kompetenz"}.</p>
       </header>
+      ${window.testsBanner ? testsBanner(k) : ""}
       <div class="fgrid">${cards}</div>`;
     bindTop();
     app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.filter = "alle"; location.hash = b.dataset.go; });
+    if (window.testsBind) testsBind();
     return;
   }
   const kObj = komp ? f.kompetenzen?.find(c => c.key === komp) : null;
@@ -2700,12 +2716,14 @@ function renderFach(k, komp) {
     ${(() => { const alleR = rubrikenIn(k, kObj ? komp : null), ks = [...new Set(alleR.map(r => r.karten).filter(Boolean))], sk = [...new Set(alleR.map(r => r.seekarte).filter(Boolean))];
       return ks.length || sk.length ? `<div class="kartenlinks">${sk.map(x => `<a class="btn" href="#seekarte-${encodeURIComponent(x)}">${esc(spielVon(x).link)}</a>`).join("")}${ks.map(x => `<a class="btn ghost" href="#karten-${x}">Karteikarten mit ${KARTEN[x].karten.length} Fachbegriffen</a>`).join("")}</div>${sk.length && !S.isTeacher ? spielHinweis(sk) : ""}` : ""; })()}
     ${k === "franz" && window.einstufungBanner ? einstufungBanner(komp) : ""}
+    ${window.testsBanner ? testsBanner(k, komp) : ""}
     ${rubs.length ? `<div class="filters" role="group" aria-label="Rubrik wählen">${chips}</div>` : ""}
     ${sections}
     ${mixPanel(rubs)}`;
   bindTop();
   mixBind(rubs);
   if (window.einstufungBind) einstufungBind();
+  if (window.testsBind) testsBind();
   app.querySelectorAll(".chip").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderFach(k, komp); });
   app.querySelectorAll(".card").forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
 }
@@ -2726,7 +2744,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261220b" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261220c" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -3441,22 +3459,22 @@ const AUDIO_TEMPO = { 1: 0.8, 2: 0.9, 3: 1.0 };
 // Stimmenwahl: natürliche Neuralstimmen (Edge «Natural», Google, Apple Premium) zuerst; Rollen nach Geschlecht
 const STIMME = (() => {
   const SPASS = /grandma|grandpa|rocko|shelley|sandy|reed|bubbles|albert|bahh|bells|boing|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy/;
-  const FRAU_V = /denise|eloise|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|ariane|amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|google|charline|sylvie|caroline|virginie|chantal|manon|\bflo\b/;
-  const MANN_V = /henri|remy|rémy|alain|claude|jerome|jérôme|maurice|yves|fabrice|thomas|daniel|jacques|paul|antoine|gerard|guillaume|mathieu|nicolas|lucien|fabien/;
-  const FRAU_R = /^(marie|nina|julie|sara|mia|emma|in[eè]s|l[ée]a|clara|ana|chlo[ée]|zo[ée]|lina|camille|nathalie|sophie|mme|madame|dre|docteure|animatrice|vendeuse|cliente|passante|maman|m[eè]re|mamie|serveuse|secr[ée]taire|infirmi[eè]re|lisa|elena|sarah|laura|manon|jade|alice|lou)\b/i;
+  const FRAU_V = /katja|amala|seraphina|leni|louisa|elke|gisela|klarissa|maja|tanja|anna|helena|petra|hedda|marlene|vicki|ingrid|ewa|denise|eloise|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|ariane|amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|google|charline|sylvie|caroline|virginie|chantal|manon|\bflo\b/;
+  const MANN_V = /conrad|killian|florian|\bjan\b|kasper|ralf|bernd|christoph|\bkai\b|stefan|martin|markus|yannick|viktor|jonas|\bhans\b|henri|remy|rémy|alain|claude|jerome|jérôme|maurice|yves|fabrice|thomas|daniel|jacques|paul|antoine|gerard|guillaume|mathieu|nicolas|lucien|fabien/;
+  const FRAU_R = /^(marie|nina|julie|sara|mia|emma|in[eè]s|l[ée]a|clara|ana|chlo[ée]|zo[ée]|lina|camille|nathalie|sophie|mme|madame|dre|docteure|animatrice|vendeuse|cliente|passante|maman|m[eè]re|mamie|serveuse|secr[ée]taire|infirmi[eè]re|lisa|elena|sarah|laura|manon|jade|alice|lou|frau|moderatorin|sprecherin|mutter|lehrerin|verk[äa]uferin|[äa]rztin|leonie|lena|selin|aylin|mira|lara|elif|nora|jana)\b/i;
   const guete = v => { const n = v.name.toLowerCase(); let q = 50;
     if (/natural|neural|premium|enhanced|erweitert|amélioré|online/.test(n)) q = 0;
     else if (/google/.test(n)) q = 8;
-    else if (/thomas|audrey|amélie|amelie|aurélie|aurelie|daniel|jacques/.test(n)) q = 15;
+    else if (/thomas|audrey|amélie|amelie|aurélie|aurelie|daniel|jacques|anna|helena|martin|petra|markus|yannick/.test(n)) q = 15;
     else if (/hortense|julie|paul/.test(n)) q = 30;
-    return q + (SPASS.test(n) ? 200 : 0) + (/fr-(FR|CH)/i.test(v.lang) ? 0 : 4); };
+    return q + (SPASS.test(n) ? 200 : 0) + (/^(fr|de)-(FR|CH|DE)/i.test(v.lang) ? 0 : 4); };
   const gesperrt = () => { try { return JSON.parse(sessionStorage.getItem("stimme:stumm") || "{}"); } catch (e) { return {}; } };
-  const liste = () => { if (!("speechSynthesis" in window)) return []; const b = gesperrt();
-    return speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang) && !b[v.name] && !(b.__online && v.localService === false)).sort((a, c) => guete(a) - guete(c)); };
+  const liste = (sp = "fr") => { if (!("speechSynthesis" in window)) return []; const b = gesperrt();
+    return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(sp) && !b[v.name] && !(b.__online && v.localService === false)).sort((a, c) => guete(a) - guete(c)); };
   const geschlecht = v => FRAU_V.test(v.name.toLowerCase()) ? "f" : MANN_V.test(v.name.toLowerCase()) ? "m" : "?";
   // Sprecher*in → Stimme: gleiche Person immer gleiche Stimme, verschiedene Personen möglichst verschiedene Stimmen
-  function fuer(wer, sprecher) {
-    const L = liste(); if (!L.length) return null;
+  function fuer(wer, sprecher, sp = "fr") {
+    const L = liste(sp); if (!L.length) return null;
     if (!wer) return L[0];
     const g = FRAU_R.test(wer) ? "f" : "m";
     const gleich = (sprecher || []).filter(x => (FRAU_R.test(x) ? "f" : "m") === g);
@@ -3469,7 +3487,7 @@ const STIMME = (() => {
   // bleibt eine Online-Stimme stumm, ist meist das Netz blockiert → alle Online-Stimmen für diese Sitzung auslassen
   const sperre = v => { if (!v) return; const b = gesperrt(); b[v.name] = 1; if (v.localService === false) b.__online = 1; try { sessionStorage.setItem("stimme:stumm", JSON.stringify(b)); } catch (e) {} };
   const startZeit = v => v && v.localService === false ? 7000 : 3500;   // Online-Stimmen brauchen beim ersten Mal etwas länger
-  const verschieden = (sprecher) => new Set((sprecher || []).map(w => (fuer(w, sprecher) || {}).name)).size;
+  const verschieden = (sprecher, sp = "fr") => new Set((sprecher || []).map(w => (fuer(w, sprecher, sp) || {}).name)).size;
   if ("speechSynthesis" in window) { speechSynthesis.getVoices(); }
   return { liste, fuer, sperre, startZeit, verschieden, guete };
 })();
@@ -3684,7 +3702,7 @@ async function renderTeacher(msg = "") {
   bindTop();
   const err = await loadTeacherData();
   if (S.vTimer) { clearInterval(S.vTimer); S.vTimer = null; }
-  const tabs = [["dashboard", "Dashboard"], ["verlauf", "Verlauf"], ["fortschritt", "Tabelle"], ["einstufung", "Einstufungstests"], ["gruppen", "Gruppen & Mitglieder"]]
+  const tabs = [["dashboard", "Dashboard"], ["verlauf", "Verlauf"], ["fortschritt", "Tabelle"], ["tests", "Tests"], ["einstufung", "Einstufungstests"], ["gruppen", "Gruppen & Mitglieder"]]
     .map(([k, l]) => `<button class="chip" data-tab="${k}" aria-pressed="${S.tab === k}">${l}</button>`).join("");
   app.innerHTML = topbar() + `
     <header class="top">
@@ -3698,7 +3716,7 @@ async function renderTeacher(msg = "") {
     <div id="tabbody"></div>`;
   bindTop();
   app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.detail = null; renderTeacher(); });
-  if (S.tab === "dashboard") renderDashboard(); else if (S.tab === "verlauf") renderVerlauf(); else if (S.tab === "fortschritt") renderFortschritt(); else if (S.tab === "einstufung" && window.renderEinstufungLP) renderEinstufungLP(document.getElementById("tabbody")); else renderGruppen();
+  if (S.tab === "dashboard") renderDashboard(); else if (S.tab === "verlauf") renderVerlauf(); else if (S.tab === "fortschritt") renderFortschritt(); else if (S.tab === "tests" && window.renderTestsLP) renderTestsLP(document.getElementById("tabbody")); else if (S.tab === "einstufung" && window.renderEinstufungLP) renderEinstufungLP(document.getElementById("tabbody")); else renderGruppen();
 }
 
 function membersInSel() {
@@ -3723,6 +3741,7 @@ function renderVerlauf() {
     const u = UNITS.find(x => x.id === e.unit_id);
     if (u) return { fach: fachName(fachVon(u.r)), titel: (KUERZEL[u.id] ? KUERZEL[u.id] + " · " : "") + u.titel };
     const ei = window.einstufungInfo && einstufungInfo(e); if (ei) return ei;
+    const ti = window.testsInfo && testsInfo(e); if (ti) return ti;
     if (e.unit_id === "duell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `gegen ${a.gegnerName || "?"} · ${a.themaName || ""}${a.stufe ? " " + "★".repeat(a.stufe) : ""} · ${a.spieler === 1 ? "Einzelrunde" : a.spieler > 2 ? `Platz ${a.platz} von ${a.spieler}` : a.ergebnis === "sieg" ? "gewonnen" : a.ergebnis === "niederlage" ? "verloren" : "unentschieden"}${a.zeit ? ` · ${Math.round(a.zeit / 1000)} s` : ""}` }; }
     if (e.unit_id === "klassenduell") { const a = e.antworten || {}; return { fach: "Klassenduell", titel: `${a.themaName || ""} · Platz ${a.rang || "?"} von ${a.teilnehmende || "?"}` }; }
     const g = (typeof SPIELE !== "undefined" ? SPIELE : []).find(x => x.id === e.unit_id);
@@ -4136,6 +4155,7 @@ function route() {
   if (!S.email) return renderLogin();
   const id = location.hash.replace("#", "");
   if (id.startsWith("einst-") && window.renderEinstufung && (S.isTeacher || S.member)) return renderEinstufung(id.slice(6));
+  if (id.startsWith("test-de-") && window.renderTest && (S.isTeacher || S.member)) return renderTest(id);
   if (S.isTeacher) {
     const u = UNITS.find(x => x.id === id);
     if (u) return renderUnit(u);
@@ -4168,7 +4188,8 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261220b"></script>
-<script src="einstufung.js?v=20261220b"></script>
+<script src="duell.js?v=20261220c"></script>
+<script src="tests.js?v=20261220c"></script>
+<script src="einstufung.js?v=20261220c"></script>
 </body>
 </html>
