@@ -233,21 +233,13 @@
     st.perm = s.qs.map(q => mischen(q.o.map((_, j) => j)));
   }
 
-  // ------------------------------------------------------------ Freigabe durch die Lehrperson (pro Gruppe, Spalte gruppen.einst_frei)
-  let frei = null, freiZeit = 0, freiFehlt = false;
-  async function pruefeFrei(force) {
-    if (S.isTeacher) return true;
-    if (!force && frei !== null && Date.now() - freiZeit < 15000) return frei;
-    const gid = S.member && S.member.gruppe_id;
-    if (!gid) { frei = false; freiZeit = Date.now(); return frei; }
-    try {
-      const { data, error } = await sb.from("gruppen").select("einst_frei").eq("id", gid).maybeSingle();
-      // Spalte noch nicht eingerichtet → Test bleibt wie bisher offen
-      if (error) { freiFehlt = /einst_frei/.test(error.message || ""); frei = freiFehlt; }
-      else frei = !!(data && data.einst_frei);
-    } catch (e) { frei = false; }
-    freiZeit = Date.now(); return frei;
-  }
+  // ------------------------------------------------------------ Freischaltung mit Tagescode (nur die Lehrperson sieht ihn)
+  const WOERTER = ["soleil", "fromage", "montagne", "chocolat", "nuage", "jardin", "pomme", "fraise", "bateau", "papillon", "neige", "plage", "piano", "tigre", "lapin", "citron", "ballon", "musique", "crayon", "cahier", "maison", "orange", "girafe", "tomate", "cerise", "dragon", "guitare", "tortue", "baleine", "panda"];
+  const heute = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  const tagescode = () => { let h = 2166136261; for (const c of "ue-einst/" + heute()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return WOERTER[h % WOERTER.length]; };
+  const norm = t => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const codeOk = () => { try { return localStorage.getItem("einst:code") === heute() + ":" + tagescode(); } catch (e) { return false; } };
+  window.einstufungCode = tagescode;
 
   // ------------------------------------------------------------ Ergebnisse
   const ergebnisse = skill => (S.myResults || []).filter(e => e.unit_id === "einst-" + skill).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
@@ -271,20 +263,11 @@
       <h2>Wie gut verstehst du Französisch beim ${skill === "lesen" ? "Lesen" : "Hören"}?</h2>
       <p class="hint" style="margin:0">Ca. 20 Aufgaben, 15–20 Minuten. Die Aufgaben werden schwieriger oder leichter, je nachdem wie du antwortest. Am Schluss erhältst du eine Punktzahl (200–800) und dein Niveau.</p>
       ${r ? `<p style="margin:8px 0 0"><strong>Dein letztes Ergebnis: ${r.punkte} Punkte · ${esc(stufeVon(r.punkte).ger)}</strong> <span class="hint">(${new Date(r.created_at).toLocaleDateString("de-CH")})</span></p>` : ""}</div>
-      <div class="efreibox" data-frei-box="${skill}">${S.isTeacher || frei ? `<button class="btn" data-go-test="${skill}">${laeuft ? "Test fortsetzen" : r ? "Test nochmals machen" : "Test starten"}</button>` : `<span class="hint">Wird geprüft …</span>`}</div>
+      <div class="efreibox"><button class="btn" data-go-test="${skill}">${laeuft ? "Test fortsetzen" : r ? "Test nochmals machen" : "Test starten"}</button>${S.isTeacher ? `<span class="hint">Heutiger Code: <strong>${tagescode()}</strong></span>` : ""}</div>
     </section>`;
   };
-  window.einstufungBind = async function () {
-    const binde = () => document.querySelectorAll("[data-go-test]").forEach(b => b.onclick = () => { location.hash = "einst-" + b.dataset.goTest; });
-    binde();
-    if (S.isTeacher) return;
-    const box = document.querySelector("[data-frei-box]"); if (!box) return;
-    const skill = box.dataset.freiBox, ok = await pruefeFrei();
-    if (!document.body.contains(box)) return;
-    const r = ergebnisse(skill)[0], laeuft = laden(skill);
-    box.innerHTML = ok ? `<button class="btn" data-go-test="${skill}">${laeuft ? "Test fortsetzen" : r ? "Test nochmals machen" : "Test starten"}</button>`
-      : `<span class="egesperrt">🔒 Noch gesperrt</span><span class="hint">Deine Lehrperson schaltet den Test frei.</span>`;
-    binde();
+  window.einstufungBind = function () {
+    document.querySelectorAll("[data-go-test]").forEach(b => b.onclick = () => { location.hash = "einst-" + b.dataset.goTest; });
   };
   window.einstufungInfo = function (e) {
     if (!String(e.unit_id).startsWith("einst-")) return null;
@@ -293,18 +276,11 @@
   };
 
   // ------------------------------------------------------------ Ansicht
-  let freiTimer = null;
-  window.renderEinstufung = async function (skill) {
+  window.renderEinstufung = function (skill) {
     if (!BANK[skill]) { location.hash = "fach-franz"; return; }
     document.title = "Einstufungstest " + NAME[skill] + " · Französisch · Unterricht Egg";
-    clearTimeout(freiTimer);
     const st = laden(skill);
-    if (!(st && st.ende) && !S.isTeacher) {
-      if (frei === null) { app.innerHTML = topbar() + `<p class="hint">Wird geladen …</p>`; bindTop(); }
-      const ok = await pruefeFrei(true);
-      if (location.hash !== "#einst-" + skill) return;
-      if (!ok) return zeigeGesperrt(skill, !!st);
-    }
+    if (!(st && st.ende) && !S.isTeacher && !codeOk()) return zeigeGesperrt(skill, !!st);
     if (st && st.ende) return zeigeErgebnis(skill, st);
     if (st && st.cur) return zeigeAufgabe(skill, st);
     zeigeStart(skill);
@@ -318,16 +294,19 @@
   function zeigeGesperrt(skill, laeuft) {
     app.innerHTML = kopf(skill, `Einstufungstest ${NAME[skill]}`) + `
       <section class="block">
-        <p class="egross">🔒 Der Test ist noch gesperrt.</p>
-        <p>Deine Lehrperson schaltet ihn für deine Klasse frei. Sobald das geschehen ist, öffnet sich der Test hier automatisch.</p>
+        <p class="egross">🔒 Freischaltcode eingeben</p>
+        <p>Den Code bekommst du von deiner Lehrperson.</p>
+        <form id="ecodeform" class="actions" autocomplete="off"><input id="ecode" type="text" placeholder="Code" aria-label="Freischaltcode" style="max-width:220px" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Weiter</button></form>
+        <p class="err" id="ecodefehler" hidden>Dieser Code stimmt nicht.</p>
         ${laeuft ? `<p class="hint">Deine bisherigen Antworten sind gespeichert. Du machst danach dort weiter, wo du aufgehört hast.</p>` : ""}
-        ${S.member && !S.member.gruppe_id ? `<p class="hint">Du bist noch keiner Klasse zugeteilt. Melde dich bei deiner Lehrperson.</p>` : ""}
-        <div class="actions"><button class="btn ghost" id="efreicheck">Erneut prüfen</button></div>
       </section>`;
     bindTop();
-    const nochmal = () => { if (location.hash === "#einst-" + skill) window.renderEinstufung(skill); };
-    document.getElementById("efreicheck").onclick = nochmal;
-    freiTimer = setTimeout(nochmal, 20000);
+    const inp = document.getElementById("ecode"); inp.focus();
+    document.getElementById("ecodeform").onsubmit = ev => {
+      ev.preventDefault();
+      if (norm(inp.value) === tagescode()) { try { localStorage.setItem("einst:code", heute() + ":" + tagescode()); } catch (e) {} window.renderEinstufung(skill); }
+      else { document.getElementById("ecodefehler").hidden = false; inp.select(); }
+    };
   }
 
   function zeigeStart(skill) {
@@ -346,7 +325,7 @@
         ${skill === "hoeren" && !("speechSynthesis" in window) ? `<p class="err">Dieser Browser kann nicht vorlesen. Bitte Chrome, Edge oder Safari verwenden.</p>` : ""}
         ${skill === "hoeren" ? `<div class="actions"><button class="btn ghost" id="etontest" type="button">🔈 Ton testen</button><span class="hint" id="etoninfo">Prüfe vor dem Start, ob du die Stimme hörst.</span></div>` : ""}
         <div class="actions"><button class="btn" id="estart">Test starten</button></div>
-        ${S.isTeacher ? `<p class="hint">Als Lehrperson können Sie den Test ausprobieren. Ihr Ergebnis wird nicht gespeichert.</p>` : ""}
+        ${S.isTeacher ? `<p class="hint">Als Lehrperson können Sie den Test ausprobieren. Ihr Ergebnis wird nicht gespeichert. Heutiger Code für die SuS: <strong>${tagescode()}</strong></p>` : ""}
       </section>
       ${alt.length ? `<section class="block"><h3>Deine bisherigen Ergebnisse</h3>${alt.map(r => `<p style="margin:4px 0">${new Date(r.created_at).toLocaleDateString("de-CH")}: <strong>${r.punkte} Punkte · ${esc(stufeVon(r.punkte).ger)}</strong></p>`).join("")}</section>` : ""}`;
     bindTop();
@@ -531,7 +510,9 @@
     const vert = sk => STUFEN.map(s => [s.ger, rows.filter(r => r[sk][0] && stufeVon(r[sk][0].punkte) === s).length]);
     const sl = schnitt("l"), sh = schnitt("h");
     body.innerHTML = `
-      <section class="block" id="efreigabe"><h3>🔓 Freigabe für die Schülerinnen und Schüler</h3><p class="hint">Wird geladen …</p></section>
+      <section class="block ebanner"><div><span class="eyebrow">🔓 Freischaltung</span>
+        <h2>Heutiger Code: <span class="ecodegross">${tagescode()}</span></h2>
+        <p class="hint" style="margin:0">Nennen Sie diesen Code den SuS, wenn sie den Einstufungstest machen sollen (gilt für Hören und Lesen). Er gilt nur heute, morgen erscheint automatisch ein neuer. Ohne Code können die SuS den Test nicht starten.</p></div></section>
       <div class="toolbar"><label for="gsel">Gruppe</label><select id="gsel">${groupSelectHtml()}</select><button class="btn ghost" id="ecsv">CSV exportieren</button></div>
       <p class="hint">Adaptive Einstufungstests Französisch. Punkte 200–800 (500 + 100 · geschätzte Fähigkeit), Niveau nach GER. Gezeigt wird jeweils das neueste Ergebnis. Die Schwierigkeiten der Aufgaben sind sorgfältig geschätzt, aber nicht wie beim Stellwerk an Tausenden von Lernenden geeicht. Die Werte sind deshalb eine gute Orientierung, keine Note.</p>
       <div class="hwrap"><table class="vtab"><thead><tr><th>Name</th><th>Lesen</th><th></th><th>Hören</th><th></th></tr></thead>
@@ -542,7 +523,6 @@
         <tr><td>Lesen</td>${vert("l").map(x => `<td>${x[1] || ""}</td>`).join("")}</tr>
         <tr><td>Hören</td>${vert("h").map(x => `<td>${x[1] || ""}</td>`).join("")}</tr></tbody></table></div></section>`;
     body.querySelector("#gsel").onchange = ev => { S.gruppeSel = ev.target.value; window.renderEinstufungLP(body); };
-    zeigeFreigabe(body.querySelector("#efreigabe"));
     body.querySelector("#ecsv").onclick = () => {
       const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const zeile = r => [r.m.name, r.m.email, ...["l", "h"].flatMap(sk => { const x = r[sk][0]; return x ? [x.punkte, (x.antworten || {}).ger || stufeVon(x.punkte).ger, new Date(x.created_at).toLocaleDateString("de-CH")] : ["", "", ""]; })].map(q).join(";");
@@ -550,29 +530,6 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "einstufung-franzoesisch.csv"; a.click();
     };
   };
-
-  const SQL_FREI = "alter table public.gruppen add column if not exists einst_frei boolean not null default false;";
-  async function zeigeFreigabe(box, meldung) {
-    const { data, error } = await sb.from("gruppen").select("id,name,einst_frei").order("name");
-    if (!document.body.contains(box)) return;
-    if (error) {
-      box.innerHTML = `<h3>🔓 Freigabe für die Schülerinnen und Schüler</h3>` + (/einst_frei/.test(error.message || "")
-        ? `<p class="err">Die Freigabe ist in der Datenbank noch nicht eingerichtet. Bis dahin ist der Test für alle offen.</p><p class="hint">Einmalig im Supabase-Dashboard unter «SQL Editor» ausführen:</p><pre class="esql">${esc(SQL_FREI)}</pre>`
-        : `<p class="err">Fehler beim Laden: ${esc(error.message)}</p>`);
-      return;
-    }
-    box.innerHTML = `<h3>🔓 Freigabe für die Schülerinnen und Schüler</h3>
-      <p class="hint" style="margin-top:0">Nur Klassen, die Sie freigeben, können die Einstufungstests Hören und Lesen starten. Die anderen sehen «🔒 Noch gesperrt». Begonnene Tests bleiben gespeichert und gehen nach der Freigabe weiter.</p>
-      ${data.length ? `<div class="efrei">${data.map(g => `<div class="efreiz"><strong>${esc(g.name)}</strong>
-        <button class="btn ${g.einst_frei ? "" : "ghost"}" data-frei="${g.id}" data-an="${g.einst_frei ? 0 : 1}" aria-pressed="${g.einst_frei}">${g.einst_frei ? "🔓 Freigegeben" : "🔒 Gesperrt"}</button></div>`).join("")}</div>` : `<p class="hint">Noch keine Gruppen erstellt.</p>`}
-      ${meldung ? `<p class="${meldung.ok ? "okmsg" : "err"}">${esc(meldung.t)}</p>` : ""}`;
-    box.querySelectorAll("[data-frei]").forEach(b => b.onclick = async () => {
-      b.disabled = true;
-      const an = b.dataset.an === "1", g = data.find(x => x.id === b.dataset.frei);
-      const { error: e2 } = await sb.from("gruppen").update({ einst_frei: an }).eq("id", b.dataset.frei);
-      zeigeFreigabe(box, e2 ? { ok: false, t: "Ändern fehlgeschlagen: " + e2.message } : { ok: true, t: `${g ? g.name : "Gruppe"}: Einstufungstests ${an ? "freigegeben" : "gesperrt"}.` });
-    });
-  }
 
   window.EINST = { BANK, eap, punkteVon, stufeVon, naechste };
 })();

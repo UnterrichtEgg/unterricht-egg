@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="stufen.js?v=20261220a"></script>
-<script src="themen2-hoeren.js?v=20261220a"></script>
-<script src="themen2-lesen.js?v=20261220a"></script>
-<script src="franz2.js?v=20261220a"></script>
-<script src="mathe.js?v=20261220a"></script>
-<script src="sprache.js?v=20261220a"></script>
-<script src="beruf-extra.js?v=20261220a"></script>
-<script src="beruf.js?v=20261220a"></script>
-<script src="mischen.js?v=20261220a"></script>
+<script src="stufen.js?v=20261220b"></script>
+<script src="themen2-hoeren.js?v=20261220b"></script>
+<script src="themen2-lesen.js?v=20261220b"></script>
+<script src="franz2.js?v=20261220b"></script>
+<script src="mathe.js?v=20261220b"></script>
+<script src="sprache.js?v=20261220b"></script>
+<script src="beruf-extra.js?v=20261220b"></script>
+<script src="beruf.js?v=20261220b"></script>
+<script src="mischen.js?v=20261220b"></script>
 <style>
 /* Layout: Werkstatt-Übersicht mit Rubrik-Filter → Hörstation (Video oben, Fragebogen darunter) */
 :root {
@@ -409,7 +409,7 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 
 /* Einstufungstest */
 .efreibox { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.egesperrt { font-weight: 700; font-size: 1.05rem; }
+.ecodegross { font-family: ui-monospace, monospace; background: var(--line); padding: 2px 10px; border-radius: 8px; }
 .efrei { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .efreiz { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
 .esql { white-space: pre-wrap; background: var(--line); padding: 10px; border-radius: 8px; font-size: .85rem; user-select: all; }
@@ -2399,7 +2399,7 @@ if (window.BERUF_KARTEN) Object.assign(KARTEN, window.BERUF_KARTEN);
 const MISCH_V = 1;
 window.antwortenMischen(UNITS);
 // Update-Hinweis: Wenn eine neuere Version online ist, kann man mit einem Klick neu laden
-const APP_V = "20261220a";
+const APP_V = "20261220b";
 (function updateCheck() {
   const pruefe = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(v => {
     v = v.trim(); if (!v || v === APP_V || document.getElementById("updbar")) return;
@@ -2726,7 +2726,7 @@ function renderSeekarte(file) {
   document.title = g.name + " · Unterricht Egg";
   app.innerHTML = topbar() + `<a class="back" href="#fach-${f}${komp ? "-" + komp : ""}">← ${esc(komp ? kompName(komp) : fachName(f))}</a>
     <p class="hint" id="spielstatus" aria-live="polite">${S.isTeacher ? "Als Lehrperson werden Spielergebnisse nicht gespeichert." : b ? `Dein bestes Spiel bisher: ${b.punkte} von ${b.total} Punkten. Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}` : `Spiele «${esc(g.titel)}» bis zum Ende, dann wird dein Ergebnis gespeichert.${g.r === "blog" || g.r === "bfage" ? " Gelöste Arbeitsaufträge werden sofort gespeichert." : ""}`}</p>
-    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261220a" title="${esc(g.iframe)}"></iframe>
+    <iframe id="seekarte" class="seekarte" src="${esc(file)}?v=20261220b" title="${esc(g.iframe)}"></iframe>
     <p class="hint"><a href="${esc(file)}" target="_blank" rel="noopener">${esc(g.fenster)}</a> (grössere Ansicht)</p>`;
   bindTop();
   window.scrollTo(0, 0);
@@ -4168,7 +4168,7 @@ async function boot() {
 boot();
 
 </script>
-<script src="duell.js?v=20261220a"></script>
-<script src="einstufung.js?v=20261220a"></script>
+<script src="duell.js?v=20261220b"></script>
+<script src="einstufung.js?v=20261220b"></script>
 </body>
 </html>
